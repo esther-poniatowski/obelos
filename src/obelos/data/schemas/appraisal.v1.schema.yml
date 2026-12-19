@@ -32,7 +32,7 @@ properties:
     required: [id]
     properties: {unit: false}
     title: Part of
-    description: The main file of the appraisal, for a part file only. A part file holds concerns, questions and findings alone.
+    description: The main file of the appraisal, for a part file only. A part file holds passages, concerns, questions and findings alone.
     x-target-contract: ['obelos:appraisal@1']
   source:
     $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
@@ -57,6 +57,44 @@ properties:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
     title: Coverage
     description: The parts of the work examined, the parts examined incompletely, and the parts not examined.
+  passages:
+    title: Passages
+    description: The elements of the source cited in this file, each declared once.
+    type: array
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Passage
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, type]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Identifier
+          description: The label that the evaluator gives to the element, which states its content.
+          examples: [choice-of-learning-rate]
+        type:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Type
+          description: The kind of element.
+          examples: [section, paragraph, equation, figure, table, theorem]
+        source_label:
+          title: Source label
+          description: The label that the source gives to the element, copied exactly and written between quotes.
+          type: string
+          pattern: '\S'
+          examples: ['12', '3.2', S4]
+        container:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Container
+          description: The passage that encloses the element, when the source label does not locate it.
+          x-units: [passages]
+        quotation:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Quotation
+          description: The exact words of the source.
   concerns:
     title: Concerns
     description: The doubts recorded before their check.
@@ -191,9 +229,20 @@ properties:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
           title: Consequence
           description: The effect of the finding on the claims and on the decision. Optional for the status met.
+        questions:
+          title: Questions
+          description: The questions whose answers would settle the criterion, for the status undecided alone.
+          type: array
+          minItems: 1
+          uniqueItems: true
+          x-units: [questions]
+          items:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
       allOf:
         - if: {required: [criterion_status], properties: {criterion_status: {enum: [not-met, undecided]}}}
           then: {required: [consequence]}
+        - if: {required: [criterion_status], properties: {criterion_status: {enum: [met, not-met]}}}
+          then: {properties: {questions: false}}
         - if: {required: [criterion_status], properties: {criterion_status: {const: met}}}
           then: {properties: {reasons: {$ref: '#/$defs/holds_reason_for'}}}
         - if: {required: [criterion_status], properties: {criterion_status: {const: not-met}}}
@@ -282,7 +331,10 @@ $defs:
         required: [passage]
         properties:
           passage:
-            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/passage
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+            title: Passage
+            description: The identifier of a passage declared in this file.
+            x-units: [passages]
           claim:
             $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
             title: Claim
@@ -325,7 +377,10 @@ $defs:
           required: [passage]
           properties:
             passage:
-              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/passage
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+              title: Passage
+              description: The identifier of a passage declared in this file.
+              x-units: [passages]
         - title: Other work
           type: object
           additionalProperties: false
@@ -342,9 +397,10 @@ $defs:
                   $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
                   title: Citation
                   description: The citation key or the persistent link of the work.
-                passage:
-                  $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/passage
-                  description: The passage of the other work that gives the evidence.
+                location:
+                  $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                  title: Location
+                  description: The place of the evidence in the other work, such as a theorem or a figure.
         - title: Check by the evaluator
           type: object
           additionalProperties: false

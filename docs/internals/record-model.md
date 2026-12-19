@@ -11,21 +11,19 @@ Obelos owns the records that evaluate a work by another author against stated cr
 | Criteria set | the definitions of criteria that several evaluations can share |
 | Mandate | the decision to inform, the scope, and the criteria selected for this decision |
 | Reconstruction | the links to the argument of the authors, the passage behind each claim or step, and the extent covered |
-| Appraisal | the evaluator, the parts examined, the concerns, the questions, the findings, the criterion results and the outcome |
+| Appraisal | the evaluator, the parts examined, the passages cited, the concerns, the questions, the findings, the criterion results and the outcome |
 
 ## Identifiers and passages
 
 Each record has an identifier in the `record-id` format of Anagraphe, such as `appraisal.sparse-coding-capacity`. Inside a record, every identifier is a descriptive name in lowercase words joined by hyphens, such as `undefined-error-bars`. A reference to another record is a logical target of Anagraphe, such as `{id: criteria.theoretical-work, unit: controlled-approximations}`.
 
-A **passage** locates a part of the source:
+A **passage** is an element of the source that the appraisal cites. The appraisal declares each passage once, in the list `passages`. Every target, container and item of evidence then cites the passage by its identifier. A passage has these fields:
 
+- **Identifier:** the label that the evaluator gives to the element, which states its content, such as `choice-of-learning-rate`.
 - **Type:** the kind of element, such as a paragraph, an equation or a figure.
-- **Source label:** the label that the source gives to the element, copied exactly, such as `"12"`, `"3.2"` or `"S4"`.
-- **Label:** the identifier that the evaluator gives to the element, such as `choice-of-learning-rate`.
+- **Source label** (optional): the label that the source gives to the element, copied exactly, such as `"12"`, `"3.2"` or `"S4"`.
 - **Container** (optional): the passage that encloses the element, such as the section around an unnumbered paragraph, or a supplement in which the source labels of the equations restart.
 - **Quotation** (optional): the exact words of the source.
-
-A passage has at least one of the two labels. An element labelled by the source can also receive a label from the evaluator, which states its content: the equation `"12"` can have the label `relative-size-of-neglected-term`.
 
 ## Criteria
 
@@ -72,7 +70,7 @@ A **concern** is a doubt that the evaluator records before checking it. Each con
 
 ### Questions
 
-A **question** asks for information that the evaluator lacks, and supposes no defect. Each question records the target, the text of the question, the person expected to answer (`evaluator` or `authors`), and a status, `open` or `answered`. An answered question states the answer with its evidence, and names any finding that follows.
+A **question** asks for information that the evaluator lacks, and supposes no defect. Each question records the target, the text of the question, the person expected to answer (`evaluator` or `authors`), and a status, `open` or `answered`. An answered question states the answer with its evidence, and names any finding that follows. An answer can settle an undecided finding. The evaluator then changes the status of the finding and removes its link to the question.
 
 ### Findings
 
@@ -83,6 +81,7 @@ A **finding** is a checked judgment on one target under one criterion:
 - **Criterion** and **criterion status:** the status holds for this target alone, with the value `met`, `not-met` or `undecided`.
 - **Reasons:** the justification of the status, described below.
 - **Consequence:** the effect of the finding on the claims and on the decision. The field is optional for the status `met`.
+- **Questions** (optional): for the status `undecided` alone, the questions whose answers would settle the criterion.
 
 A finding with the status `met` confirms its target, and a finding with the status `not-met` objects to it. No other field repeats this distinction. The target shows how far an objection extends. An objection to a step removes the support that depends on this step. An objection to a claim states that the claim itself is false or too broad.
 
@@ -107,7 +106,7 @@ A **criterion result** gives the status of one criterion for the whole work, or 
 - **The argument of the authors holds no judgment by the evaluator.** An objection or a counterexample belongs to the appraisal, or to a separate argument that a reason cites.
 - **The reconstruction is optional.** A finding on an undefined symbol requires a passage alone.
 - **Each version of a work is a separate source.** The findings on an earlier version therefore keep their targets after a revision.
-- **A long record can be divided into several files.** The argument of the authors can have one file per chapter or per claim, and the findings of an appraisal can follow the same division. Each identifier stays unique across the files of one record. The main file of an appraisal keeps the criterion results and the outcome. Each part file names the main file under `part_of`, and the main file cites the findings of the parts under `part_findings`.
+- **A long record can be divided into several files.** The argument of the authors can have one file per chapter or per claim, and the findings of an appraisal can follow the same division. Each identifier names one object across the files of one record. The main file of an appraisal keeps the criterion results and the outcome. Each file declares the passages that it cites, and a passage cited in two files keeps the same identifier. Each part file names the main file under `part_of`, and the main file cites the findings of the parts under `part_findings`.
 
 ## Example
 
@@ -137,46 +136,46 @@ criteria:
     weight: contributory
 ```
 
-The appraisal records a concern confirmed by a finding, a question to the authors, and the two criterion results:
+The appraisal declares the passages, then records a concern confirmed by a finding, a question to the authors, and the two criterion results:
 
 ```yaml
+passages:
+  - {id: simulation-parameters, type: section, source_label: "3.2"}
+  - {id: choice-of-network-size, type: paragraph, container: simulation-parameters}
+  - {id: relative-size-of-neglected-term, type: equation, source_label: "12"}
+  - {id: capacity-by-network-size, type: figure, source_label: "4"}
+
 concerns:
   - id: validity-at-small-size
-    target:
-      passage:
-        type: paragraph
-        label: choice-of-network-size
-        container: {type: section, source_label: "3.2"}
+    target: {passage: choice-of-network-size}
     doubt: The neglected term may be large at the smallest network sizes.
     status: confirmed
     findings: [uncontrolled-error-at-small-size]
 
 questions:
   - id: meaning-of-error-bars
-    target: {passage: {type: figure, source_label: "4"}}
+    target: {passage: capacity-by-network-size}
     question: Do the error bars show the variability across networks or across trials?
     addressee: authors
     status: open
 
 findings:
   - id: uncontrolled-error-at-small-size
-    target:
-      claim: capacity-at-every-size
-      passage: {type: equation, source_label: "12", label: relative-size-of-neglected-term}
+    target: {passage: relative-size-of-neglected-term, claim: capacity-at-every-size}
     criterion: controlled-approximations
     criterion_status: not-met
     reasons:
       - stance: against
         statement: The neglected term reaches half of the leading term at the smallest size claimed.
         evidence:
-          - passage: {type: equation, source_label: "12"}
+          - passage: relative-size-of-neglected-term
         reasoning: >-
           The relative size of the neglected term is $1/(fN)$. At the coding level $f = 0.02$ and the
           size $N = 100$, the product $fN$ equals 2, so the ratio equals 0.5.
       - stance: for
         statement: The simulations agree with the theory at the largest size.
         evidence:
-          - passage: {type: figure, source_label: "4"}
+          - passage: capacity-by-network-size
     weighing: The agreement concerns the size 10000 alone, whereas the claim covers every size from 100.
     consequence: The derivation does not support the claim at the smallest sizes.
 

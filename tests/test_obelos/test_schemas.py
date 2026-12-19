@@ -3,39 +3,17 @@
 import re
 from collections.abc import Callable
 from copy import deepcopy
-from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
-from anagraphe_read import ADDRESSING_ID, addressing_schema
-from jsonschema import Draft202012Validator, FormatChecker
-from referencing import Registry
-from referencing.jsonschema import DRAFT202012
+from jsonschema import Draft202012Validator
 
-ROOT = Path(__file__).parents[2]
-SCHEMAS = ROOT / "src" / "obelos" / "data" / "schemas"
+from .schema_validation import DOCUMENTS, ROOT, Record, errors
+
 RECORD_MODEL = ROOT / "docs" / "internals" / "record-model.md"
 
-Record = dict[str, Any]
 Edit = Callable[[Record], object]
-
-DOCUMENTS: dict[str, Record] = {
-    path.name.removesuffix(".v1.schema.yml"): yaml.safe_load(path.read_text(encoding="utf-8"))
-    for path in sorted(SCHEMAS.glob("*.schema.yml"))
-}
-REGISTRY: Registry = Registry().with_resources(
-    [(ADDRESSING_ID, DRAFT202012.create_resource(addressing_schema()))]
-    + [(doc["$id"], DRAFT202012.create_resource(doc)) for doc in DOCUMENTS.values()]
-)
-
-
-def errors(kind: str, record: Record) -> list[str]:
-    """Return the messages of the defects that the schema of a record type finds."""
-    validator = Draft202012Validator(
-        DOCUMENTS[kind], registry=REGISTRY, format_checker=FormatChecker()
-    )
-    return [f"{error.json_path}: {error.message}" for error in validator.iter_errors(record)]
 
 
 def documented_records() -> dict[str, Record]:
@@ -97,10 +75,20 @@ def test_documented_example_is_valid(kind: str) -> None:
 
 
 VALID: dict[str, tuple[str, Edit]] = {
-    "evaluator-label-alone": (
+    "passage-without-source-label": (
         "appraisal",
-        lambda r: r["questions"][0].update(
-            target={"passage": {"type": "paragraph", "label": "choice-of-learning-rate"}}
+        lambda r: r["passages"].append({"id": "choice-of-learning-rate", "type": "paragraph"}),
+    ),
+    "undecided-finding-with-question": (
+        "appraisal",
+        lambda r: r["findings"][0].update(
+            criterion_status="undecided", questions=["meaning-of-error-bars"]
+        ),
+    ),
+    "location-in-another-work": (
+        "appraisal",
+        lambda r: r["findings"][0]["reasons"][0].update(
+            evidence=[{"work": {"citation": "invented2020", "location": "Theorem 2"}}]
         ),
     ),
     "whole-work-target": (
@@ -171,7 +159,7 @@ def _finding(**fields: Any) -> Edit:
 
 
 def _passage(**fields: Any) -> Edit:
-    return lambda r: r["questions"][0].update(target={"passage": fields})
+    return lambda r: r["passages"][0].update(fields)
 
 
 FOR = {"stance": "for", "statement": "It holds.", "evidence": [{"check": "Recomputed."}]}
@@ -211,16 +199,32 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda r: r["criteria"][0].update(criterion={"id": "criteria.theoretical-work"}),
         "$.criteria[0].criterion",
     ),
-    "passage-without-label": ("appraisal", _passage(type="figure"), "$.questions[0].target"),
-    "label-with-spaces": (
+    "passage-without-identifier": (
         "appraisal",
-        _passage(type="paragraph", label="choice of the learning rate"),
-        "$.questions[0].target",
+        lambda r: r["passages"][0].pop("id"),
+        "$.passages[0]",
+    ),
+    "identifier-with-spaces": (
+        "appraisal",
+        _passage(id="choice of the learning rate"),
+        "$.passages[0].id",
     ),
     "unquoted-source-label": (
         "appraisal",
-        _passage(type="equation", source_label=12),
+        _passage(source_label=12),
+        "$.passages[0].source_label",
+    ),
+    "passage-described-in-a-target": (
+        "appraisal",
+        lambda r: r["questions"][0].update(
+            target={"passage": {"type": "figure", "source_label": "4"}}
+        ),
         "$.questions[0].target",
+    ),
+    "settled-finding-with-question": (
+        "appraisal",
+        _finding(questions=["meaning-of-error-bars"]),
+        "$.findings[0]",
     ),
     "confirmed-concern-without-finding": (
         "appraisal",

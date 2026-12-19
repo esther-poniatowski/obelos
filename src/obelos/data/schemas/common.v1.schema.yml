@@ -21,37 +21,3 @@ $defs:
     type: string
     pattern: '\S'
     x-kind: markdown
-  passage:
-    title: Passage
-    description: Locates one element of a work, by the label of the source, by a label of the evaluator, or by both.
-    type: object
-    additionalProperties: false
-    required: [type]
-    anyOf:
-      - required: [source_label]
-      - required: [label]
-    properties:
-      type:
-        $ref: '#/$defs/identifier'
-        title: Type
-        description: The kind of element.
-        examples: [section, paragraph, equation, figure, table, theorem]
-      source_label:
-        title: Source label
-        description: The label that the source gives to the element, copied exactly and written between quotes.
-        type: string
-        pattern: '\S'
-        examples: ['12', '3.2', S4]
-      label:
-        $ref: '#/$defs/identifier'
-        title: Label
-        description: The identifier that the evaluator gives to the element, which states its content.
-        examples: [choice-of-learning-rate]
-      container:
-        $ref: '#/$defs/passage'
-        title: Container
-        description: The passage that encloses the element, when the labels alone do not locate it.
-      quotation:
-        $ref: '#/$defs/paragraphs'
-        title: Quotation
-        description: The exact words of the source.
