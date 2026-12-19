@@ -1,15 +1,16 @@
-"""Resolution of the links between records: versions, divided files, open points and severities.
+"""Relations that several records define together: versions, divided files and open points.
 
-The functions read records that already satisfy their schemas and whose addresses resolve.
+The functions read records that satisfy their schemas, whose addresses resolve, and whose chains of
+versions end.
 """
 
 from collections.abc import Iterable, Iterator
-from typing import Any, NamedTuple
+from typing import NamedTuple
 
-Record = dict[str, Any]
+from .records import Record, contract_of
 
 OPEN_STATUSES = ("not-met", "undecided")
-POINT_KINDS = ("finding", "question", "concern")
+POINT_LISTS = {"finding": "findings", "question": "questions", "concern": "concerns"}
 
 
 class Unit(NamedTuple):
@@ -44,14 +45,6 @@ def unit_of(address: Record) -> Unit:
     return Unit(address["id"], address["unit"])
 
 
-def point_of(entry: Record) -> Point | None:
-    """Return the point that an entry names, or None for a comment by another evaluator."""
-    for kind in POINT_KINDS:
-        if kind in entry:
-            return Point(kind, *unit_of(entry[kind]))
-    return None
-
-
 def is_open(finding: Record) -> bool:
     """Return whether a finding leaves its criterion unsatisfied or undecided."""
     return finding["criterion_status"] in OPEN_STATUSES
@@ -64,12 +57,12 @@ class RecordGraph:
         self.records: dict[str, Record] = {}
         for record in records:
             if record["id"] in self.records:
-                raise ValueError(f"two records have the identifier {record['id']}")
+                raise ValueError(f"two records have the identifier {record["id"]}")
             self.records[record["id"]] = record
 
     def of(self, kind: str) -> list[Record]:
         """Return the records of one type of Obelos."""
-        return [r for r in self.records.values() if r["_schema"] == f"obelos:{kind}@1"]
+        return [r for r in self.records.values() if contract_of(r) == f"obelos:{kind}@1"]
 
     def get(self, address: Record) -> Record:
         """Return the record that an address names."""
@@ -78,6 +71,7 @@ class RecordGraph:
     # --- Versions ---
 
     def _lineage(self, record: Record) -> Iterator[Record]:
+        """Yield a record and its successive predecessors, until the first or a repeated one."""
         seen: set[str] = set()
         while record["id"] not in seen:
             yield record
@@ -123,6 +117,27 @@ class RecordGraph:
 
     # --- Open points ---
 
+    def kind(self, address: Record) -> str | None:
+        """Return the type of the unit that an address names, as its appraisal declares it.
+
+        The value is None when no appraisal read declares the unit.
+        """
+        record = self.records.get(address["id"], {})
+        for kind, section in POINT_LISTS.items():
+            if any(item["id"] == address["unit"] for item in record.get(section, [])):
+                return kind
+        return None
+
+    def point(self, entry: Record) -> Point | None:
+        """Return the point that an entry names, or None for a comment by another evaluator."""
+        if "point" not in entry:
+            return None
+        address = entry["point"]
+        kind = self.kind(address)
+        if kind is None:
+            raise ValueError(f"no appraisal declares the unit {address["unit"]}")
+        return Point(kind, *unit_of(address))
+
     def new_points(self, appraisal: Record) -> dict[Point, Record]:
         """Return the open points that an appraisal raises.
 
@@ -148,7 +163,7 @@ class RecordGraph:
         entries = {}
         for file in self.files(appraisal):
             for entry in file.get("follow_up", []):
-                point = point_of(entry)
+                point = self.point(entry)
                 if point is not None:
                     entries[point] = entry
         return entries
@@ -168,31 +183,3 @@ class RecordGraph:
             if entry is None or (entry["status"] == "unresolved" and "findings" not in entry):
                 kept[point] = content
         return {**kept, **self.new_points(appraisal)}
-
-    # --- Severity ---
-
-    def severities(self, round_: Record) -> dict[Unit, str]:
-        """Return the severity of each open finding of a round, as the evaluator's entries give it.
-
-        The value is `none` when neither a change nor an argument against any change concerns the
-        finding.
-        """
-        roles: dict[Unit, set[str]] = {}
-        for change in round_.get("changes", []):
-            for address in change.get("findings", []):
-                roles.setdefault(unit_of(address), set()).add(change["role"])
-        decisive = {unit_of(entry["finding"]) for entry in round_.get("without_remedy", [])}
-        severities = {}
-        for point in self.open_points(self.get(round_["appraisal"])):
-            if point.kind != "finding":
-                continue
-            if point.unit in decisive:
-                severity = "decisive"
-            elif "condition" in roles.get(point.unit, set()):
-                severity = "major"
-            elif point.unit in roles:
-                severity = "minor"
-            else:
-                severity = "none"
-            severities[point.unit] = severity
-        return severities

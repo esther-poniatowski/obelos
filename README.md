@@ -26,7 +26,7 @@ Obelos serves researchers who evaluate the work of other authors. The two main u
 The tool is named after the *obelos*, the sign by which the Homeric scholars of Alexandria marked a doubtful passage. The records of Obelos also hold favourable findings.
 
 > [!NOTE]
-> The repository holds the [record model](docs/internals/record-model.md) and the [record schemas](src/obelos/data/schemas/) of an evaluation and of a peer review. The package provides a diagnostics command, and no command validates a record yet.
+> The repository holds the [record model](docs/internals/record-model.md) and the [record schemas](src/obelos/data/schemas/) of an evaluation and of a peer review. The command `obelos check` validates these records.
 
 ### Motivation
 
@@ -46,7 +46,7 @@ Reading notes and review reports usually state a judgment without the passage, t
 - [X] **Diagnostics:** display the version of the package and the platform.
 - [X] **Evaluation records:** describe the source, the synopsis, the criteria, the mandate and the appraisal with its findings.
 - [X] **Peer review:** describe the venue, the assignment, the rounds, the requested changes and the answers sent.
-- [ ] **Validation:** report the defects of the records of an evaluation, and the severity of each finding.
+- [X] **Validation:** report the defects of the records of an evaluation, and the severity of each finding.
 - [ ] **Literature assessment:** record searches, screening decisions and comparisons across studies.
 
 The [task list](TODO.md) states the order and the acceptance criteria of the planned features.
@@ -55,19 +55,13 @@ The [task list](TODO.md) states the order and the acceptance criteria of the pla
 
 ## Quick Start
 
-After the [installation](docs/guide/installation.md), the diagnostics command confirms that the package runs:
+After the [installation](docs/guide/installation.md), the command below validates the [review of an invented manuscript](examples/pooling-of-correlated-noise/README.md) and displays its outcome and its open findings:
 
 ```sh
-obelos info
+obelos check examples/pooling-of-correlated-noise
 ```
 
-The same diagnostics are available from Python:
-
-```python
-import obelos
-
-print(obelos.info())
-```
+The [usage guide](docs/guide/usage.md) explains the report.
 
 ---
 
@@ -102,6 +96,9 @@ For academic use, the GitHub "Cite this repository" feature generates citations 
 ### Third-Party Dependencies
 
 - **[Typer](https://typer.tiangolo.com/)** -- Command-line interface.
+- **[jsonschema](https://python-jsonschema.readthedocs.io/)** and **[referencing](https://referencing.readthedocs.io/)** -- Validation of the records.
+- **[PyYAML](https://pyyaml.org/)** -- Reading of the records.
+- **[Anagraphe](https://github.com/esther-poniatowski/anagraphe)** -- Definitions of the addresses between records.
 
 ---
 

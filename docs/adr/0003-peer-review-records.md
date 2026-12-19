@@ -81,7 +81,7 @@ A grading record would be the better option if one set of changes served several
 | `deadline`, `materials`, `requests` | the contents supplied by the venue |
 | `changes` | named changes, each with its description, the findings that it removes and its `role`; an optional addition names a target and a benefit instead |
 | `without_remedy` | the findings that no change within the approach removes, each with the argument |
-| `omitted` | the open findings, questions and concerns left out of the report, each with the reason |
+| `omitted` | the open findings, questions and concerns left out of the report, each with its address under `point` and the reason |
 | `answers` | for each field of the form, the text, the option selected, or a list of comments |
 | `submission` | the date and the receipt |
 
@@ -113,6 +113,7 @@ A command reports each of the following cases before the evaluator sends the rep
 - **Omission**: an open finding, question or concern is neither cited by a comment nor listed under `omitted`, or no comment answers a request of the venue. A finding `not-met` also needs a change or an entry under `without_remedy`, unless it is omitted or the venue requests no changes.
 - **Contradiction**: a finding has both a change and an argument against any change, or is both shown and omitted.
 - **Visibility**: a finding or a question reaches the organizers but not the authors.
+- **Type**: a change, an argument against any change or a comment cites a question or a concern as a finding, or another unit as a question.
 - **Succession**: the appraisals of two rounds of one assignment are not linked by `previous`. If the venue excludes earlier reviews, the link and the follow-up are excluded instead.
 - **Form**: a mandatory field has no answer, or an option does not belong to the form.
 

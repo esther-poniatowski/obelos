@@ -166,7 +166,7 @@ previous:
   id: appraisal.conference.first
 evaluator: Invented evaluator
 follow_up:
-- finding:
+- point:
     id: appraisal.conference.first
     unit: unknown-tuning-budget
   status: partly-resolved

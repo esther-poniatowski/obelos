@@ -34,7 +34,12 @@ urls = {homepage = "https://github.com/esther-poniatowski/obelos"}
 
 requires-python = ">=3.12"
 
+# The sibling tool Anagraphe is on no index that pip reads: the file environment.yml pins its commit.
 dependencies = [
+    "anagraphe-read>=0.9,<1",
+    "jsonschema>=4.23",
+    "PyYAML>=6.0",
+    "referencing>=0.35",
     "typer",
 ]
 

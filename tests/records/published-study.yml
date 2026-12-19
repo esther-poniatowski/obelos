@@ -101,7 +101,7 @@ findings:
     evidence:
     - passage: extended-theorem
 follow_up:
-- finding:
+- point:
     id: appraisal.study.preprint
     unit: infinite-width-only
   status: resolved

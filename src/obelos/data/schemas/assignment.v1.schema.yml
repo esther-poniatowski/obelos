@@ -70,7 +70,7 @@ properties:
           title: Relation
           description: The relation between the reviewer and the party.
         disclosed:
-          title: Date of the disclosure
+          title: Disclosure date
           description: The date on which the reviewer reported the interest to the venue.
           type: string
           format: date

@@ -7,10 +7,13 @@ from typing import Any
 import pytest
 import yaml
 
+from obelos.check import RULES, check
+from obelos.peer_review.severity import severities as round_severities
+from obelos.record_graph import RecordGraph
+from obelos.records import Record
+from obelos.schemas import admits, links
+
 from .record_files import RECORDS, load_situation
-from .record_graph import RecordGraph
-from .record_rules import RULES, check, notes
-from .schema_validation import Record
 
 Situation = dict[str, Record]
 Edit = Callable[[Situation], object]
@@ -29,14 +32,14 @@ def severities(situation: Situation) -> dict[str, dict[str, str]]:
     """Return the severity of each open finding, by round."""
     graph = RecordGraph(situation.values())
     return {
-        round_["id"]: {unit.name: value for unit, value in graph.severities(round_).items()}
+        round_["id"]: {unit.name: value for unit, value in round_severities(graph, round_).items()}
         for round_ in graph.of("round")
     }
 
 
 @pytest.mark.parametrize("name", SITUATIONS)
 def test_situation_satisfies_every_rule(name: str) -> None:
-    assert not check(SITUATIONS[name].values())
+    assert not check(SITUATIONS[name].values()).defects
 
 
 def test_severities_are_the_expected_ones() -> None:
@@ -59,7 +62,10 @@ def test_inherited_parts_keep_the_synopsis_that_states_them() -> None:
 
 
 def test_notes_name_the_doubtful_points() -> None:
-    found = {name: notes(situation.values()) for name, situation in SITUATIONS.items()}
+    found = {
+        name: [note.text for note in check(situation.values()).notes]
+        for name, situation in SITUATIONS.items()
+    }
     assert {name for name, messages in found.items() if messages} == {"data-set", "theorem"}
     assert "no-error-bars-in-replicate-panel removes a support" in found["data-set"][0]
     assert "wrong-sign-in-second-term weakens only claims dropped" in found["theorem"][0]
@@ -88,7 +94,7 @@ def _entry(situation: Situation, appraisal: str, name: str) -> Any:
     return next(
         entry
         for entry in situation[appraisal]["follow_up"]
-        if name in {entry.get(kind, {}).get("unit") for kind in ("finding", "question")}
+        if entry.get("point", {}).get("unit") == name
     )
 
 
@@ -150,8 +156,21 @@ def _show_a_defect_without_change(s: Situation) -> None:
     _comments(s, FIRST_ROUND)[0]["findings"] = [address]
 
 
-def _bound(**entry: Any) -> dict[str, Any]:
-    return {"finding": {"id": FIRST, "unit": "lower-bound-on-variance"}, **entry}
+BOUND = {"id": FIRST, "unit": "lower-bound-on-variance"}
+
+
+def _cite_a_question_as_a_finding(s: Situation) -> None:
+    comment = _item(_comments(s, FIRST_ROUND), "uncertainty-and-code")
+    comment["findings"] = comment.pop("questions")
+
+
+def _cite_a_finding_as_a_question(s: Situation) -> None:
+    _comments(s, FIRST_ROUND)[0]["questions"] = [BOUND]
+
+
+def _link_a_question_to_a_result(s: Situation) -> None:
+    address = {"id": FIRST, "unit": "definition-of-table-uncertainty"}
+    _result(s, SECOND, "new-main-result")["linked_findings"].append(address)
 
 
 # Each defect names the situation, the edit that plants it, and the rule that reports it.
@@ -182,6 +201,68 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         "resubmitted-proof",
         lambda s: s["appraisal.proof"]["findings"][0]["target"]["element"].update(unit="missing"),
         "reference",
+    ),
+    "address-of-a-record-of-another-type": (
+        "journal",
+        lambda s: s[SECOND]["mandate"].update(id="source.pooling-of-correlated-noise"),
+        "reference",
+    ),
+    "unknown-record-type": (
+        "journal",
+        lambda s: s[SECOND].update(_schema="obelos:apraisal@1"),
+        "schema",
+    ),
+    "question-cited-as-a-finding": ("journal", _cite_a_question_as_a_finding, "type"),
+    "finding-cited-as-a-question": ("journal", _cite_a_finding_as_a_question, "type"),
+    "question-linked-to-a-result": ("journal", _link_a_question_to_a_result, "type"),
+    "concern-without-remedy": (
+        "data-set",
+        lambda s: s[DATA_ROUND].update(
+            without_remedy=[
+                {"finding": {"id": DATA, "unit": "drift-of-electrodes"}, "argument": "None exists."}
+            ]
+        ),
+        "type",
+    ),
+    "change-that-removes-a-question": (
+        "journal",
+        lambda s: s[FIRST_ROUND]["changes"][0]["findings"].append(
+            {"id": FIRST, "unit": "definition-of-table-uncertainty"}
+        ),
+        "type",
+    ),
+    "versions-in-a-circle": (
+        "theorem",
+        lambda s: s["source.theorem.first"].update(previous={"id": "source.theorem.second"}),
+        "version",
+    ),
+    "round-on-a-part-file": (
+        "data-set",
+        lambda s: s[DATA_ROUND]["appraisal"].update(id="appraisal.data-set.methods"),
+        "main-file",
+    ),
+    "part-of-a-part-file": (
+        "data-set",
+        lambda s: _add_copy(
+            s, f"{DATA}.methods", f"{DATA}.other", part_of={"id": f"{DATA}.methods"}
+        ),
+        "main-file",
+    ),
+    "finding-that-depends-on-an-answered-question": (
+        "journal",
+        lambda s: _item(s[FIRST]["questions"], "definition-of-table-uncertainty").update(
+            status="answered",
+            answer="The standard deviation.",
+            evidence=[{"passage": "variance-by-population-size"}],
+        ),
+        "question",
+    ),
+    "unknown-minimum-grade": (
+        "journal",
+        lambda s: s["mandate.pooling-of-correlated-noise"]["criteria"][-1].update(
+            minimum_grade="superb"
+        ),
+        "criterion",
     ),
     "unknown-passage": (
         "journal",
@@ -332,19 +413,21 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "defect-of-a-part-file-not-shown": ("data-set", _drop_a_defect_of_the_part_file, "report"),
     "resolved-defect-in-a-change": (
         "journal",
-        lambda s: s[SECOND_ROUND]["changes"][0]["findings"].append(_bound()["finding"]),
+        lambda s: s[SECOND_ROUND]["changes"][0]["findings"].append(BOUND),
         "report",
     ),
     "criticism-for-the-editor-alone": ("journal", _hide_a_criticism, "hidden"),
     "defect-without-change": ("journal", _show_a_defect_without_change, "severity"),
     "change-and-argument-against-any-change": (
         "journal",
-        lambda s: s[FIRST_ROUND].update(without_remedy=[_bound(argument="None exists.")]),
+        lambda s: s[FIRST_ROUND].update(
+            without_remedy=[{"finding": BOUND, "argument": "None exists."}]
+        ),
         "contradiction",
     ),
     "finding-shown-and-omitted": (
         "journal",
-        lambda s: s[FIRST_ROUND].update(omitted=[_bound(reason="Minor.")]),
+        lambda s: s[FIRST_ROUND].update(omitted=[{"point": BOUND, "reason": "Minor."}]),
         "contradiction",
     ),
 }
@@ -355,12 +438,42 @@ def test_planted_defect_is_reported(case: str) -> None:
     name, edit, rule = DEFECTS[case]
     situation = deepcopy(SITUATIONS[name])
     edit(situation)
-    messages = check(situation.values())
-    assert rule in {message.split(":", 1)[0] for message in messages}, messages
+    defects = check(situation.values()).defects
+    assert rule in {defect.rule for defect in defects}, defects
 
 
 def test_each_rule_has_a_planted_defect() -> None:
-    assert {rule for _, _, rule in DEFECTS.values()} == set(RULES)
+    assert {rule for _, _, rule in DEFECTS.values()} == set(RULES) - {"file"}
+
+
+@pytest.mark.parametrize("name", SITUATIONS)
+def test_a_link_to_another_record_never_stops_the_check(name: str) -> None:
+    """Replace each target by every record that its schema admits, and by one of another type."""
+    situation = SITUATIONS[name]
+    for identifier, record in situation.items():
+        if not record["_schema"].startswith("obelos:"):
+            continue
+        for rank, link in enumerate(links(record)):
+            admitted = [r["id"] for r in situation.values() if admits(link.contracts, r["_schema"])]
+            others = [name for name in situation if name not in admitted]
+            for other in [*admitted, *others[:1]]:
+                edited = deepcopy(situation)
+                links(edited[identifier])[rank].address["id"] = other
+                check(edited.values())
+
+
+def test_later_stages_are_named_when_they_are_skipped() -> None:
+    situation = deepcopy(SITUATIONS["journal"])
+    situation[SECOND]["mandate"]["id"] = "mandate.missing"
+    result = check(situation.values())
+    assert [defect.rule for defect in result.defects] == ["reference"]
+    assert result.skipped == ["the history of the records", "the relations between the records"]
+    assert result.graph is None
+
+
+def test_records_with_one_identifier_are_reported() -> None:
+    records = list(SITUATIONS["theorem"].values())
+    assert "unique" in {defect.rule for defect in check([*records, records[0]]).defects}
 
 
 def _swap_roles(round_: Record, role: str, other: str) -> None:

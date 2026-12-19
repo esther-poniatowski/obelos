@@ -6,8 +6,10 @@ from typing import Any
 
 import pytest
 
+from obelos.records import Record
+
 from .record_files import load_situation
-from .schema_validation import Record, errors
+from .schema_validation import errors
 
 Edit = Callable[[Record], object]
 
@@ -78,20 +80,12 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     ),
     "omission-without-reason": (
         "round",
-        lambda r: r.update(omitted=[{"question": {"id": "appraisal.one", "unit": "a-question"}}]),
+        lambda r: r.update(omitted=[{"point": {"id": "appraisal.one", "unit": "a-question"}}]),
         "$.omitted[0]",
     ),
-    "omission-of-two-points": (
+    "omission-without-point": (
         "round",
-        lambda r: r.update(
-            omitted=[
-                {
-                    "question": {"id": "appraisal.one", "unit": "a-question"},
-                    "concern": {"id": "appraisal.one", "unit": "a-concern"},
-                    "reason": "Outside the scope.",
-                }
-            ]
-        ),
+        lambda r: r.update(omitted=[{"reason": "Outside the scope."}]),
         "$.omitted[0]",
     ),
     "option-with-text": ("round", lambda r: r["answers"][-1].update(text="Yes."), "$.answers[2]"),

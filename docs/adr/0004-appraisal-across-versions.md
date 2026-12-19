@@ -36,6 +36,8 @@ Both uses of Obelos compare versions of a work: a submission with its revision, 
 | Effect | `consequence` with a text and a required list | **chosen**: an empty list states that no claim is weakened |
 | Earlier findings | copy of each open finding | rejected: repeats the finding |
 | Earlier findings | status that keeps the finding open | **chosen** |
+| Point of an entry | one field per type of point | rejected: repeats the type, and can contradict the appraisal |
+| Point of an entry | one address, under `point` | **chosen**: the appraisal declares the type of the unit |
 | Passages | in each appraisal, as now | rejected: repeated by the part files and the synopsis |
 | Passages | in the synopsis | rejected: a finding can need a passage without any synopsis |
 | Passages | in the source | **chosen**: a passage belongs to one version of one work |
@@ -51,7 +53,7 @@ Both uses of Obelos compare versions of a work: a submission with its revision, 
    - `previous`: the earlier appraisal;
    - `follow_up`: one entry for each point left open by the earlier appraisal, and for comments by other evaluators.
 
-   An appraisal leaves three kinds of points open: a finding `not-met` or `undecided`, a question without an answer, and a concern not yet checked. The entry of a finding also settles the questions that the finding cites. A comment by another evaluator is given by its document, its source label and a quotation.
+   An appraisal leaves three kinds of points open: a finding `not-met` or `undecided`, a question without an answer, and a concern not yet checked. Each entry names its point by one address, under `point`, and the list of the appraisal that declares the unit gives its type. The entry of a finding also settles the questions that the finding cites. A comment by another evaluator is given by its document, its source label and a quotation.
 
    Each entry gives a status, with either the new findings that justify it or a reason:
 

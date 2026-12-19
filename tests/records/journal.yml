@@ -201,29 +201,29 @@ findings:
     statement: The abstract contradicts the restricted claim, whose derivation remains valid.
     weakened: []
 follow_up:
-- finding:
+- point:
     id: appraisal.pooling-of-correlated-noise
     unit: neglected-covariances-at-large-size
   status: resolved
   findings:
   - claim-restricted-to-small-populations
-- finding:
+- point:
     id: appraisal.pooling-of-correlated-noise
     unit: lower-bound-on-variance
   status: partly-resolved
   findings:
   - abstract-keeps-the-general-claim
-- finding:
+- point:
     id: appraisal.pooling-of-correlated-noise
     unit: undefined-sampling-error
   status: resolved
   reason: The caption defines a standard error over 5000 trials.
-- finding:
+- point:
     id: appraisal.pooling-of-correlated-noise
     unit: earlier-results-on-pooling
   status: unresolved
   reason: The sentence on novelty is unchanged.
-- finding:
+- point:
     id: appraisal.pooling-of-correlated-noise
     unit: code-on-request-only
   status: withdrawn

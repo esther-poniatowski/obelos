@@ -8,6 +8,9 @@ dependencies:
   # Data manipulation and formats
   - pyyaml                 # YAML file handling
   - types-pyyaml           # type stubs for PyYAML
+  - jsonschema             # validation of the records
+  - types-jsonschema       # type stubs for jsonschema
+  - referencing            # references between the schemas
   # Development tools
   - black==26.10.1         # code formatting
   - mypy==2.4.1            # static type checking
@@ -19,8 +22,6 @@ dependencies:
   - pytest-mock
   - pytest-cov
   - pytest-pylint          # Pylint plugin for Pytest
-  - jsonschema             # validation of the records in the tests
-  - types-jsonschema       # type stubs for jsonschema
   # Documentation
   - sphinx                 # documentation generator
   - myst-parser            # Markdown support for Sphinx
@@ -33,7 +34,10 @@ dependencies:
   - rich                   # terminal output formatting
   # Sibling tools, pinned at exact commits
   - pip:
-      # The tests read the addressing definitions that the schemas reference.
+      # The package reads the addressing definitions that the schemas reference. The reader of
+      # Anagraphe requires Hodegos, Kleisis and Merismos.
       - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@f4782dd3f84ddcf3141740c26e97d160ce05fcf4#subdirectory=packages/read-python
+      - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
+      - merismos @ git+https://github.com/esther-poniatowski/merismos.git@74267731c172676ace9cee9ea224d74d118b1f32
       # Kleisis generates `specs/schema-registry.yml` (`kleisis materialize`).
       - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@0611fe0c97aecb136542d3800abe686d0c382d40

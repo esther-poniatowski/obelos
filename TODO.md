@@ -10,7 +10,7 @@ tags: [tasks]
 - [x] Write the schemas of the source, the criteria set, the mandate and the appraisal. A finding cites a claim, a support or a step by the address of its Logismos record, which no command resolves yet. Test each schema on a valid record and on one planted defect per rule. 🆔 evaluation-schemas ⛔ record-model
 - [x] Publish the [review of an invented manuscript](examples/pooling-of-correlated-noise/README.md). 🆔 invented-review ⛔ evaluation-schemas
 - [ ] Publish the assessment of a published study. 🆔 published-study-assessment ⛔ evaluation-schemas
-- [ ] Provide a command that validates the records of a folder. It applies the schemas and the [rules between records](tests/test_obelos/record_rules.py), moved from the tests to the package. It also displays the severity of each finding beside the outcome and the option selected. 🆔 evaluation-checker ⛔ evaluation-schemas
+- [x] Provide a command that validates the records of a folder. It applies the schemas and the [rules between records](src/obelos/shared_rules.py). It also displays the severity of each finding beside the outcome and the option selected. 🆔 evaluation-checker ⛔ evaluation-schemas
 - [ ] Provide a command that creates the files of a new evaluation, since a minimal review takes seven files. 🆔 evaluation-scaffold ⛔ evaluation-schemas
 - [ ] Settle the [open points of the trial](docs/audits/peer-review-schemas/trial.md#open-points) and the two remaining proposals of the [third review](docs/audits/peer-review-schemas/third-review.md): the name of the field `weakened`, and a comment without its own text. 🆔 open-record-points
 

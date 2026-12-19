@@ -1,10 +1,14 @@
 """Tests of the command-line interface against the conventions of the workspace."""
 
+from pathlib import Path
+
 import pytest
 from typer.testing import CliRunner
 
 from obelos import __version__
 from obelos.cli import app
+
+from .record_files import JOURNAL_EXAMPLE, RECORDS
 
 runner = CliRunner()
 
@@ -24,3 +28,49 @@ def test_info_exits_zero() -> None:
 @pytest.mark.parametrize("arguments", [["--bogus"], ["info", "--bogus"], ["unknown"]])
 def test_usage_error_exits_two(arguments: list[str]) -> None:
     assert runner.invoke(app, arguments).exit_code == 2
+
+
+def test_check_displays_outcome_option_and_severities() -> None:
+    result = runner.invoke(app, ["check", str(JOURNAL_EXAMPLE), str(RECORDS / "journal.yml")])
+    assert result.exit_code == 0, result.output
+    second = result.stdout[result.stdout.index("appraisal.pooling.revised\n") :]
+    assert "Outcome: The evaluator advises publication only after the comparison" in second
+    assert "Recommendation: Major revision" in second
+    lines = [line.split() for line in second.splitlines()]
+    assert lines.index(["major", "earlier-results-on-pooling"]) < lines.index(
+        ["minor", "abstract-keeps-the-general-claim"]
+    )
+    assert result.stdout.endswith("No defects found.\n")
+
+
+def test_check_displays_open_findings_without_round() -> None:
+    result = runner.invoke(app, ["check", str(JOURNAL_EXAMPLE)])
+    assert result.exit_code == 0
+    assert ["undecided", "undefined-sampling-error"] in [
+        line.split() for line in result.stdout.splitlines()
+    ]
+    assert "Severity" not in result.stdout
+
+
+def test_check_names_the_file_and_the_rule_of_a_defect(tmp_path: Path) -> None:
+    for file in JOURNAL_EXAMPLE.glob("*.yml"):
+        if file.name != "mandate.yml":
+            (tmp_path / file.name).write_text(file.read_text(encoding="utf-8"), encoding="utf-8")
+    result = runner.invoke(app, ["check", str(tmp_path)])
+    assert result.exit_code == 1
+    assert f"{tmp_path / 'appraisal.yml'}: appraisal.pooling-of-correlated-noise: [reference]" in (
+        result.stdout
+    )
+    assert "Not checked because of these defects: the history of the records" in result.stdout
+
+
+def test_check_reports_an_unreadable_file(tmp_path: Path) -> None:
+    (tmp_path / "record.yml").write_text("_schema: [obelos")
+    result = runner.invoke(app, ["check", str(tmp_path)])
+    assert result.exit_code == 1
+    assert "[file]" in result.stdout
+
+
+def test_check_refuses_a_path_without_record(tmp_path: Path) -> None:
+    for path in (tmp_path, tmp_path / "missing"):
+        assert runner.invoke(app, ["check", str(path)]).exit_code == 2

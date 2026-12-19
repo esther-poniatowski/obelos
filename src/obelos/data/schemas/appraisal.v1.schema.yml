@@ -67,7 +67,7 @@ properties:
     type: array
     minItems: 1
     items:
-      title: Extent of one target
+      title: Covered part
       type: object
       additionalProperties: false
       required: [target, extent]
@@ -90,17 +90,20 @@ properties:
     type: array
     minItems: 1
     items:
-      title: Follow-up of one point
+      title: Earlier point
       type: object
       additionalProperties: false
       required: [status]
-      oneOf: [{required: [finding]}, {required: [question]}, {required: [concern]}, {required: [comment]}]
+      oneOf: [{required: [point]}, {required: [comment]}]
       properties:
-        finding: {$ref: '#/$defs/earlier_unit', title: Earlier finding}
-        question: {$ref: '#/$defs/earlier_unit', title: Earlier question}
-        concern: {$ref: '#/$defs/earlier_unit', title: Earlier concern}
+        point:
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+          required: [id, unit]
+          title: Point
+          description: The finding, the question or the concern left open, with the file of its appraisal under id and its identifier under unit.
+          x-target-contract: ['obelos:appraisal@1']
         comment:
-          title: Comment by another evaluator
+          title: External comment
           type: object
           additionalProperties: false
           required: [document, quotation]
@@ -274,7 +277,7 @@ properties:
           properties:
             statement: {$ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs, title: Statement, description: The effect on the claims and on the decision.}
             weakened:
-              title: Weakened units
+              title: Weakened elements
               description: The claims that lose at least one support, and the contributions that lose their novelty or their value. Each target is a part of the synopsis, a claim of the argument, or the passage that states the claim. Empty when the finding weakens none.
               type: array
               uniqueItems: true
@@ -305,13 +308,13 @@ properties:
           then: {required: [weighing]}
           else: {properties: {weighing: false}}
   results:
-    title: Criterion results
+    title: Results
     description: The result of each criterion of the mandate for the whole work.
     type: array
     x-rules:
       - {check: unique-by, key: criterion}
     items:
-      title: Criterion result
+      title: Result
       type: object
       additionalProperties: false
       required: [criterion]
@@ -338,7 +341,7 @@ properties:
           $ref: '#/$defs/finding_list'
           description: The findings of this file on which the result rests.
         linked_findings:
-          title: Findings of other files
+          title: Linked findings
           description: The findings of part files and of earlier appraisals on which the result rests, each with its file under id and its identifier under unit.
           type: array
           minItems: 1
@@ -375,7 +378,7 @@ $defs:
     title: Target
     description: The passage concerned, the unit of the argument concerned, or both. The whole work is the target when neither applies.
     oneOf:
-      - title: Part of the work
+      - title: Part
         type: object
         additionalProperties: false
         anyOf:
@@ -401,10 +404,6 @@ $defs:
             title: Whole work
             description: The value true, since the point concerns no single passage and no single unit of the argument.
             const: true
-  earlier_unit:
-    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
-    required: [id, unit]
-    x-target-contract: ['obelos:appraisal@1']
   criterion:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
     title: Criterion
@@ -424,7 +423,7 @@ $defs:
     minItems: 1
     items:
       oneOf:
-        - title: Passage of the source
+        - title: Passage
           type: object
           additionalProperties: false
           required: [passage]
@@ -453,7 +452,7 @@ $defs:
                   $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
                   title: Location
                   description: The place of the evidence in the other work, such as a theorem or a figure.
-        - title: Check by the evaluator
+        - title: Own check
           type: object
           additionalProperties: false
           required: [check]
@@ -462,7 +461,7 @@ $defs:
               $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
               title: Check
               description: The calculation, the simulation or the comparison made by the evaluator, with its result.
-        - title: Reply of the authors
+        - title: Author reply
           type: object
           additionalProperties: false
           required: [reply]

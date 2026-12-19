@@ -7,9 +7,11 @@ from typing import Any
 
 import pytest
 
-from .record_files import load_example
-from .record_rules import check
-from .schema_validation import ROOT, Record
+from obelos.check import check
+from obelos.record_files import read_records
+from obelos.records import Record
+
+from .schema_validation import ROOT
 
 KINDS = ("source", "synopsis", "criteria-set", "mandate", "appraisal")
 EXAMPLES = sorted(path.parent for path in (ROOT / "examples").glob("*/appraisal.yml"))
@@ -17,7 +19,8 @@ EXAMPLES = sorted(path.parent for path in (ROOT / "examples").glob("*/appraisal.
 
 def load(folder: Path) -> dict[str, Record]:
     """Return the records of an example, by type."""
-    return dict(zip(KINDS, load_example(folder, KINDS), strict=True))
+    records = read_records(folder / f"{kind}.yml" for kind in KINDS).records
+    return dict(zip(KINDS, records, strict=True))
 
 
 def values(node: Any, key: str) -> Iterator[Any]:
@@ -44,7 +47,7 @@ def test_an_example_exists() -> None:
 
 
 def test_records_satisfy_every_rule(example: Path) -> None:
-    assert not check(load(example).values())
+    assert not check(load(example).values()).defects
 
 
 def test_references_resolve(example: Path) -> None:

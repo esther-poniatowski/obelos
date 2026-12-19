@@ -2,11 +2,24 @@
 
 ## Current package
 
-The command `obelos` and the module call `python -m obelos` both start the Typer application of the module `obelos.cli`. The application takes the diagnostics from the function `info()` of the package.
+The command `obelos` and the module call `python -m obelos` both start the Typer application of the module `obelos.cli`. The command `check` reads the records, applies the rules in stages, and writes a report:
+
+| Module | Responsibility |
+| --- | --- |
+| [records](../../src/obelos/records.py) | form of a record and of a defect |
+| [record_files](../../src/obelos/record_files.py) | reading of the records in files and folders |
+| [schemas](../../src/obelos/schemas.py) | validation of one record against its schema, and the addresses that the schema declares |
+| [record_graph](../../src/obelos/record_graph.py) | relations defined by several shared records: versions, divided files and open points |
+| [shared_rules](../../src/obelos/shared_rules.py) | rules between the shared records |
+| [peer_review](../../src/obelos/peer_review/) | severity of the findings of a round, and rules of a round |
+| [check](../../src/obelos/check.py) | order of the stages, over the shared records and the peer-review records |
+| [report](../../src/obelos/report.py) | text of the defects, the notes and the evaluations |
+
+The shared modules never import `peer_review`. Only `check` and `report` use both.
 
 ## Records
 
-The [record model](record-model.md) defines the shared records of an evaluation: the source, the synopsis, the criteria set, the mandate and the appraisal. The [schemas](../../src/obelos/data/schemas/) state the rules of each record alone. The rules between records are implemented in the module [record_rules](../../tests/test_obelos/record_rules.py) of the tests, until a command applies them.
+The [record model](record-model.md) defines the shared records of an evaluation: the source, the synopsis, the criteria set, the mandate and the appraisal. The [schemas](../../src/obelos/data/schemas/) state the rules of each record alone. The modules `shared_rules` and `peer_review` state the rules between records.
 
 ## Modules
 

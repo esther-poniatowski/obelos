@@ -89,7 +89,7 @@ properties:
       additionalProperties: false
       required: [id, change]
       oneOf:
-        - title: Change that removes a defect
+        - title: Required change
           required: [findings, role]
           properties: {target: false, benefit: false}
         - title: Optional addition
@@ -151,15 +151,9 @@ properties:
       title: Omitted point
       type: object
       additionalProperties: false
-      required: [reason]
-      oneOf:
-        - required: [finding]
-        - required: [question]
-        - required: [concern]
+      required: [point, reason]
       properties:
-        finding: {$ref: '#/$defs/unit_of_an_appraisal', title: Finding}
-        question: {$ref: '#/$defs/unit_of_an_appraisal', title: Question}
-        concern: {$ref: '#/$defs/unit_of_an_appraisal', title: Concern}
+        point: {$ref: '#/$defs/unit_of_an_appraisal', title: Point}
         reason:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
           title: Reason
@@ -271,6 +265,6 @@ $defs:
   unit_of_an_appraisal:
     $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
     required: [id, unit]
-    title: Unit of an appraisal
+    title: Appraisal unit
     description: The file of the appraisal under id, and the finding, the question or the concern under unit.
     x-target-contract: ['obelos:appraisal@1']

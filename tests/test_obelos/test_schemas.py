@@ -9,7 +9,9 @@ import pytest
 import yaml
 from jsonschema import Draft202012Validator
 
-from .schema_validation import DOCUMENTS, ROOT, Record, errors
+from obelos.records import Record
+
+from .schema_validation import DOCUMENTS, ROOT, errors
 
 RECORD_MODEL = ROOT / "docs" / "internals" / "record-model.md"
 
@@ -185,8 +187,7 @@ VALID: dict[str, tuple[str, Edit]] = {
             coverage=[{"target": {"whole_work": True}, "extent": "partly-examined", "note": "No."}]
         ),
     ),
-    "follow-up-of-a-finding": ("appraisal", _follow_up(finding=EARLIER, status="resolved")),
-    "follow-up-of-a-concern": ("appraisal", _follow_up(concern=EARLIER, status="unresolved")),
+    "follow-up-of-a-point": ("appraisal", _follow_up(point=EARLIER, status="resolved")),
     "follow-up-of-a-foreign-comment": (
         "appraisal",
         _follow_up(comment=COMMENT, status="withdrawn"),
@@ -347,9 +348,14 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         "$.coverage[0]",
     ),
     "follow-up-without-point": ("appraisal", _follow_up(status="resolved"), "$.follow_up[0]"),
+    "follow-up-of-a-point-and-a-comment": (
+        "appraisal",
+        _follow_up(point=EARLIER, comment=COMMENT, status="resolved"),
+        "$.follow_up[0]",
+    ),
     "partly-resolved-without-finding": (
         "appraisal",
-        _follow_up(finding=EARLIER, status="partly-resolved"),
+        _follow_up(point=EARLIER, status="partly-resolved"),
         "$.follow_up[0]",
     ),
     "foreign-comment-left-open-without-finding": (

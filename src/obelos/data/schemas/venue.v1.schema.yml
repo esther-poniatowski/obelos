@@ -35,7 +35,7 @@ properties:
     title: Submission system
     description: The link to the system that receives the report.
   checked:
-    title: Date of the check
+    title: Check date
     description: The date on which the terms were last compared with the pages of the venue.
     type: string
     format: date

@@ -1,7 +1,7 @@
 # Record Model
 
 > [!IMPORTANT]
-> The [schemas](../../src/obelos/data/schemas/) implement every record below. The tests apply the rules between records, but no command validates a record yet.
+> The [schemas](../../src/obelos/data/schemas/) implement every record below. The command [`obelos check`](../guide/usage.md) applies the schemas and the rules between records.
 
 Obelos owns the records that evaluate a work by another author against stated criteria, for a decision. A record belongs to Obelos when its content refers to an evaluated work, or defines the criteria of such evaluations.
 
@@ -114,7 +114,7 @@ A **criterion result** gives the status of one criterion for the whole work, or 
 
 ### Follow-up of an earlier appraisal
 
-An appraisal of a later version, or of the same version after a reply, names the earlier appraisal under `previous`. The field `follow_up` then gives a status to each point left open: each finding `not-met` or `undecided`, each question without an answer, and each concern not yet checked. [ADR 0004](../adr/0004-appraisal-across-versions.md) defines the statuses. A comment by another evaluator can receive a status as well.
+An appraisal of a later version, or of the same version after a reply, names the earlier appraisal under `previous`. The field `follow_up` then gives a status to each point left open: each finding `not-met` or `undecided`, each question without an answer, and each concern not yet checked. An entry names its point by an address under `point`, and the earlier appraisal declares the type of the point. [ADR 0004](../adr/0004-appraisal-across-versions.md) defines the statuses. A comment by another evaluator can receive a status as well.
 
 ## Rules between records
 
