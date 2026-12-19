@@ -3,35 +3,13 @@ id: appraisal.pooling-of-correlated-noise
 source: {id: source.pooling-of-correlated-noise.submitted}
 mandate: {id: mandate.pooling-of-correlated-noise}
 evaluator: Invented evaluator
-coverage: >-
-  The evaluator examined the whole manuscript and its supplement, and derived the variance of the
-  estimate again. The simulations were compared with the exact variance, but not run again.
-
-passages:
-  - {id: introduction, type: section, source_label: "1"}
-  - id: statement-of-novelty
-    type: paragraph
-    container: introduction
-    quotation: No earlier work has quantified the effect of pooling on noise.
-  - {id: variance-derivation, type: section, source_label: "3"}
-  - {id: variance-with-covariances, type: equation, source_label: "3"}
-  - id: neglect-of-covariances
-    type: paragraph
-    container: variance-derivation
-    quotation: The second sum is therefore neglected
-  - {id: approximate-variance, type: equation, source_label: "4"}
-  - {id: simulation-description, type: section, source_label: "4"}
-  - {id: variance-by-population-size, type: table, source_label: "1"}
-  - {id: discussion, type: section, source_label: "5"}
-  - id: unlimited-precision
-    type: paragraph
-    container: discussion
-    quotation: Any precision can be reached by enlarging the population
-  - id: code-statement
-    type: section
-    quotation: The simulation code is available from the authors on request.
-  - {id: parameters, type: supplement, source_label: "A"}
-  - {id: uniform-covariance, type: equation, source_label: "1", container: parameters}
+coverage:
+  - target: {whole_work: true}
+    extent: examined
+    note: The evaluator examined the supplement as well, and derived the variance of the estimate again.
+  - target: {passage: simulation-description}
+    extent: partly-examined
+    note: The simulations were compared with the exact variance, but not run again.
 
 concerns:
   - id: growth-of-neglected-sum
@@ -91,9 +69,12 @@ findings:
       The agreement concerns a population of 5 neurons, for which the ratio equals 0.04. The manuscript
       claims the approximation for populations of every size, so one small population does not
       validate it.
-    consequence: >-
-      The derivation supports a variance proportional to $1/N$ only for populations much smaller than
-      100 neurons.
+    consequence:
+      statement: >-
+        The derivation supports a variance proportional to $1/N$ only for populations much smaller than
+        100 neurons.
+      weakened:
+        - element: {id: synopsis.pooling-of-correlated-noise.submitted, unit: variance-decreases-without-limit}
 
   - id: lower-bound-on-variance
     target: {passage: unlimited-precision}
@@ -123,9 +104,12 @@ findings:
       The general result does not protect this claim. The manuscript studies one estimator, the plain
       average, under one correlation shared by every pair. The exact variance for this case has a
       positive lower bound.
-    consequence: >-
-      The main conclusion is false for the model of the manuscript. Enlarging the population cannot
-      bring the variance below the covariance of two neurons.
+    consequence:
+      statement: >-
+        The main conclusion is false for the model of the manuscript. Enlarging the population cannot
+        bring the variance below the covariance of two neurons.
+      weakened:
+        - element: {id: synopsis.pooling-of-correlated-noise.submitted, unit: variance-decreases-without-limit}
 
   - id: simulations-match-exact-variance
     target: {passage: variance-by-population-size}
@@ -154,9 +138,11 @@ findings:
           - passage: simulation-description
     weighing: >-
       The comparison settles the criterion only if the reported value describes the sampling error.
-    consequence: >-
-      The manuscript alone does not show whether the simulations contradict Equation (4) at the sizes
-      tested. The exact variance establishes the objections without them.
+    consequence:
+      statement: >-
+        The manuscript alone does not show whether the simulations contradict Equation (4) at the sizes
+        tested. The exact variance establishes the objections without them.
+      weakened: []
     questions: [definition-of-table-uncertainty]
 
   - id: earlier-results-on-pooling
@@ -173,9 +159,12 @@ findings:
         statement: A theoretical analysis published in 1994 already treats pooling with weakly correlated noise.
         evidence:
           - work: {citation: "[Zohary et al. 1994](https://doi.org/10.1038/370140a0)"}
-    consequence: >-
-      The statement of novelty is incorrect. A corrected result, with the lower bound, must be compared
-      with this earlier analysis.
+    consequence:
+      statement: >-
+        The statement of novelty is incorrect. A corrected result, with the lower bound, must be compared
+        with this earlier analysis.
+      weakened:
+        - element: {id: synopsis.pooling-of-correlated-noise.submitted, unit: effect-of-pooling}
 
   - id: code-on-request-only
     target: {passage: code-statement}
@@ -186,7 +175,9 @@ findings:
         statement: The manuscript names no public repository.
         evidence:
           - passage: code-statement
-    consequence: A reader cannot find the number of trials or the definition of the uncertainty in the code.
+    consequence:
+      statement: A reader cannot find the number of trials or the definition of the uncertainty in the code.
+      weakened: []
 
 results:
   - criterion: controlled-approximations

@@ -7,10 +7,11 @@ The manuscript claims that averaging the responses of noisy neurons improves pre
 Read the files in this order:
 
 1. [Manuscript](manuscript.md): the evaluated work
-2. [Source](source.yml): the version under evaluation
-3. [Criteria set](criteria-set.yml): the conditions that a work of this type can be required to satisfy
-4. [Mandate](mandate.yml): the decision, the scope and the weight of each criterion
-5. [Appraisal](appraisal.yml): the passages cited, the concerns, the questions, the findings, the criterion results and the outcome
+2. [Source](source.yml): the version under evaluation, with the passages cited
+3. [Synopsis](synopsis.yml): the question, the approach, the contribution and the main claim, as the authors state them
+4. [Criteria set](criteria-set.yml): the conditions that a work of this type can be required to satisfy
+5. [Mandate](mandate.yml): the decision, the scope and the weight of each criterion
+6. [Appraisal](appraisal.yml): the concerns, the questions, the findings, the criterion results and the outcome
 
 ## Where to find each case
 
@@ -25,4 +26,4 @@ Read the files in this order:
 | A criterion with grades | result of `code-availability` |
 | A criterion that does not concern the work | result of `recoverable-parameters` |
 
-The records do not yet include the reconstruction of the authors' argument, the severity of the findings or the report, because these parts have no schema.
+The [journal records of the tests](../../tests/records/journal.yml) continue this evaluation over two rounds of peer review, with the changes requested, the answers sent and the revised version. No record states the argument of the authors step by step, because the synopsis is sufficient here.

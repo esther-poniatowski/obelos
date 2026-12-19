@@ -1,0 +1,298 @@
+# Review of the published example for a journal over two rounds: the reviewer advises against
+# publication, and the editor invites a revision. Every content is invented.
+_schema: obelos:venue@1
+id: venue.invented-journal
+name: Invented Journal of Neural Theory
+criteria:
+  id: criteria.theory-with-simulations
+practices:
+- act: share-the-work
+  permission: forbidden
+  actions:
+  - Share the manuscript with no other person.
+- act: keep-copies
+  permission: permitted
+  actions:
+  - Delete the copies after the decision.
+- act: use-external-tools
+  permission: conditional
+  conditions: Only for the language of the report.
+- act: involve-another-reviewer
+  permission: unstated
+competing_interests:
+  actions:
+  - Report each interest to the editor.
+earlier_reviews: assess
+requests_changes: true
+report_form:
+- id: comments-to-authors
+  label: Comments to the authors
+  mandatory: true
+  readers:
+  - reader: authors
+  - reader: organizers
+- id: comments-to-editor
+  label: Confidential comments
+  readers:
+  - reader: organizers
+- id: recommendation
+  label: Recommendation
+  mandatory: true
+  readers:
+  - reader: organizers
+  options:
+  - Accept
+  - Minor revision
+  - Major revision
+  - Reject
+---
+_schema: obelos:assignment@1
+id: assignment.pooling
+venue:
+  id: venue.invented-journal
+contact: Invented editor
+submission_number: INV-12
+expertise:
+- area: Population coding
+  level: expert
+competing_interests: []
+---
+_schema: obelos:round@1
+id: round.pooling.first
+assignment:
+  id: assignment.pooling
+appraisal:
+  id: appraisal.pooling-of-correlated-noise
+deadline: '2027-01-15'
+requests:
+- id: check-the-supplement
+  request: Verify the parameters of the supplement.
+changes:
+- id: restrict-claim
+  change: Restrict the claim to populations much smaller than $1/\rho$, or derive the lower bound of the variance.
+  findings:
+  - id: appraisal.pooling-of-correlated-noise
+    unit: neglected-covariances-at-large-size
+  - id: appraisal.pooling-of-correlated-noise
+    unit: lower-bound-on-variance
+  role: condition
+- id: compare-with-earlier-work
+  change: Compare the corrected result with the analysis of 1994.
+  findings:
+  - id: appraisal.pooling-of-correlated-noise
+    unit: earlier-results-on-pooling
+  role: condition
+- id: define-uncertainty
+  change: Define the value after the sign ±.
+  findings:
+  - id: appraisal.pooling-of-correlated-noise
+    unit: undefined-sampling-error
+  role: correction
+- id: publish-code
+  change: Publish the code.
+  findings:
+  - id: appraisal.pooling-of-correlated-noise
+    unit: code-on-request-only
+  role: correction
+- id: show-larger-populations
+  change: Simulate 200 neurons.
+  target:
+    passage: variance-by-population-size
+  benefit: The table would show the lower bound directly.
+answers:
+- field: comments-to-authors
+  text: The manuscript studies the variance of an average response.
+  comments:
+  - id: validity-of-the-claim
+    text: The neglected sum dominates above 101 neurons.
+    changes:
+    - restrict-claim
+  - id: earlier-analysis
+    text: An analysis of 1994 treats this question.
+    changes:
+    - compare-with-earlier-work
+  - id: uncertainty-and-code
+    text: What does the value after the sign ± describe?
+    changes:
+    - define-uncertainty
+    - publish-code
+    questions:
+    - id: appraisal.pooling-of-correlated-noise
+      unit: definition-of-table-uncertainty
+  - id: larger-populations
+    text: A simulation of 200 neurons would be informative.
+    changes:
+    - show-larger-populations
+  - id: strength-of-simulations
+    text: The simulations match the exact variance.
+    findings:
+    - id: appraisal.pooling-of-correlated-noise
+      unit: simulations-match-exact-variance
+- field: comments-to-editor
+  comments:
+  - id: supplement-verified
+    text: The parameters are consistent.
+    requests:
+    - check-the-supplement
+- field: recommendation
+  option: Reject
+submission:
+  date: '2027-01-10'
+---
+_schema: obelos:source@1
+id: source.pooling-of-correlated-noise.revised
+title: Pooling Reduces Noise in Small Neural Populations
+version:
+  label: first revision
+  date: '2027-03-01'
+passages:
+- id: restricted-claim
+  type: section
+  source_label: '3'
+- id: abstract
+  type: section
+- id: statement-of-novelty
+  type: paragraph
+previous:
+  id: source.pooling-of-correlated-noise.submitted
+---
+_schema: obelos:synopsis@1
+id: synopsis.pooling.revised
+source:
+  id: source.pooling-of-correlated-noise.revised
+dropped:
+- variance-decreases-without-limit
+main_claims:
+- id: variance-decreases-in-small-populations
+  passage: restricted-claim
+  statement: The variance is proportional to $1/N$ as long as $N$ is much smaller than $1/\rho$.
+---
+_schema: obelos:appraisal@1
+id: appraisal.pooling.revised
+source:
+  id: source.pooling-of-correlated-noise.revised
+mandate:
+  id: mandate.pooling-of-correlated-noise
+previous:
+  id: appraisal.pooling-of-correlated-noise
+evaluator: Invented evaluator
+findings:
+- id: claim-restricted-to-small-populations
+  target:
+    passage: restricted-claim
+  criterion: controlled-approximations
+  criterion_status: met
+  reasons:
+  - stance: for
+    statement: The claim now requires $N\rho \ll 1$.
+    evidence:
+    - passage: restricted-claim
+- id: abstract-keeps-the-general-claim
+  target:
+    passage: abstract
+  criterion: correct-claims
+  criterion_status: not-met
+  reasons:
+  - stance: against
+    statement: The abstract still claims every size.
+    evidence:
+    - passage: abstract
+  consequence:
+    statement: The abstract contradicts the restricted claim, whose derivation remains valid.
+    weakened: []
+follow_up:
+- finding:
+    id: appraisal.pooling-of-correlated-noise
+    unit: neglected-covariances-at-large-size
+  status: resolved
+  findings:
+  - claim-restricted-to-small-populations
+- finding:
+    id: appraisal.pooling-of-correlated-noise
+    unit: lower-bound-on-variance
+  status: partly-resolved
+  findings:
+  - abstract-keeps-the-general-claim
+- finding:
+    id: appraisal.pooling-of-correlated-noise
+    unit: undefined-sampling-error
+  status: resolved
+  reason: The caption defines a standard error over 5000 trials.
+- finding:
+    id: appraisal.pooling-of-correlated-noise
+    unit: earlier-results-on-pooling
+  status: unresolved
+  reason: The sentence on novelty is unchanged.
+- finding:
+    id: appraisal.pooling-of-correlated-noise
+    unit: code-on-request-only
+  status: withdrawn
+  reason: The submission system already held a public link.
+results:
+- criterion: controlled-approximations
+  criterion_status: met
+  findings:
+  - claim-restricted-to-small-populations
+- criterion: correct-claims
+  criterion_status: not-met
+  findings:
+  - abstract-keeps-the-general-claim
+- criterion: valid-simulations
+  criterion_status: met
+  linked_findings:
+  - id: appraisal.pooling-of-correlated-noise
+    unit: simulations-match-exact-variance
+- criterion: resolved-differences
+  criterion_status: met
+  reason: The standard error is smaller than each difference.
+- criterion: new-main-result
+  criterion_status: not-met
+  linked_findings:
+  - id: appraisal.pooling-of-correlated-noise
+    unit: earlier-results-on-pooling
+- criterion: code-availability
+  grade: public
+  reason: The repository holds every script.
+- criterion: recoverable-parameters
+  criterion_status: not-applicable
+  reason: No model is fitted.
+outcome:
+  conclusion: The evaluator advises publication only after the comparison with the earlier analysis.
+  reason: The restricted claim is correct, but the statement of novelty remains false.
+---
+_schema: obelos:round@1
+id: round.pooling.second
+assignment:
+  id: assignment.pooling
+appraisal:
+  id: appraisal.pooling.revised
+materials:
+- type: author-response
+  location: Invented reply
+changes:
+- id: correct-abstract
+  change: State the restriction in the abstract.
+  findings:
+  - id: appraisal.pooling.revised
+    unit: abstract-keeps-the-general-claim
+  role: correction
+- id: correct-novelty
+  change: Correct the sentence on novelty.
+  findings:
+  - id: appraisal.pooling-of-correlated-noise
+    unit: earlier-results-on-pooling
+  role: condition
+answers:
+- field: comments-to-authors
+  text: The main claim is now correct. The code and the uncertainty raise no further question.
+  comments:
+  - id: abstract
+    text: The abstract keeps the general claim.
+    changes:
+    - correct-abstract
+  - id: novelty
+    text: The sentence on novelty is unchanged.
+    changes:
+    - correct-novelty
+- field: recommendation
+  option: Major revision

@@ -25,9 +25,11 @@ properties:
     description: The parts and the aspects of the work to evaluate, and those left out by agreement.
   criteria:
     title: Criteria
-    description: The criteria selected for the decision.
+    description: The criteria selected for the decision. Two criteria with the same identifier cannot be selected together, even from different sets, because the appraisal cites each one by its identifier alone.
     type: array
     minItems: 1
+    x-rules:
+      - {check: unique-by, key: criterion.unit}
     items:
       title: Selected criterion
       type: object

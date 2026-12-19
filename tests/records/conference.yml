@@ -1,0 +1,222 @@
+# Article for a conference: the authors reply on a forum without a new version. Every content is invented.
+_schema: obelos:criteria-set@1
+id: criteria.conference
+title: Criteria of an invented conference
+criteria:
+- id: soundness
+  condition: The evidence supports each claim.
+  object:
+    unit: work
+  test: Compare each claim with its evidence.
+  origin: Reviewer guidelines of the invented conference
+  scale:
+  - grade: poor
+    source_label: '2'
+    definition: Some main claims lack sufficient support.
+  - grade: between-poor-and-acceptable
+    source_label: '2.5'
+  - grade: acceptable
+    source_label: '3'
+    definition: The evidence supports the main claims.
+---
+_schema: obelos:mandate@1
+id: mandate.conference
+decision: The chairs decide whether to accept the article.
+scope: The whole article.
+criteria:
+- criterion:
+    id: criteria.conference
+    unit: soundness
+  weight: required
+---
+_schema: obelos:source@1
+id: source.conference
+title: An Invented Article
+version:
+  label: submission
+passages:
+- id: comparison-of-methods
+  type: table
+  source_label: '2'
+- id: claim-of-higher-accuracy
+  type: section
+  source_label: abstract
+---
+_schema: obelos:venue@1
+id: venue.conference
+name: Invented conference
+criteria:
+  id: criteria.conference
+practices:
+- act: share-the-work
+  permission: forbidden
+- act: keep-copies
+  permission: unstated
+- act: use-external-tools
+  permission: conditional
+  conditions: Only to rephrase the review.
+- act: involve-another-reviewer
+  permission: forbidden
+earlier_reviews: assess
+requests_changes: true
+report_form:
+- id: weaknesses
+  label: Weaknesses
+  mandatory: true
+  readers:
+  - reader: authors
+  - reader: reviewers
+  - reader: public
+    condition: After the acceptance.
+- id: soundness-score
+  label: Soundness
+  mandatory: true
+  criterion: soundness
+  readers:
+  - reader: authors
+- id: confidence
+  label: Confidence
+  mandatory: true
+  options:
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  - '5'
+  readers:
+  - reader: organizers
+---
+_schema: obelos:assignment@1
+id: assignment.conference
+venue:
+  id: venue.conference
+competing_interests: []
+---
+_schema: obelos:appraisal@1
+id: appraisal.conference.first
+source:
+  id: source.conference
+mandate:
+  id: mandate.conference
+evaluator: Invented evaluator
+questions:
+- id: tuning-budget
+  target:
+    passage: comparison-of-methods
+  question: Did each method receive the same number of trials?
+  addressee: authors
+  status: open
+findings:
+- id: unknown-tuning-budget
+  target:
+    passage: comparison-of-methods
+  criterion: soundness
+  criterion_status: undecided
+  reasons:
+  - stance: against
+    statement: The article gives no number of trials.
+    evidence:
+    - passage: comparison-of-methods
+  consequence:
+    statement: The comparison may favour the new method.
+    weakened:
+    - passage: claim-of-higher-accuracy
+  questions:
+  - tuning-budget
+results:
+- criterion: soundness
+  criterion_status: undecided
+  grade: poor
+  findings:
+  - unknown-tuning-budget
+---
+_schema: obelos:round@1
+id: round.conference.first
+assignment:
+  id: assignment.conference
+appraisal:
+  id: appraisal.conference.first
+changes:
+- id: state-budget
+  change: State the number of trials of each method.
+  findings:
+  - id: appraisal.conference.first
+    unit: unknown-tuning-budget
+  role: condition
+answers:
+- field: weaknesses
+  comments:
+  - id: tuning
+    text: Did each method receive the same number of trials?
+    changes:
+    - state-budget
+    questions:
+    - id: appraisal.conference.first
+      unit: tuning-budget
+- field: confidence
+  option: '4'
+---
+_schema: obelos:appraisal@1
+id: appraisal.conference.after-reply
+source:
+  id: source.conference
+mandate:
+  id: mandate.conference
+previous:
+  id: appraisal.conference.first
+evaluator: Invented evaluator
+follow_up:
+- finding:
+    id: appraisal.conference.first
+    unit: unknown-tuning-budget
+  status: partly-resolved
+  findings:
+  - article-omits-tuning-budget
+results:
+- criterion: soundness
+  criterion_status: met
+  grade: acceptable
+  findings:
+  - article-omits-tuning-budget
+  reason: The comparison is fair, and only its description is incomplete.
+findings:
+- id: article-omits-tuning-budget
+  target:
+    passage: comparison-of-methods
+  criterion: soundness
+  criterion_status: not-met
+  reasons:
+  - stance: against
+    statement: The number of trials appears in the reply alone.
+    evidence:
+    - reply: The reply on the forum states 50 trials for each method.
+  consequence:
+    statement: A reader of the article cannot judge the comparison.
+    weakened: []
+---
+_schema: obelos:round@1
+id: round.conference.after-reply
+assignment:
+  id: assignment.conference
+appraisal:
+  id: appraisal.conference.after-reply
+materials:
+- type: author-response
+  location: Invented forum
+answers:
+- field: weaknesses
+  text: The reply shows that the comparison is fair.
+  comments:
+  - id: description-of-tuning
+    text: The article must state the number of trials.
+    changes:
+    - report-tuning-budget
+- field: confidence
+  option: '4'
+changes:
+- id: report-tuning-budget
+  change: State the number of trials in the article.
+  findings:
+  - id: appraisal.conference.after-reply
+    unit: article-omits-tuning-budget
+  role: correction

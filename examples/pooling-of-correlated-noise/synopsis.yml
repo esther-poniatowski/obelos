@@ -1,0 +1,23 @@
+_schema: obelos:synopsis@1
+id: synopsis.pooling-of-correlated-noise.submitted
+source: {id: source.pooling-of-correlated-noise.submitted}
+question:
+  statement: How much does pooling reduce the noise of neurons whose noise is weakly correlated?
+  passage: introduction
+approach:
+  - id: uniform-noise-correlation
+    aspect: model
+    description: Each response holds additive noise, with one covariance shared by every pair of neurons.
+    passage: uniform-covariance
+  - id: variance-of-the-average
+    aspect: method
+    description: The authors derive the variance of the average response, then simulate populations of three sizes.
+    passage: variance-derivation
+contributions:
+  - id: effect-of-pooling
+    statement: The manuscript quantifies the effect of pooling on noise, which no earlier work has done.
+    passage: statement-of-novelty
+main_claims:
+  - id: variance-decreases-without-limit
+    statement: The variance of the average is proportional to $1/N$, so a larger population reaches any precision.
+    passage: unlimited-precision

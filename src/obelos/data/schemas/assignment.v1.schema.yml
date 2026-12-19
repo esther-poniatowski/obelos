@@ -1,0 +1,76 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/assignment.v1.schema.yml
+title: Assignment
+description: Records the facts shared by every round of the review of one submission.
+type: object
+x-identifier: id
+additionalProperties: false
+required: [_schema, id, venue, competing_interests]
+properties:
+  _schema:
+    const: obelos:assignment@1
+  id:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+    title: Identifier
+    description: The identifier of the record, unique within its repository.
+    x-kind: label
+    examples: [assignment.sparse-coding-capacity]
+  venue:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: Venue
+    description: The journal, the conference or the agency that requests the review.
+    x-target-contract: ['obelos:venue@1']
+  contact:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+    title: Contact
+    description: The person who requests the review.
+  submission_number:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+    title: Submission number
+    description: The number that the venue gives to the submission, copied exactly.
+  expertise:
+    title: Expertise
+    description: The competence of the reviewer in each area of the work.
+    type: array
+    minItems: 1
+    items:
+      title: Area of expertise
+      type: object
+      additionalProperties: false
+      required: [area, level]
+      properties:
+        area:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Area
+          description: The topic or the method concerned.
+        level:
+          title: Level
+          oneOf:
+            - {const: expert, title: expert, description: The reviewer publishes in this area.}
+            - {const: working-knowledge, title: working knowledge, description: The reviewer uses the results or the methods of this area.}
+            - {const: background-knowledge, title: background knowledge, description: The reviewer follows an exposition of this area.}
+  competing_interests:
+    title: Competing interests
+    description: The interests of the reviewer. An empty list states that the reviewer has none.
+    type: array
+    items:
+      title: Competing interest
+      type: object
+      additionalProperties: false
+      required: [party, relation]
+      properties:
+        party:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Party
+          description: The person or the institution concerned.
+        relation:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Relation
+          description: The relation between the reviewer and the party.
+        disclosed:
+          title: Date of the disclosure
+          description: The date on which the reviewer reported the interest to the venue.
+          type: string
+          format: date

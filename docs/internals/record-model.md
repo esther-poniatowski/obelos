@@ -1,29 +1,37 @@
 # Record Model
 
 > [!IMPORTANT]
-> The [schemas](../../src/obelos/data/schemas/) implement the source, the criteria set, the mandate and the appraisal. The reconstruction has no schema yet. No command validates a record yet.
+> The [schemas](../../src/obelos/data/schemas/) implement every record below. The tests apply the rules between records, but no command validates a record yet.
 
 Obelos owns the records that evaluate a work by another author against stated criteria, for a decision. A record belongs to Obelos when its content refers to an evaluated work, or defines the criteria of such evaluations.
 
 | Record | Content |
 | --- | --- |
-| Source | the work, its exact version and its bibliographic key |
+| Source | the work, its exact version, the preceding version, its bibliographic key and the passages cited |
+| Synopsis | the question, the approach, the contributions and the main claims, as the authors state them |
 | Criteria set | the definitions of criteria that several evaluations can share |
 | Mandate | the decision to inform, the scope, and the criteria selected for this decision |
-| Reconstruction | the links to the argument of the authors, the passage behind each claim or step, and the extent covered |
-| Appraisal | the evaluator, the parts examined, the passages cited, the concerns, the questions, the findings, the criterion results and the outcome |
+| Appraisal | the evaluator, the parts examined, the concerns, the questions, the findings, the criterion results, the outcome, and the status of the points left open by an earlier appraisal |
+
+The records of a [peer review](#peer-review) extend these shared records. The shared records never refer to them.
 
 ## Identifiers and passages
 
 Each record has an identifier in the `record-id` format of Anagraphe, such as `appraisal.sparse-coding-capacity`. Inside a record, every identifier is a descriptive name in lowercase words joined by hyphens, such as `undefined-error-bars`. A reference to another record is a logical target of Anagraphe, such as `{id: criteria.theoretical-work, unit: controlled-approximations}`.
 
-A **passage** is an element of the source that the appraisal cites. The appraisal declares each passage once, in the list `passages`. Every target, container and item of evidence then cites the passage by its identifier. A passage has these fields:
+A **passage** is an element of the source that another record cites. The source declares each passage once, in the list `passages`. The synopsis and the appraisal each name one source, so they cite a passage by its identifier alone. A passage has these fields:
 
 - **Identifier:** the label that the evaluator gives to the element, which states its content, such as `choice-of-learning-rate`.
 - **Type:** the kind of element, such as a paragraph, an equation or a figure.
 - **Source label** (optional): the label that the source gives to the element, copied exactly, such as `"12"`, `"3.2"` or `"S4"`.
 - **Container** (optional): the passage that encloses the element, such as the section around an unnumbered paragraph, or a supplement in which the source labels of the equations restart.
 - **Quotation** (optional): the exact words of the source.
+
+## Synopsis
+
+The **synopsis** states one version of a work in the terms of its authors: the question, the elements of the approach, the contributions and the main claims. Each part has an identifier, so a finding can cite it. The main claims are those that the authors present as their main results. The synopsis therefore holds no judgment by the evaluator.
+
+A synopsis is optional, and each version has at most one. If an earlier version has a synopsis, the new one states only the parts that changed, and lists under `dropped` the parts that the work no longer holds.
 
 ## Criteria
 
@@ -36,11 +44,11 @@ The **criteria set** defines each criterion with these fields:
 - **Object:** the unit to which the condition applies, either the whole work or each claim. For a claim, the field can name the types of support concerned, such as analytical or empirical.
 - **Test:** the examination that establishes whether the condition holds, such as the comparison of a result with a known limit.
 - **Origin:** the guideline or the venue page that states the criterion, or the evaluator who wrote it.
-- **Scale** (optional): the ordered grades of a criterion that admits degrees, each with its definition.
+- **Scale** (optional): the ordered grades of a criterion that admits degrees, each with its definition, the label given by the origin of the criterion, or both.
 
 The **mandate** selects criteria and states their role in the decision:
 
-- **Criterion:** the criteria set and the criterion in this set. The appraisal then names the criterion by its identifier alone.
+- **Criterion:** the criteria set and the criterion in this set. The appraisal then names the criterion by its identifier alone. Therefore, a mandate cannot select two criteria with the same identifier, even from different sets.
 - **Weight:** `required` when a failure is sufficient for a negative outcome, and `contributory` when the criterion is weighed with the others.
 - **Minimum grade:** for a criterion with a scale, the lowest grade that satisfies the condition. When the decision sets no minimum, the appraisal records the grade alone.
 
@@ -57,6 +65,8 @@ The criterion status states whether a criterion is satisfied:
 | `not-applicable` | The criterion does not concern this work. |
 
 ## Content of an appraisal
+
+The field **coverage** states the extent of the examination, `examined`, `partly-examined` or `not-examined`, for the whole work and for each part that differs.
 
 A reading first raises concerns and questions. The examination of these points produces findings, and the findings support the result of each criterion.
 
@@ -77,13 +87,14 @@ A **question** asks for information that the evaluator lacks, and supposes no de
 A **finding** is a checked judgment on one target under one criterion:
 
 - **Identifier.**
-- **Target:** a passage, and a claim or a step of the argument when a reconstruction exists. When no passage holds the point, such as a missing control, the target is the whole work.
+- **Target:** a passage, an element, or both. A control missing for one claim has no passage, so its target is the claim alone. The target is the whole work when neither applies, such as missing code.
+- **Element** (optional, inside the target): a named part of the synopsis, or a claim, a support or a derivation step of the Logismos record that holds the argument of the authors. The link gives the record and the unit, such as `{id: argument.capacity, unit: support-mean-field}`.
 - **Criterion** and **criterion status:** the status holds for this target alone, with the value `met`, `not-met` or `undecided`.
 - **Reasons:** the justification of the status, described below.
-- **Consequence:** the effect of the finding on the claims and on the decision. The field is optional for the status `met`.
+- **Consequence:** the effect of the finding, absent for the status `met`. The field `statement` describes the effect on the claims and on the decision. The field `weakened` lists the claims that lose at least one support, and the contributions that lose their novelty or their value. An empty list states that the finding weakens none.
 - **Questions** (optional): for the status `undecided` alone, the questions whose answers would settle the criterion.
 
-A finding with the status `met` confirms its target, and a finding with the status `not-met` objects to it. No other field repeats this distinction. The target shows how far an objection extends. An objection to a step removes the support that depends on this step. An objection to a claim states that the claim itself is false or too broad.
+A finding with the status `met` confirms its target, and a finding with the status `not-met` objects to it. No other field repeats this distinction. The target shows how far an objection extends. An objection to a step removes the support that depends on this step. An objection to a support states that this support does not establish its claim, whereas the other supports of the claim can still establish it. An objection to a claim states that the claim itself is false or too broad.
 
 ### Reasons
 
@@ -99,18 +110,44 @@ A finding can hold reasons of both stances. A rebuttal of the authors' claim is 
 
 ### Criterion results
 
-A **criterion result** gives the status of one criterion for the whole work, or its grade, and names the findings behind it. A result without a finding states its reason, as for the values `not-assessed` and `not-applicable`. A result `met` that coexists with a finding `not-met` also states its reason.
+A **criterion result** gives the status of one criterion for the whole work, or its grade, and names the findings behind it. A result without a finding states its reason, as for the values `not-assessed` and `not-applicable`. A result cites each open finding under its criterion. A result `met` that cites such a finding also states its reason.
+
+### Follow-up of an earlier appraisal
+
+An appraisal of a later version, or of the same version after a reply, names the earlier appraisal under `previous`. The field `follow_up` then gives a status to each point left open: each finding `not-met` or `undecided`, each question without an answer, and each concern not yet checked. [ADR 0004](../adr/0004-appraisal-across-versions.md) defines the statuses. A comment by another evaluator can receive a status as well.
 
 ## Rules between records
 
 - **The argument of the authors holds no judgment by the evaluator.** An objection or a counterexample belongs to the appraisal, or to a separate argument that a reason cites.
-- **The reconstruction is optional.** A finding on an undefined symbol requires a passage alone.
-- **Each version of a work is a separate source.** The findings on an earlier version therefore keep their targets after a revision.
-- **A long record can be divided into several files.** The argument of the authors can have one file per chapter or per claim, and the findings of an appraisal can follow the same division. Each identifier names one object across the files of one record. The main file of an appraisal keeps the criterion results and the outcome. Each file declares the passages that it cites, and a passage cited in two files keeps the same identifier. Each part file names the main file under `part_of`, and the main file cites the findings of the parts under `part_findings`.
+- **The synopsis and the argument of the authors are optional.** A finding on an undefined symbol requires a passage alone.
+- **Each version of a work is a separate source.** The new source names the preceding one under `previous`, and the findings on an earlier version keep their targets after a revision.
+- **A long record can be divided into several files.** The argument of the authors can have one file per chapter or per claim, and the findings of an appraisal can follow the same division. Each identifier names one object across the files of one record. The main file of an appraisal keeps the criterion results and the outcome. Each part file names the main file under `part_of`, and the main file cites the findings of the parts under `linked_findings`.
+
+## Peer review
+
+Three records describe a review requested by a journal, a conference or a funding agency:
+
+| Record | Content |
+| --- | --- |
+| Venue | the acts that the reviewer may perform, the instructions on earlier reviews, and the report form |
+| Assignment | the venue, the submission, and the expertise and the competing interests of the reviewer |
+| Round | the appraisal made for this round, the requests of the venue, the changes asked of the authors, and the answers to the report form |
+
+The evaluator gives each change that removes a defect a role, `condition` or `correction`, and the severity of the defect follows from this role. These records hold only what the reviewer judges, requests or must do. [ADR 0003](../adr/0003-peer-review-records.md) defines the fields, the severity and the checks before the submission.
 
 ## Example
 
-The [review of an invented manuscript](../../examples/pooling-of-correlated-noise/README.md) gives the complete records of one evaluation. The shorter example below shows the form of each record. Its work is also invented. The criteria set defines two criteria:
+The [review of an invented manuscript](../../examples/pooling-of-correlated-noise/README.md) gives the complete records of one evaluation, and the [test records](../../tests/records/) hold six other situations. The shorter example below shows the main records. Its work is also invented. The source declares the passages:
+
+```yaml
+passages:
+  - {id: simulation-parameters, type: section, source_label: "3.2"}
+  - {id: choice-of-network-size, type: paragraph, container: simulation-parameters}
+  - {id: relative-size-of-neglected-term, type: equation, source_label: "12"}
+  - {id: capacity-by-network-size, type: figure, source_label: "4"}
+```
+
+The criteria set defines two criteria:
 
 ```yaml
 criteria:
@@ -136,15 +173,9 @@ criteria:
     weight: contributory
 ```
 
-The appraisal declares the passages, then records a concern confirmed by a finding, a question to the authors, and the two criterion results:
+The appraisal records a concern confirmed by a finding, a question to the authors, and the two criterion results:
 
 ```yaml
-passages:
-  - {id: simulation-parameters, type: section, source_label: "3.2"}
-  - {id: choice-of-network-size, type: paragraph, container: simulation-parameters}
-  - {id: relative-size-of-neglected-term, type: equation, source_label: "12"}
-  - {id: capacity-by-network-size, type: figure, source_label: "4"}
-
 concerns:
   - id: validity-at-small-size
     target: {passage: choice-of-network-size}
@@ -161,7 +192,9 @@ questions:
 
 findings:
   - id: uncontrolled-error-at-small-size
-    target: {passage: relative-size-of-neglected-term, claim: capacity-at-every-size}
+    target:
+      passage: relative-size-of-neglected-term
+      element: {id: argument.capacity, unit: support-mean-field}
     criterion: controlled-approximations
     criterion_status: not-met
     reasons:
@@ -177,7 +210,10 @@ findings:
         evidence:
           - passage: capacity-by-network-size
     weighing: The agreement concerns the size 10000 alone, whereas the claim covers every size from 100.
-    consequence: The derivation does not support the claim at the smallest sizes.
+    consequence:
+      statement: The derivation does not support the claim at the smallest sizes.
+      weakened:
+        - element: {id: argument.capacity, unit: capacity-at-every-size}
 
 results:
   - criterion: controlled-approximations

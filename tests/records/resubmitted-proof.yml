@@ -1,0 +1,150 @@
+# Proof resubmitted to a new reviewer, who follows up a comment by another reviewer. Every content is invented.
+_schema: logismos:derivation@1
+id: derivation.invented-proof
+type: derivation
+objects:
+- id: series
+  reading: the series
+- id: limit
+  reading: its limit
+moves:
+- id: exchange-of-limits
+  kind: exchange
+  inputs:
+  - series
+  outputs:
+  - limit
+  warrant:
+    source: authors
+    error: uncontrolled
+consequences:
+- id: convergence
+  from: limit
+---
+_schema: obelos:criteria-set@1
+id: criteria.proof
+title: Criteria for a proof
+criteria:
+- id: valid-steps
+  condition: Each step follows from the earlier steps.
+  object:
+    unit: claim
+  test: Derive each step again.
+  origin: evaluator
+---
+_schema: obelos:mandate@1
+id: mandate.proof
+decision: The editor decides whether to publish the proof.
+scope: The proof.
+criteria:
+- criterion:
+    id: criteria.proof
+    unit: valid-steps
+  weight: required
+---
+_schema: obelos:source@1
+id: source.proof
+title: An Invented Proof
+version:
+  label: resubmission
+passages:
+- id: proof-of-convergence
+  type: theorem
+  source_label: '3'
+---
+_schema: obelos:venue@1
+id: venue.mathematics
+name: Invented Journal of Proofs
+practices:
+- act: share-the-work
+  permission: forbidden
+- act: keep-copies
+  permission: unstated
+- act: use-external-tools
+  permission: unstated
+- act: involve-another-reviewer
+  permission: unstated
+earlier_reviews: assess
+requests_changes: true
+report_form:
+- id: report
+  label: Report
+  mandatory: true
+  readers:
+  - reader: authors
+---
+_schema: obelos:assignment@1
+id: assignment.proof
+venue:
+  id: venue.mathematics
+competing_interests: []
+---
+_schema: obelos:appraisal@1
+id: appraisal.proof
+source:
+  id: source.proof
+mandate:
+  id: mandate.proof
+evaluator: Invented substitute
+findings:
+- id: unjustified-exchange
+  target:
+    passage: proof-of-convergence
+    element:
+      id: derivation.invented-proof
+      unit: exchange-of-limits
+  criterion: valid-steps
+  criterion_status: not-met
+  reasons:
+  - stance: against
+    statement: The convergence is not uniform.
+    evidence:
+    - check: The terms x^n give a counterexample.
+  consequence:
+    statement: The proof does not establish the convergence.
+    weakened:
+    - element:
+        id: derivation.invented-proof
+        unit: convergence
+follow_up:
+- comment:
+    document: First report of another reviewer
+    source_label: W2
+    quotation: The exchange of limits is not justified.
+  status: unresolved
+  findings:
+  - unjustified-exchange
+- comment:
+    document: First report of another reviewer
+    source_label: W3
+    quotation: The notation is undefined.
+  status: resolved
+  reason: The new version defines it.
+results:
+- criterion: valid-steps
+  criterion_status: not-met
+  findings:
+  - unjustified-exchange
+---
+_schema: obelos:round@1
+id: round.proof
+assignment:
+  id: assignment.proof
+appraisal:
+  id: appraisal.proof
+materials:
+- type: earlier-report
+  location: Invented system
+without_remedy:
+- finding:
+    id: appraisal.proof
+    unit: unjustified-exchange
+  argument: The counterexample satisfies every hypothesis.
+answers:
+- field: report
+  comments:
+  - id: exchange
+    text: The exchange of limits fails for x^n.
+    findings:
+    - id: appraisal.proof
+      unit: unjustified-exchange

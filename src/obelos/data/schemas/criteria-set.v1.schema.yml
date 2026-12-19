@@ -88,12 +88,18 @@ properties:
           items:
             type: object
             additionalProperties: false
-            required: [grade, definition]
+            required: [grade]
+            anyOf: [{required: [definition]}, {required: [source_label]}]
             properties:
               grade:
                 $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
                 title: Grade
                 description: The name of the grade.
+              source_label:
+                title: Source label
+                description: The label that the origin of the criterion gives to the grade, copied exactly and written between quotes.
+                type: string
+                pattern: '\S'
               definition:
                 $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
                 title: Definition

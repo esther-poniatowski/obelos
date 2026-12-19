@@ -1,0 +1,192 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/venue.v1.schema.yml
+title: Venue
+description: Records the terms and the report form that a journal, a conference or a funding agency sets for every review.
+type: object
+x-identifier: id
+additionalProperties: false
+required: [_schema, id, name, practices, requests_changes, report_form]
+properties:
+  _schema:
+    const: obelos:venue@1
+  id:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+    title: Identifier
+    description: The identifier of the record, unique within its repository.
+    x-kind: label
+    examples: [venue.invented-journal]
+  name:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+    title: Name
+    description: The name of the journal, of the conference or of the funding programme.
+  organization:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+    title: Organization
+    description: The publisher, the society or the agency responsible for the venue.
+  pages:
+    title: Pages
+    description: The links to the pages that state the terms.
+    type: array
+    minItems: 1
+    items:
+      $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+  submission_system:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+    title: Submission system
+    description: The link to the system that receives the report.
+  checked:
+    title: Date of the check
+    description: The date on which the terms were last compared with the pages of the venue.
+    type: string
+    format: date
+  criteria:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: Criteria
+    description: The criteria set that holds the criteria of the venue.
+    x-target-contract: ['obelos:criteria-set@1']
+  practices:
+    title: Practices
+    description: The acts of the reviewer that the venue permits, forbids or restricts. Each of the four acts share-the-work, keep-copies, use-external-tools and involve-another-reviewer needs an entry. Other acts, such as reveal-own-identity, are optional.
+    type: array
+    x-rules:
+      - {check: unique-by, key: act}
+    allOf:
+      - contains: {required: [act], properties: {act: {const: share-the-work}}}
+      - contains: {required: [act], properties: {act: {const: keep-copies}}}
+      - contains: {required: [act], properties: {act: {const: use-external-tools}}}
+      - contains: {required: [act], properties: {act: {const: involve-another-reviewer}}}
+    items:
+      title: Practice
+      type: object
+      additionalProperties: false
+      required: [act, permission]
+      properties:
+        act:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Act
+          description: The act of the reviewer, named by a verb and its object.
+        permission:
+          title: Permission
+          description: Whether the venue allows the act.
+          oneOf:
+            - {const: permitted, title: permitted, description: The venue allows the act.}
+            - {const: forbidden, title: forbidden, description: The venue excludes the act.}
+            - {const: conditional, title: conditional, description: The venue allows the act under stated conditions.}
+            - {const: unstated, title: unstated, description: The pages of the venue do not mention the act.}
+        conditions:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Conditions
+          description: The conditions under which the venue allows the act.
+        actions:
+          title: Actions
+          description: The actions that the venue requires of the reviewer for this act.
+          type: array
+          minItems: 1
+          items:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        sources:
+          title: Sources
+          description: The pages of the venue that state the rule.
+          type: array
+          minItems: 1
+          items:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+      if: {required: [permission], properties: {permission: {const: conditional}}}
+      then: {required: [conditions]}
+      else: {properties: {conditions: false}}
+  competing_interests:
+    title: Competing interests
+    description: The duties of a reviewer who has a competing interest.
+    type: object
+    additionalProperties: false
+    required: [actions]
+    properties:
+      actions:
+        title: Actions
+        description: The actions that the venue requires of the reviewer.
+        type: array
+        minItems: 1
+        items:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+      sources:
+        title: Sources
+        description: The pages of the venue that state the rule.
+        type: array
+        minItems: 1
+        items:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+  earlier_reviews:
+    title: Earlier reviews
+    description: The instruction of the venue on the earlier reviews of the work.
+    oneOf:
+      - {const: assess, title: assess, description: The reviewer assesses the response to the earlier reviews.}
+      - {const: ignore, title: ignore, description: The reviewer must not take the earlier reviews into account.}
+      - {const: unstated, title: unstated, description: The venue gives no instruction.}
+  requests_changes:
+    title: Requests changes
+    description: Whether the venue asks the reviewer for changes to the work.
+    type: boolean
+  report_form:
+    title: Report form
+    description: The fields that the reviewer completes, in the order of the venue.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Field
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, label, readers]
+      not: {required: [options, criterion]}
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Identifier
+          description: A descriptive name of the field.
+        label:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Label
+          description: The name that the venue gives to the field, copied exactly.
+        mandatory:
+          title: Mandatory
+          description: Whether the venue refuses a report without an answer.
+          type: boolean
+        options:
+          title: Options
+          description: The answers among which the reviewer selects one, copied exactly.
+          type: array
+          minItems: 1
+          items:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        criterion:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Criterion
+          description: The criterion whose grade fills the field. The round then holds no answer for it.
+        readers:
+          title: Readers
+          description: The persons who read the answer.
+          type: array
+          minItems: 1
+          x-rules:
+            - {check: unique-by, key: reader}
+          items:
+            title: Reader
+            type: object
+            additionalProperties: false
+            required: [reader]
+            properties:
+              reader:
+                title: Reader
+                oneOf:
+                  - {const: authors, title: authors, description: The authors of the work.}
+                  - {const: organizers, title: organizers, description: 'The persons who decide, such as an editor, an area chair or a programme officer.'}
+                  - {const: reviewers, title: reviewers, description: The other reviewers of the work.}
+                  - {const: public, title: public, description: Every reader.}
+              condition:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Condition
+                description: The circumstance in which this reader receives the answer.

@@ -1,0 +1,110 @@
+# Theorem over three versions: the authors narrow the claim before they correct the proof. Every content is invented.
+_schema: obelos:criteria-set@1
+id: criteria.theorem
+title: Criteria for a theorem
+criteria: [{id: valid-proof, condition: "Each step follows from the earlier ones.", object: {unit: claim}, test: "Derive each step again.", origin: evaluator}]
+---
+_schema: obelos:mandate@1
+id: mandate.theorem
+decision: "The editor decides whether to publish the theorem."
+scope: "The theorem and its proof."
+criteria: [{criterion: {id: criteria.theorem, unit: valid-proof}, weight: required}]
+---
+_schema: obelos:venue@1
+id: venue.theorem
+name: "Invented Annals"
+practices: [{act: share-the-work, permission: forbidden}, {act: keep-copies, permission: unstated}, {act: use-external-tools, permission: unstated}, {act: involve-another-reviewer, permission: unstated}]
+earlier_reviews: assess
+requests_changes: true
+report_form: [{id: report, label: Report, mandatory: true, readers: [{reader: authors}]}]
+---
+{_schema: "obelos:assignment@1", id: assignment.theorem, venue: {id: venue.theorem}, competing_interests: []}
+---
+_schema: obelos:source@1
+id: source.theorem.first
+title: "An Invented Rate of Convergence"
+version: {label: "first version"}
+passages: [{id: main-theorem, type: theorem}, {id: expansion, type: equation}]
+---
+_schema: obelos:source@1
+id: source.theorem.second
+title: "An Invented Rate of Convergence"
+version: {label: "second version"}
+previous: {id: source.theorem.first}
+passages: [{id: main-theorem, type: theorem}, {id: expansion, type: equation}]
+---
+_schema: obelos:source@1
+id: source.theorem.third
+title: "An Invented Rate of Convergence"
+version: {label: "third version"}
+previous: {id: source.theorem.second}
+passages: [{id: main-theorem, type: theorem}, {id: expansion, type: equation}]
+---
+_schema: obelos:synopsis@1
+id: synopsis.theorem.first
+source: {id: source.theorem.first}
+question: {statement: "How fast does the estimate converge?", passage: main-theorem}
+main_claims: [{id: fast-rate-for-every-noise, statement: "The rate is $1/n$ for every noise.", passage: main-theorem}]
+---
+_schema: obelos:synopsis@1
+id: synopsis.theorem.second
+source: {id: source.theorem.second}
+main_claims: [{id: fast-rate-for-gaussian-noise, statement: "The rate is $1/n$ for Gaussian noise.", passage: main-theorem}]
+dropped: [fast-rate-for-every-noise]
+---
+_schema: obelos:appraisal@1
+id: appraisal.theorem.first
+source: {id: source.theorem.first}
+mandate: {id: mandate.theorem}
+evaluator: Invented evaluator
+questions: [{id: value-of-constant, target: {passage: main-theorem}, question: "Does the constant depend on the dimension?", addressee: authors, status: open}]
+findings:
+  - id: wrong-sign-in-second-term
+    target: {passage: expansion}
+    criterion: valid-proof
+    criterion_status: not-met
+    reasons: [{stance: against, statement: "The second term has the opposite sign.", evidence: [{check: "A direct expansion gives a negative term."}]}]
+    consequence: {statement: "The bound does not follow.", weakened: [{element: {id: synopsis.theorem.first, unit: fast-rate-for-every-noise}}]}
+results: [{criterion: valid-proof, criterion_status: not-met, findings: [wrong-sign-in-second-term]}]
+---
+_schema: obelos:appraisal@1
+id: appraisal.theorem.second
+source: {id: source.theorem.second}
+mandate: {id: mandate.theorem}
+previous: {id: appraisal.theorem.first}
+evaluator: Invented evaluator
+follow_up:
+  - {finding: {id: appraisal.theorem.first, unit: wrong-sign-in-second-term}, status: unresolved, reason: "The expansion is unchanged, and the Gaussian case uses it."}
+  - {question: {id: appraisal.theorem.first, unit: value-of-constant}, status: unresolved, reason: "The reply does not mention the constant."}
+results: [{criterion: valid-proof, criterion_status: not-met, linked_findings: [{id: appraisal.theorem.first, unit: wrong-sign-in-second-term}]}]
+---
+_schema: obelos:appraisal@1
+id: appraisal.theorem.third
+source: {id: source.theorem.third}
+mandate: {id: mandate.theorem}
+previous: {id: appraisal.theorem.second}
+evaluator: Invented evaluator
+follow_up:
+  - {finding: {id: appraisal.theorem.first, unit: wrong-sign-in-second-term}, status: resolved, reason: "The sign is corrected, and the new bound follows."}
+  - {question: {id: appraisal.theorem.first, unit: value-of-constant}, status: resolved, reason: "The theorem now states the constant."}
+results: [{criterion: valid-proof, criterion_status: met, reason: "Each step was derived again."}]
+---
+_schema: obelos:round@1
+id: round.theorem.first
+assignment: {id: assignment.theorem}
+appraisal: {id: appraisal.theorem.first}
+changes: [{id: correct-sign, role: condition, change: "Correct the sign and derive the bound again.", findings: [{id: appraisal.theorem.first, unit: wrong-sign-in-second-term}]}]
+answers: [{field: report, comments: [{id: sign, text: "The second term has the wrong sign. Does the constant depend on the dimension?", changes: [correct-sign], questions: [{id: appraisal.theorem.first, unit: value-of-constant}]}]}]
+---
+_schema: obelos:round@1
+id: round.theorem.second
+assignment: {id: assignment.theorem}
+appraisal: {id: appraisal.theorem.second}
+changes: [{id: correct-sign, role: condition, change: "Correct the sign and derive the bound again.", findings: [{id: appraisal.theorem.first, unit: wrong-sign-in-second-term}]}]
+answers: [{field: report, comments: [{id: sign, text: "The second term has the wrong sign. Does the constant depend on the dimension?", changes: [correct-sign], questions: [{id: appraisal.theorem.first, unit: value-of-constant}]}]}]
+---
+_schema: obelos:round@1
+id: round.theorem.third
+assignment: {id: assignment.theorem}
+appraisal: {id: appraisal.theorem.third}
+answers: [{field: report, text: "The proof is now correct."}]

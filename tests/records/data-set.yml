@@ -1,0 +1,103 @@
+# Data set article: one appraisal divided into a main file and a part file. Every content is invented.
+_schema: obelos:criteria-set@1
+id: criteria.data-set
+title: Criteria of an invented data journal
+criteria:
+  - {id: usable-signals, condition: "The recordings allow the analyses that the article names.", object: {unit: work}, test: "Inspect the distribution of each signal.", origin: "Invented data journal", scale: [{grade: poor, source_label: Poor}, {grade: good, source_label: Good}]}
+  - {id: accurate-text, condition: "The text agrees with the data.", object: {unit: work}, test: "Compare each statement with the files.", origin: "Invented data journal"}
+  - {id: repeatable-protocol, condition: "A laboratory can repeat the recordings from the text.", object: {unit: work}, test: "List the missing settings.", origin: "Invented data journal"}
+---
+_schema: obelos:mandate@1
+id: mandate.data-set
+decision: "The editor decides whether to publish the data set."
+scope: "The article and the files."
+criteria:
+  - {criterion: {id: criteria.data-set, unit: usable-signals}, weight: required, minimum_grade: good}
+  - {criterion: {id: criteria.data-set, unit: accurate-text}, weight: required}
+  - {criterion: {id: criteria.data-set, unit: repeatable-protocol}, weight: contributory}
+---
+_schema: obelos:source@1
+id: source.data-set
+title: "Invented Recordings of a Cortical Area"
+version: {label: submission}
+passages:
+  - {id: signal-quality, type: section, source_label: "2"}
+  - {id: caption-of-sessions, type: figure, source_label: "1"}
+  - {id: recording-protocol, type: section, source_label: "3"}
+  - {id: replicate-panel, type: figure, source_label: "4e"}
+---
+_schema: obelos:synopsis@1
+id: synopsis.data-set
+source: {id: source.data-set}
+main_claims: [{id: stable-responses, statement: "The responses are stable across the five replicates.", passage: replicate-panel}]
+---
+_schema: obelos:venue@1
+id: venue.data-journal
+name: "Invented data journal"
+criteria: {id: criteria.data-set}
+practices: [{act: share-the-work, permission: forbidden}, {act: keep-copies, permission: unstated}, {act: use-external-tools, permission: unstated}, {act: involve-another-reviewer, permission: conditional, conditions: "With the agreement of the editor."}]
+earlier_reviews: unstated
+requests_changes: true
+report_form: [{id: report, label: Report, mandatory: true, readers: [{reader: authors}]}]
+---
+{_schema: "obelos:assignment@1", id: assignment.data-set, venue: {id: venue.data-journal}, competing_interests: []}
+---
+_schema: obelos:appraisal@1
+id: appraisal.data-set
+source: {id: source.data-set}
+mandate: {id: mandate.data-set}
+evaluator: Invented evaluator
+concerns: [{id: drift-of-electrodes, target: {passage: signal-quality}, doubt: "The electrodes can drift during a session.", status: open}]
+questions: [{id: temperature-of-tissue, target: {passage: recording-protocol}, question: "At which temperature was the tissue kept?", addressee: authors, status: open}]
+findings:
+  - id: half-of-traces-clipped
+    target: {passage: signal-quality}
+    criterion: usable-signals
+    criterion_status: not-met
+    reasons: [{stance: against, statement: "The amplifier saturates in half of the recordings.", evidence: [{check: "Half of the files hold constant segments at the maximal value."}]}]
+    consequence: {statement: "The named analyses fail on half of the files.", weakened: []}
+  - id: wrong-date-in-caption
+    target: {passage: caption-of-sessions}
+    criterion: accurate-text
+    criterion_status: not-met
+    reasons: [{stance: against, statement: "The caption gives 2023, and the files give 2024.", evidence: [{passage: caption-of-sessions}]}]
+    consequence: {statement: "The caption misstates the date.", weakened: []}
+results:
+  - {criterion: usable-signals, grade: poor, findings: [half-of-traces-clipped]}
+  - {criterion: accurate-text, criterion_status: not-met, findings: [wrong-date-in-caption], linked_findings: [{id: appraisal.data-set.methods, unit: no-error-bars-in-replicate-panel}]}
+  - {criterion: repeatable-protocol, criterion_status: not-met, linked_findings: [{id: appraisal.data-set.methods, unit: protocol-cannot-be-followed}]}
+outcome: {conclusion: "The evaluator advises publication only after new recordings and a complete protocol.", reason: "Half of the recordings cannot be used."}
+---
+_schema: obelos:appraisal@1
+id: appraisal.data-set.methods
+part_of: {id: appraisal.data-set}
+findings:
+  - id: protocol-cannot-be-followed
+    target: {passage: recording-protocol}
+    criterion: repeatable-protocol
+    criterion_status: not-met
+    reasons: [{stance: against, statement: "The article gives neither the electrodes nor the filters.", evidence: [{passage: recording-protocol}]}]
+    consequence: {statement: "No laboratory can repeat the recordings.", weakened: []}
+  - id: no-error-bars-in-replicate-panel
+    target: {passage: replicate-panel}
+    criterion: accurate-text
+    criterion_status: not-met
+    reasons: [{stance: against, statement: "The panel shows no variability.", evidence: [{passage: replicate-panel}]}]
+    consequence: {statement: "One of the five replicates does not support the claim.", weakened: [{element: {id: synopsis.data-set, unit: stable-responses}}]}
+---
+_schema: obelos:round@1
+id: round.data-set
+assignment: {id: assignment.data-set}
+appraisal: {id: appraisal.data-set}
+changes:
+  - {id: replace-clipped-recordings, role: condition, change: "Replace the clipped recordings, or remove them.", findings: [{id: appraisal.data-set, unit: half-of-traces-clipped}]}
+  - {id: complete-protocol, role: condition, change: "Give the electrodes and the filters.", findings: [{id: appraisal.data-set.methods, unit: protocol-cannot-be-followed}]}
+  - {id: correct-date, role: correction, change: "Correct the date.", findings: [{id: appraisal.data-set, unit: wrong-date-in-caption}]}
+  - {id: add-error-bars, role: correction, change: "Show the variability of the last replicate.", findings: [{id: appraisal.data-set.methods, unit: no-error-bars-in-replicate-panel}]}
+omitted: [{concern: {id: appraisal.data-set, unit: drift-of-electrodes}, reason: "The files do not allow a check of the drift."}]
+answers:
+  - field: report
+    comments:
+      - {id: clipped-signals, text: "Half of the recordings are clipped.", changes: [replace-clipped-recordings]}
+      - {id: protocol, text: "The protocol is incomplete. At which temperature was the tissue kept?", changes: [complete-protocol], questions: [{id: appraisal.data-set, unit: temperature-of-tissue}]}
+      - {id: small-corrections, text: "The date and the last panel need a correction.", changes: [correct-date, add-error-bars]}

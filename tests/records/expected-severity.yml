@@ -1,0 +1,13 @@
+# Severity expected for each open finding of a round, written from the severity table of the Geonexus
+# review method before the first run. A reviewer gave the four classes of the data set article.
+# The value none marks a venue that requests no changes.
+round.pooling.first: {neglected-covariances-at-large-size: major, lower-bound-on-variance: major, undefined-sampling-error: minor, earlier-results-on-pooling: major, code-on-request-only: minor}
+round.pooling.second: {abstract-keeps-the-general-claim: minor, earlier-results-on-pooling: major}
+round.conference.first: {unknown-tuning-budget: major}
+round.conference.after-reply: {article-omits-tuning-budget: minor}
+round.grant: {no-test-of-second-objective: none}
+round.proof: {unjustified-exchange: decisive}
+round.data-set: {half-of-traces-clipped: major, protocol-cannot-be-followed: major, wrong-date-in-caption: minor, no-error-bars-in-replicate-panel: minor}
+round.theorem.first: {wrong-sign-in-second-term: major}
+round.theorem.second: {wrong-sign-in-second-term: major}
+round.theorem.third: {}

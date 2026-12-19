@@ -1,0 +1,117 @@
+# Preprint and published article, assessed for reuse without any venue. Every content is invented.
+_schema: obelos:criteria-set@1
+id: criteria.reuse
+title: Criteria for the reuse of a result
+criteria:
+- id: regime-covers-project
+  condition: The claimed regime covers the networks of the project.
+  object:
+    unit: claim
+  test: Compare the two regimes.
+  origin: evaluator
+---
+_schema: obelos:mandate@1
+id: mandate.reuse
+decision: The researcher decides whether to use the result.
+scope: The main theorem.
+criteria:
+- criterion:
+    id: criteria.reuse
+    unit: regime-covers-project
+  weight: required
+---
+_schema: obelos:source@1
+id: source.study.preprint
+title: An Invented Study
+version:
+  label: v1
+passages:
+- id: main-theorem
+  type: theorem
+  source_label: '1'
+---
+_schema: obelos:source@1
+id: source.study.published
+title: An Invented Study
+version:
+  label: published
+passages:
+- id: extended-theorem
+  type: theorem
+  source_label: '2'
+previous:
+  id: source.study.preprint
+---
+_schema: obelos:synopsis@1
+id: synopsis.study.preprint
+source:
+  id: source.study.preprint
+main_claims:
+- id: capacity-of-wide-networks
+  passage: main-theorem
+---
+_schema: obelos:appraisal@1
+id: appraisal.study.preprint
+source:
+  id: source.study.preprint
+mandate:
+  id: mandate.reuse
+evaluator: Invented evaluator
+findings:
+- id: infinite-width-only
+  target:
+    passage: main-theorem
+  criterion: regime-covers-project
+  criterion_status: not-met
+  reasons:
+  - stance: against
+    statement: The theorem requires an infinite width.
+    evidence:
+    - passage: main-theorem
+  consequence:
+    statement: The result does not cover the networks of the project.
+    weakened: []
+results:
+- criterion: regime-covers-project
+  criterion_status: not-met
+  findings:
+  - infinite-width-only
+outcome:
+  conclusion: Do not use the result.
+  reason: The regime differs.
+---
+_schema: obelos:appraisal@1
+id: appraisal.study.published
+source:
+  id: source.study.published
+mandate:
+  id: mandate.reuse
+previous:
+  id: appraisal.study.preprint
+evaluator: Invented evaluator
+findings:
+- id: finite-width-bound
+  target:
+    passage: extended-theorem
+  criterion: regime-covers-project
+  criterion_status: met
+  reasons:
+  - stance: for
+    statement: The new bound holds at finite width.
+    evidence:
+    - passage: extended-theorem
+follow_up:
+- finding:
+    id: appraisal.study.preprint
+    unit: infinite-width-only
+  status: resolved
+  findings:
+  - finite-width-bound
+results:
+- criterion: regime-covers-project
+  criterion_status: met
+  findings:
+  - finite-width-bound
+outcome:
+  conclusion: Use the result.
+  reason: The new bound covers the project.

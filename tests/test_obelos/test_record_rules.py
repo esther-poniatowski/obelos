@@ -1,0 +1,393 @@
+"""Tests of the rules between records: complete situations, and one planted defect per case."""
+
+from collections.abc import Callable
+from copy import deepcopy
+from typing import Any
+
+import pytest
+import yaml
+
+from .record_files import RECORDS, load_situation
+from .record_graph import RecordGraph
+from .record_rules import RULES, check, notes
+from .schema_validation import Record
+
+Situation = dict[str, Record]
+Edit = Callable[[Situation], object]
+
+EXPECTED: dict[str, dict[str, str]] = yaml.safe_load(
+    (RECORDS / "expected-severity.yml").read_text(encoding="utf-8")
+)
+SITUATIONS = {
+    path.stem: load_situation(path.stem)
+    for path in sorted(RECORDS.glob("*.yml"))
+    if path.stem != "expected-severity"
+}
+
+
+def severities(situation: Situation) -> dict[str, dict[str, str]]:
+    """Return the severity of each open finding, by round."""
+    graph = RecordGraph(situation.values())
+    return {
+        round_["id"]: {unit.name: value for unit, value in graph.severities(round_).items()}
+        for round_ in graph.of("round")
+    }
+
+
+@pytest.mark.parametrize("name", SITUATIONS)
+def test_situation_satisfies_every_rule(name: str) -> None:
+    assert not check(SITUATIONS[name].values())
+
+
+def test_severities_are_the_expected_ones() -> None:
+    found = {key: value for s in SITUATIONS.values() for key, value in severities(s).items()}
+    assert found == EXPECTED
+
+
+def test_expected_severities_cover_every_value() -> None:
+    values = {value for findings in EXPECTED.values() for value in findings.values()}
+    assert values == {"decisive", "major", "minor", "none"}
+
+
+def test_inherited_parts_keep_the_synopsis_that_states_them() -> None:
+    graph = RecordGraph(SITUATIONS["journal"].values())
+    revised = graph.records["source.pooling-of-correlated-noise.revised"]
+    parts = {name: part.synopsis for name, part in graph.statement(revised).items()}
+    assert parts["effect-of-pooling"] == "synopsis.pooling-of-correlated-noise.submitted"
+    assert parts["variance-decreases-in-small-populations"] == "synopsis.pooling.revised"
+    assert "variance-decreases-without-limit" not in parts
+
+
+def test_notes_name_the_doubtful_points() -> None:
+    found = {name: notes(situation.values()) for name, situation in SITUATIONS.items()}
+    assert {name for name, messages in found.items() if messages} == {"data-set", "theorem"}
+    assert "no-error-bars-in-replicate-panel removes a support" in found["data-set"][0]
+    assert "wrong-sign-in-second-term weakens only claims dropped" in found["theorem"][0]
+
+
+# --- Planted defects ------------------------------------------------------------------------------
+
+FIRST = "appraisal.pooling-of-correlated-noise"
+SECOND = "appraisal.pooling.revised"
+FIRST_ROUND = "round.pooling.first"
+SECOND_ROUND = "round.pooling.second"
+DATA = "appraisal.data-set"
+DATA_ROUND = "round.data-set"
+
+
+def _item(items: list[Any], name: str) -> Any:
+    return next(item for item in items if item["id"] == name)
+
+
+def _finding(situation: Situation, appraisal: str, name: str) -> Any:
+    return _item(situation[appraisal]["findings"], name)
+
+
+def _entry(situation: Situation, appraisal: str, name: str) -> Any:
+    """Return the follow-up entry of a finding or of a question."""
+    return next(
+        entry
+        for entry in situation[appraisal]["follow_up"]
+        if name in {entry.get(kind, {}).get("unit") for kind in ("finding", "question")}
+    )
+
+
+def _remove_entry(situation: Situation, appraisal: str, name: str) -> None:
+    situation[appraisal]["follow_up"].remove(_entry(situation, appraisal, name))
+
+
+def _result(situation: Situation, appraisal: str, criterion: str) -> Any:
+    return next(r for r in situation[appraisal]["results"] if r["criterion"] == criterion)
+
+
+def _comments(situation: Situation, round_: str) -> Any:
+    return next(a["comments"] for a in situation[round_]["answers"] if "comments" in a)
+
+
+def _add_copy(situation: Situation, original: str, name: str, **fields: Any) -> None:
+    situation[name] = {**deepcopy(situation[original]), "id": name, **fields}
+
+
+def _lose_the_first_round(s: Situation) -> None:
+    del s[SECOND]["previous"], s[SECOND]["follow_up"]
+
+
+def _forget_a_concern(s: Situation) -> None:
+    _add_copy(s, DATA, "appraisal.data-set.later", previous={"id": DATA})
+    for section in ("findings", "questions", "concerns"):
+        del s["appraisal.data-set.later"][section]
+
+
+def _link_an_earlier_review(s: Situation) -> None:
+    _add_copy(s, "appraisal.grant", "appraisal.grant.earlier", findings=[], results=[])
+    s["appraisal.grant"]["previous"] = {"id": "appraisal.grant.earlier"}
+
+
+def _request_a_change_from_applicants(s: Situation) -> None:
+    finding = {"id": "appraisal.grant", "unit": "no-test-of-second-objective"}
+    change = {"id": "add-test", "change": "Add a test.", "role": "condition", "findings": [finding]}
+    s["round.grant"]["changes"] = [change]
+    _comments(s, "round.grant")[0]["changes"] = ["add-test"]
+
+
+def _drop_an_undecided_finding(s: Situation) -> None:
+    del s["round.conference.first"]["changes"]
+    _comments(s, "round.conference.first")[0].pop("changes")
+
+
+def _drop_a_defect_of_the_part_file(s: Situation) -> None:
+    s[DATA_ROUND]["changes"].remove(_item(s[DATA_ROUND]["changes"], "complete-protocol"))
+    _item(_comments(s, DATA_ROUND), "protocol").pop("changes")
+
+
+def _hide_a_criticism(s: Situation) -> None:
+    comment = _comments(s, SECOND_ROUND).pop()
+    s[SECOND_ROUND]["answers"].append({"field": "comments-to-editor", "comments": [comment]})
+
+
+def _show_a_defect_without_change(s: Situation) -> None:
+    address = _item(s[FIRST_ROUND]["changes"], "restrict-claim")["findings"].pop()
+    _comments(s, FIRST_ROUND)[0]["findings"] = [address]
+
+
+def _bound(**entry: Any) -> dict[str, Any]:
+    return {"finding": {"id": FIRST, "unit": "lower-bound-on-variance"}, **entry}
+
+
+# Each defect names the situation, the edit that plants it, and the rule that reports it.
+DEFECTS: dict[str, tuple[str, Edit, str]] = {
+    "consequence-without-list": (
+        "journal",
+        lambda s: _finding(s, FIRST, "lower-bound-on-variance")["consequence"].pop("weakened"),
+        "schema",
+    ),
+    "criterion-selected-twice": (
+        "theorem",
+        lambda s: s["mandate.theorem"]["criteria"].append(s["mandate.theorem"]["criteria"][0]),
+        "unique",
+    ),
+    "findings-with-one-name": (
+        "journal",
+        lambda s: s[FIRST]["findings"].append(s[FIRST]["findings"][0]),
+        "unique",
+    ),
+    "question-named-as-a-finding": (
+        "data-set",
+        lambda s: s[DATA]["questions"].append(
+            {**s[DATA]["questions"][0], "id": "wrong-date-in-caption"}
+        ),
+        "unique",
+    ),
+    "unknown-step": (
+        "resubmitted-proof",
+        lambda s: s["appraisal.proof"]["findings"][0]["target"]["element"].update(unit="missing"),
+        "reference",
+    ),
+    "unknown-passage": (
+        "journal",
+        lambda s: _finding(s, SECOND, "abstract-keeps-the-general-claim")["target"].update(
+            passage="unlimited-precision"
+        ),
+        "passage",
+    ),
+    "previous-appraisal-of-another-work": (
+        "theorem",
+        lambda s: s["source.theorem.second"].pop("previous"),
+        "version",
+    ),
+    "dropped-part-never-stated": (
+        "journal",
+        lambda s: s["synopsis.pooling.revised"]["dropped"].append("missing"),
+        "version",
+    ),
+    "two-synopses-of-one-version": (
+        "theorem",
+        lambda s: _add_copy(s, "synopsis.theorem.first", "synopsis.theorem.other"),
+        "version",
+    ),
+    "unknown-finding-of-a-result": (
+        "journal",
+        lambda s: s[SECOND]["results"][0].update(findings=["missing"]),
+        "finding",
+    ),
+    "criterion-outside-the-mandate": (
+        "journal",
+        lambda s: s[SECOND]["findings"][0].update(criterion="missing"),
+        "criterion",
+    ),
+    "unknown-grade": (
+        "conference",
+        lambda s: s["appraisal.conference.first"]["results"][0].update(grade="superb"),
+        "criterion",
+    ),
+    "weakened-element-of-the-approach": (
+        "journal",
+        lambda s: _finding(s, FIRST, "lower-bound-on-variance")["consequence"]["weakened"][0][
+            "element"
+        ].update(unit="variance-of-the-average"),
+        "weakened",
+    ),
+    "open-defect-absent-from-its-result": (
+        "journal",
+        lambda s: (
+            _result(s, SECOND, "new-main-result").pop("linked_findings"),
+            _result(s, SECOND, "new-main-result").update(criterion_status="met", reason="New."),
+        ),
+        "result",
+    ),
+    "defect-of-a-part-file-absent-from-its-result": (
+        "data-set",
+        lambda s: _result(s, DATA, "accurate-text").pop("linked_findings"),
+        "result",
+    ),
+    "result-of-a-defective-criterion-missing": (
+        "journal",
+        lambda s: s[SECOND]["results"].remove(_result(s, SECOND, "correct-claims")),
+        "result",
+    ),
+    "criterion-met-against-a-defect": (
+        "journal",
+        lambda s: _result(s, SECOND, "correct-claims").update(criterion_status="met"),
+        "result",
+    ),
+    "finding-without-status": (
+        "journal",
+        lambda s: _remove_entry(s, SECOND, "earlier-results-on-pooling"),
+        "follow-up",
+    ),
+    "finding-lost-in-the-third-round": (
+        "theorem",
+        lambda s: _remove_entry(s, "appraisal.theorem.third", "wrong-sign-in-second-term"),
+        "follow-up",
+    ),
+    "question-lost-in-the-third-round": (
+        "theorem",
+        lambda s: _remove_entry(s, "appraisal.theorem.third", "value-of-constant"),
+        "follow-up",
+    ),
+    "concern-lost-in-a-later-appraisal": ("data-set", _forget_a_concern, "follow-up"),
+    "partly-resolved-by-a-satisfied-criterion": (
+        "journal",
+        lambda s: _entry(s, SECOND, "lower-bound-on-variance").update(
+            findings=["claim-restricted-to-small-populations"]
+        ),
+        "status",
+    ),
+    "resolved-by-a-defect": (
+        "journal",
+        lambda s: _entry(s, SECOND, "neglected-covariances-at-large-size").update(
+            findings=["abstract-keeps-the-general-claim"]
+        ),
+        "status",
+    ),
+    "second-round-without-link": ("journal", _lose_the_first_round, "rounds"),
+    "earlier-review-for-an-agency-that-excludes-it": ("grant", _link_an_earlier_review, "terms"),
+    "change-asked-from-applicants": ("grant", _request_a_change_from_applicants, "terms"),
+    "unknown-option": (
+        "journal",
+        lambda s: s[FIRST_ROUND]["answers"][-1].update(option="Perhaps"),
+        "form",
+    ),
+    "mandatory-field-without-answer": (
+        "journal",
+        lambda s: s[FIRST_ROUND]["answers"].pop(),
+        "form",
+    ),
+    "grade-written-twice": (
+        "conference",
+        lambda s: s["round.conference.first"]["answers"].append(
+            {"field": "soundness-score", "text": "2"}
+        ),
+        "form",
+    ),
+    "unknown-field": (
+        "theorem",
+        lambda s: s["round.theorem.first"]["answers"].append({"field": "missing", "text": "Yes."}),
+        "form",
+    ),
+    "comment-on-an-unknown-change": (
+        "journal",
+        lambda s: _comments(s, FIRST_ROUND)[0]["changes"].append("missing"),
+        "comment",
+    ),
+    "change-in-no-comment": (
+        "journal",
+        lambda s: _comments(s, FIRST_ROUND).remove(
+            _item(_comments(s, FIRST_ROUND), "larger-populations")
+        ),
+        "report",
+    ),
+    "request-without-answer": (
+        "journal",
+        lambda s: s[FIRST_ROUND]["answers"].pop(1),
+        "report",
+    ),
+    "question-to-the-authors-not-shown": (
+        "journal",
+        lambda s: _item(_comments(s, FIRST_ROUND), "uncertainty-and-code").pop("questions"),
+        "report",
+    ),
+    "open-concern-not-mentioned": ("data-set", lambda s: s[DATA_ROUND].pop("omitted"), "report"),
+    "undecided-finding-not-shown": ("conference", _drop_an_undecided_finding, "report"),
+    "defect-of-a-part-file-not-shown": ("data-set", _drop_a_defect_of_the_part_file, "report"),
+    "resolved-defect-in-a-change": (
+        "journal",
+        lambda s: s[SECOND_ROUND]["changes"][0]["findings"].append(_bound()["finding"]),
+        "report",
+    ),
+    "criticism-for-the-editor-alone": ("journal", _hide_a_criticism, "hidden"),
+    "defect-without-change": ("journal", _show_a_defect_without_change, "severity"),
+    "change-and-argument-against-any-change": (
+        "journal",
+        lambda s: s[FIRST_ROUND].update(without_remedy=[_bound(argument="None exists.")]),
+        "contradiction",
+    ),
+    "finding-shown-and-omitted": (
+        "journal",
+        lambda s: s[FIRST_ROUND].update(omitted=[_bound(reason="Minor.")]),
+        "contradiction",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", DEFECTS)
+def test_planted_defect_is_reported(case: str) -> None:
+    name, edit, rule = DEFECTS[case]
+    situation = deepcopy(SITUATIONS[name])
+    edit(situation)
+    messages = check(situation.values())
+    assert rule in {message.split(":", 1)[0] for message in messages}, messages
+
+
+def test_each_rule_has_a_planted_defect() -> None:
+    assert {rule for _, _, rule in DEFECTS.values()} == set(RULES)
+
+
+def _swap_roles(round_: Record, role: str, other: str) -> None:
+    for change in round_.get("changes", []):
+        if change.get("role") == role:
+            change["role"] = other
+
+
+@pytest.mark.parametrize("role, other", [("condition", "correction"), ("correction", "condition")])
+def test_severity_follows_the_role_of_a_change(role: str, other: str) -> None:
+    situation = deepcopy(SITUATIONS["journal"])
+    _swap_roles(situation[FIRST_ROUND], role, other)
+    assert severities(situation)[FIRST_ROUND] != EXPECTED[FIRST_ROUND]
+
+
+def test_severity_follows_the_argument_against_any_change() -> None:
+    situation = deepcopy(SITUATIONS["resubmitted-proof"])
+    del situation["round.proof"]["without_remedy"]
+    assert severities(situation)["round.proof"] == {"unjustified-exchange": "none"}
+
+
+def test_a_narrower_claim_leaves_the_severity_of_an_open_defect() -> None:
+    found = severities(SITUATIONS["theorem"])
+    assert found["round.theorem.first"] == found["round.theorem.second"]
+
+
+def test_two_records_cannot_share_an_identifier() -> None:
+    record = SITUATIONS["theorem"]["mandate.theorem"]
+    with pytest.raises(ValueError, match="two records"):
+        RecordGraph([record, record])

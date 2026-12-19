@@ -14,6 +14,7 @@ then:
     mandate: false
     evaluator: false
     coverage: false
+    previous: false
     results: false
     outcome: false
 else:
@@ -32,7 +33,7 @@ properties:
     required: [id]
     properties: {unit: false}
     title: Part of
-    description: The main file of the appraisal, for a part file only. A part file holds passages, concerns, questions and findings alone.
+    description: The main file of the appraisal, for a part file only. A part file holds concerns, questions, findings and the follow-up that its findings justify.
     x-target-contract: ['obelos:appraisal@1']
   source:
     $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
@@ -53,48 +54,87 @@ properties:
     description: The person responsible for the judgments of this record.
     type: string
     pattern: '\S'
+  previous:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: Previous appraisal
+    description: The appraisal of an earlier version, or of the same version before a reply. The present record then holds new findings only.
+    x-target-contract: ['obelos:appraisal@1']
   coverage:
-    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
     title: Coverage
-    description: The parts of the work examined, the parts examined incompletely, and the parts not examined.
-  passages:
-    title: Passages
-    description: The elements of the source cited in this file, each declared once.
+    description: The extent of the examination, for the whole work and for each part that differs.
     type: array
-    x-rules:
-      - {check: unique-by, key: id}
+    minItems: 1
     items:
-      title: Passage
+      title: Extent of one target
       type: object
-      x-identifier: id
       additionalProperties: false
-      required: [id, type]
+      required: [target, extent]
       properties:
-        id:
-          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
-          title: Identifier
-          description: The label that the evaluator gives to the element, which states its content.
-          examples: [choice-of-learning-rate]
-        type:
-          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
-          title: Type
-          description: The kind of element.
-          examples: [section, paragraph, equation, figure, table, theorem]
-        source_label:
-          title: Source label
-          description: The label that the source gives to the element, copied exactly and written between quotes.
-          type: string
-          pattern: '\S'
-          examples: ['12', '3.2', S4]
-        container:
-          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
-          title: Container
-          description: The passage that encloses the element, when the source label does not locate it.
-          x-units: [passages]
-        quotation:
+        target: {$ref: '#/$defs/target'}
+        extent:
+          title: Extent
+          description: The part of the target that the evaluator examined.
+          oneOf:
+            - {const: examined, title: examined, description: The evaluator examined the whole target.}
+            - {const: partly-examined, title: partly examined, description: The note states the part examined.}
+            - {const: not-examined, title: not examined, description: The evaluator did not examine the target.}
+        note:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
-          title: Quotation
-          description: The exact words of the source.
+          title: Note
+          description: The checks applied or skipped, and the reason for an incomplete examination.
+  follow_up:
+    title: Follow-up
+    description: The status of each earlier finding that is not met, of each earlier question and concern still open, and of comments by other evaluators. The entry of a finding also settles the questions that the finding cites.
+    type: array
+    minItems: 1
+    items:
+      title: Follow-up of one point
+      type: object
+      additionalProperties: false
+      required: [status]
+      oneOf: [{required: [finding]}, {required: [question]}, {required: [concern]}, {required: [comment]}]
+      properties:
+        finding: {$ref: '#/$defs/earlier_unit', title: Earlier finding}
+        question: {$ref: '#/$defs/earlier_unit', title: Earlier question}
+        concern: {$ref: '#/$defs/earlier_unit', title: Earlier concern}
+        comment:
+          title: Comment by another evaluator
+          type: object
+          additionalProperties: false
+          required: [document, quotation]
+          properties:
+            document:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+              title: Document
+              description: The document that holds the comment.
+            source_label:
+              title: Source label
+              description: The label that the document gives to the comment, copied exactly and written between quotes.
+              type: string
+              pattern: '\S'
+            quotation:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+              title: Quotation
+              description: The exact words of the comment.
+        status:
+          title: Status
+          oneOf:
+            - {const: resolved, title: resolved, description: 'The defect is removed, or the question or the concern is settled.'}
+            - {const: partly-resolved, title: partly resolved, description: A new finding states the part that remains.}
+            - {const: unresolved, title: unresolved, description: The point remains whole.}
+            - {const: withdrawn, title: withdrawn, description: The point was mistaken.}
+        findings: {$ref: '#/$defs/finding_list', description: The findings of this file that justify the status.}
+        reason: {$ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs, title: Reason, description: The justification when no finding of this file gives it.}
+      anyOf: [{required: [findings]}, {required: [reason]}]
+      allOf:
+        - if: {required: [status], properties: {status: {const: partly-resolved}}}
+          then: {required: [findings]}
+        - if: {required: [comment, status], properties: {status: {const: unresolved}}}
+          then: {required: [findings]}
+        - if: {required: [findings]}
+          then: {properties: {reason: false}}
   concerns:
     title: Concerns
     description: The doubts recorded before their check.
@@ -226,9 +266,19 @@ properties:
           title: Weighing
           description: Why the status follows despite the opposite reasons, when the reasons hold both stances.
         consequence:
-          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
           title: Consequence
-          description: The effect of the finding on the claims and on the decision. Optional for the status met.
+          description: The effect of the finding. Absent for the status met.
+          type: object
+          additionalProperties: false
+          required: [statement, weakened]
+          properties:
+            statement: {$ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs, title: Statement, description: The effect on the claims and on the decision.}
+            weakened:
+              title: Weakened units
+              description: The claims that lose at least one support, and the contributions that lose their novelty or their value. Each target is a part of the synopsis, a claim of the argument, or the passage that states the claim. Empty when the finding weakens none.
+              type: array
+              uniqueItems: true
+              items: {$ref: '#/$defs/target'}
         questions:
           title: Questions
           description: The questions whose answers would settle the criterion, for the status undecided alone.
@@ -244,7 +294,7 @@ properties:
         - if: {required: [criterion_status], properties: {criterion_status: {enum: [met, not-met]}}}
           then: {properties: {questions: false}}
         - if: {required: [criterion_status], properties: {criterion_status: {const: met}}}
-          then: {properties: {reasons: {$ref: '#/$defs/holds_reason_for'}}}
+          then: {properties: {consequence: false, reasons: {$ref: '#/$defs/holds_reason_for'}}}
         - if: {required: [criterion_status], properties: {criterion_status: {const: not-met}}}
           then: {properties: {reasons: {$ref: '#/$defs/holds_reason_against'}}}
         - if:
@@ -287,9 +337,9 @@ properties:
         findings:
           $ref: '#/$defs/finding_list'
           description: The findings of this file on which the result rests.
-        part_findings:
-          title: Findings of part files
-          description: The findings of part files on which the result rests, each with its part file under id and its identifier under unit.
+        linked_findings:
+          title: Findings of other files
+          description: The findings of part files and of earlier appraisals on which the result rests, each with its file under id and its identifier under unit.
           type: array
           minItems: 1
           items:
@@ -301,10 +351,10 @@ properties:
           title: Reason
           description: The justification of the result. Required when the result names no finding, or when a finding contradicts the result.
       allOf:
-        - if: {not: {anyOf: [{required: [findings]}, {required: [part_findings]}]}}
+        - if: {not: {anyOf: [{required: [findings]}, {required: [linked_findings]}]}}
           then: {required: [reason]}
         - if: {required: [criterion_status], properties: {criterion_status: {enum: [not-assessed, not-applicable]}}}
-          then: {properties: {grade: false, findings: false, part_findings: false}}
+          then: {properties: {grade: false, findings: false, linked_findings: false}}
   outcome:
     title: Outcome
     description: The conclusion of the evaluator for the decision of the mandate.
@@ -323,26 +373,25 @@ properties:
 $defs:
   target:
     title: Target
-    description: The part of the work concerned, or the whole work when no passage holds the point, such as a missing control.
+    description: The passage concerned, the unit of the argument concerned, or both. The whole work is the target when neither applies.
     oneOf:
       - title: Part of the work
         type: object
         additionalProperties: false
-        required: [passage]
+        anyOf:
+          - required: [passage]
+          - required: [element]
         properties:
           passage:
             $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
             title: Passage
-            description: The identifier of a passage declared in this file.
-            x-units: [passages]
-          claim:
-            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
-            title: Claim
-            description: The identifier of the claim in the argument of the authors, when a reconstruction exists.
-          step:
-            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
-            title: Step
-            description: The identifier of the step in the argument of the authors, when a reconstruction exists.
+            description: The identifier of a passage declared by the source. Omit the field when no passage holds the point, such as a control missing for one claim.
+          element:
+            $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+            required: [id, unit]
+            title: Element
+            description: The claim, the support or the step of a Logismos record, or the named part of a synopsis. The record is given under id, and the element under unit.
+            x-target-contract: ['logismos:argument', 'logismos:derivation', 'obelos:synopsis@1']
       - title: Whole work
         type: object
         additionalProperties: false
@@ -350,8 +399,12 @@ $defs:
         properties:
           whole_work:
             title: Whole work
-            description: The value true, since no single passage holds the point.
+            description: The value true, since the point concerns no single passage and no single unit of the argument.
             const: true
+  earlier_unit:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    x-target-contract: ['obelos:appraisal@1']
   criterion:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
     title: Criterion
@@ -379,8 +432,7 @@ $defs:
             passage:
               $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
               title: Passage
-              description: The identifier of a passage declared in this file.
-              x-units: [passages]
+              description: The identifier of a passage declared by the source.
         - title: Other work
           type: object
           additionalProperties: false

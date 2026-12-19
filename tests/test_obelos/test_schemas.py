@@ -19,13 +19,14 @@ Edit = Callable[[Record], object]
 def documented_records() -> dict[str, Record]:
     """Return the example of the record model, completed with the heading fields of each record."""
     blocks = re.findall(r"```yaml\n(.*?)```", RECORD_MODEL.read_text(encoding="utf-8"), re.DOTALL)
-    criteria_set, mandate, appraisal = (yaml.safe_load(block) for block in blocks)
+    source, criteria_set, mandate, appraisal = (yaml.safe_load(block) for block in blocks)
     return {
         "source": {
             "_schema": "obelos:source@1",
             "id": "source.invented-work.submitted",
             "title": "An invented work",
             "version": {"label": "submitted manuscript", "date": "2026-12-19"},
+            **source,
         },
         "criteria-set": {
             "_schema": "obelos:criteria-set@1",
@@ -74,9 +75,30 @@ def test_documented_example_is_valid(kind: str) -> None:
     assert not errors(kind, RECORDS[kind])
 
 
+def _finding(**fields: Any) -> Edit:
+    return lambda r: r["findings"][0].update(fields)
+
+
+def _element(**target: str) -> Edit:
+    return lambda r: r["findings"][0]["target"].update(element=target)
+
+
+def _consequence(**fields: Any) -> Edit:
+    return lambda r: r["findings"][0]["consequence"].update(fields)
+
+
+def _follow_up(**entry: Any) -> Edit:
+    """Add one follow-up entry, with a reason unless the entry cites a finding."""
+    reason = {} if "findings" in entry else {"reason": "The text changed."}
+    return lambda r: r.update(previous={"id": "appraisal.earlier"}, follow_up=[{**reason, **entry}])
+
+
+EARLIER = {"id": "appraisal.earlier", "unit": "wrong-sign"}
+COMMENT = {"document": "Earlier report", "source_label": "2", "quotation": "The sign is wrong."}
+
 VALID: dict[str, tuple[str, Edit]] = {
     "passage-without-source-label": (
-        "appraisal",
+        "source",
         lambda r: r["passages"].append({"id": "choice-of-learning-rate", "type": "paragraph"}),
     ),
     "undecided-finding-with-question": (
@@ -94,6 +116,18 @@ VALID: dict[str, tuple[str, Edit]] = {
     "whole-work-target": (
         "appraisal",
         lambda r: r["findings"][0].update(target={"whole_work": True}),
+    ),
+    "claim-target": (
+        "appraisal",
+        _element(id="argument.capacity", unit="Capacity_at-every-size"),
+    ),
+    "claim-target-without-passage": (
+        "appraisal",
+        _finding(target={"element": {"id": "argument.capacity", "unit": "capacity"}}),
+    ),
+    "step-target": (
+        "appraisal",
+        _element(id="derivation.capacity", unit="neglect-of-term"),
     ),
     "dismissed-concern": (
         "appraisal",
@@ -128,15 +162,34 @@ VALID: dict[str, tuple[str, Edit]] = {
             1, {"criterion": "code-availability", "grade": "partial", "reason": "One script."}
         ),
     ),
-    "finding-of-a-part-file": (
+    "finding-of-another-file": (
         "appraisal",
         lambda r: r["results"][0].update(
-            part_findings=[{"id": "appraisal.invented-work.supplement", "unit": "wrong-sign"}]
+            linked_findings=[{"id": "appraisal.invented-work.supplement", "unit": "wrong-sign"}]
         ),
     ),
     "criterion-with-scale": (
         "criteria-set",
         lambda r: r["criteria"][1].update(scale=SCALE),
+    ),
+    "grade-with-a-label-alone": (
+        "criteria-set",
+        lambda r: r["criteria"][1].update(
+            scale=[SCALE[0], {"grade": "half", "source_label": "2.5"}]
+        ),
+    ),
+    "consequence-without-weakened-claim": ("appraisal", _consequence(weakened=[])),
+    "coverage-of-one-part": (
+        "appraisal",
+        lambda r: r.update(
+            coverage=[{"target": {"whole_work": True}, "extent": "partly-examined", "note": "No."}]
+        ),
+    ),
+    "follow-up-of-a-finding": ("appraisal", _follow_up(finding=EARLIER, status="resolved")),
+    "follow-up-of-a-concern": ("appraisal", _follow_up(concern=EARLIER, status="unresolved")),
+    "follow-up-of-a-foreign-comment": (
+        "appraisal",
+        _follow_up(comment=COMMENT, status="withdrawn"),
     ),
     "minimum-grade": ("mandate", lambda r: r["criteria"][1].update(minimum_grade="complete")),
 }
@@ -152,10 +205,6 @@ def test_admitted_variant_is_valid(case: str) -> None:
 
 def test_part_file_is_valid() -> None:
     assert not errors("appraisal", PART)
-
-
-def _finding(**fields: Any) -> Edit:
-    return lambda r: r["findings"][0].update(fields)
 
 
 def _passage(**fields: Any) -> Edit:
@@ -200,17 +249,17 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         "$.criteria[0].criterion",
     ),
     "passage-without-identifier": (
-        "appraisal",
+        "source",
         lambda r: r["passages"][0].pop("id"),
         "$.passages[0]",
     ),
     "identifier-with-spaces": (
-        "appraisal",
+        "source",
         _passage(id="choice of the learning rate"),
         "$.passages[0].id",
     ),
     "unquoted-source-label": (
-        "appraisal",
+        "source",
         _passage(source_label=12),
         "$.passages[0].source_label",
     ),
@@ -220,6 +269,17 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
             target={"passage": {"type": "figure", "source_label": "4"}}
         ),
         "$.questions[0].target",
+    ),
+    "empty-target": ("appraisal", _finding(target={}), "$.findings[0].target"),
+    "argument-without-its-unit": (
+        "appraisal",
+        _element(id="argument.capacity"),
+        "$.findings[0].target",
+    ),
+    "claim-without-its-record": (
+        "appraisal",
+        lambda r: r["findings"][0]["target"].update(claim="capacity-at-every-size"),
+        "$.findings[0].target",
     ),
     "settled-finding-with-question": (
         "appraisal",
@@ -271,9 +331,51 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda r: r["findings"][0].pop("consequence"),
         "$.findings[0]",
     ),
+    "consequence-without-weakened-list": (
+        "appraisal",
+        lambda r: r["findings"][0]["consequence"].pop("weakened"),
+        "$.findings[0].consequence",
+    ),
+    "grade-without-definition-or-label": (
+        "criteria-set",
+        lambda r: r["criteria"][1].update(scale=[SCALE[0], {"grade": "half"}]),
+        "$.criteria[1].scale[1]",
+    ),
+    "extent-without-target": (
+        "appraisal",
+        lambda r: r.update(coverage=[{"extent": "examined"}]),
+        "$.coverage[0]",
+    ),
+    "follow-up-without-point": ("appraisal", _follow_up(status="resolved"), "$.follow_up[0]"),
+    "partly-resolved-without-finding": (
+        "appraisal",
+        _follow_up(finding=EARLIER, status="partly-resolved"),
+        "$.follow_up[0]",
+    ),
+    "foreign-comment-left-open-without-finding": (
+        "appraisal",
+        _follow_up(comment=COMMENT, status="unresolved"),
+        "$.follow_up[0]",
+    ),
+    "part-file-with-previous": (
+        "appraisal",
+        lambda r: (
+            [r.pop(key) for key in ("source", "mandate", "evaluator", "results")],
+            r.update(part_of={"id": "appraisal.main"}, previous={"id": "appraisal.earlier"}),
+        ),
+        "$",
+    ),
     "opposite-reasons-without-weighing": (
         "appraisal",
         lambda r: r["findings"][0].pop("weighing"),
+        "$.findings[0]",
+    ),
+    "confirmation-with-consequence": (
+        "appraisal",
+        lambda r: (
+            r["findings"][0].pop("weighing"),
+            r["findings"][0].update(reasons=[FOR], criterion_status="met"),
+        ),
         "$.findings[0]",
     ),
     "weighing-of-one-stance": (
@@ -289,7 +391,7 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "confirmation-without-reason-for": (
         "appraisal",
         lambda r: (
-            r["findings"][0].pop("weighing"),
+            [r["findings"][0].pop(key) for key in ("weighing", "consequence")],
             r["findings"][0].update(reasons=[AGAINST], criterion_status="met"),
         ),
         "$.findings[0].reasons",

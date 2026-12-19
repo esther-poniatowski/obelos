@@ -1,0 +1,180 @@
+# Grant application: the agency asks for no change and excludes earlier reviews. Every content is invented.
+_schema: obelos:criteria-set@1
+id: criteria.grant
+title: Criteria of an invented agency
+criteria:
+- id: feasible-project
+  condition: The methods can reach the stated objectives.
+  object:
+    unit: work
+  test: Compare each objective with its method.
+  origin: Guide of the invented agency
+  scale:
+  - grade: good
+    source_label: '2'
+  - grade: very-good
+    source_label: '3'
+  - grade: excellent
+    source_label: '4'
+- id: capable-investigator
+  condition: The earlier work of the investigator demonstrates the skills that the project requires.
+  object:
+    unit: work
+  test: Compare the track record with the methods.
+  origin: Guide of the invented agency
+  scale:
+  - grade: very-good
+    source_label: Very good
+  - grade: excellent
+    source_label: Excellent
+    definition: Every required skill is demonstrated.
+---
+_schema: obelos:mandate@1
+id: mandate.grant
+decision: The panel decides whether to fund the project.
+scope: The short proposal.
+criteria:
+- criterion:
+    id: criteria.grant
+    unit: feasible-project
+  weight: contributory
+- criterion:
+    id: criteria.grant
+    unit: capable-investigator
+  weight: contributory
+---
+_schema: obelos:source@1
+id: source.grant
+title: An Invented Project
+version:
+  label: step 1
+passages:
+- id: second-objective
+  type: section
+  source_label: b2
+- id: track-record
+  type: section
+  source_label: d
+---
+_schema: obelos:synopsis@1
+id: synopsis.grant
+source:
+  id: source.grant
+question:
+  statement: How do circuits learn abstract rules?
+contributions:
+- id: theory-of-rule-learning
+  statement: The project expects a theory of rule learning.
+  passage: second-objective
+---
+_schema: obelos:venue@1
+id: venue.agency
+name: Invented agency
+criteria:
+  id: criteria.grant
+practices:
+- act: share-the-work
+  permission: forbidden
+- act: keep-copies
+  permission: unstated
+- act: use-external-tools
+  permission: conditional
+  conditions: Only for the language of the comments.
+- act: involve-another-reviewer
+  permission: forbidden
+competing_interests:
+  actions:
+  - Confirm the absence of interests on acceptance and on submission.
+earlier_reviews: ignore
+requests_changes: false
+report_form:
+- id: project-comments
+  label: Comments on the project
+  mandatory: true
+  readers:
+  - reader: authors
+  - reader: reviewers
+- id: project-mark
+  label: Mark
+  mandatory: true
+  criterion: feasible-project
+  readers:
+  - reader: reviewers
+  - reader: organizers
+- id: investigator
+  label: Principal investigator
+  mandatory: true
+  criterion: capable-investigator
+  readers:
+  - reader: reviewers
+  - reader: organizers
+---
+_schema: obelos:assignment@1
+id: assignment.grant
+venue:
+  id: venue.agency
+competing_interests: []
+---
+_schema: obelos:appraisal@1
+id: appraisal.grant
+source:
+  id: source.grant
+mandate:
+  id: mandate.grant
+evaluator: Invented evaluator
+findings:
+- id: no-test-of-second-objective
+  target:
+    passage: second-objective
+  criterion: feasible-project
+  criterion_status: not-met
+  reasons:
+  - stance: against
+    statement: No experiment distinguishes the two hypotheses.
+    evidence:
+    - passage: second-objective
+  consequence:
+    statement: The theory would remain untested.
+    weakened:
+    - element:
+        id: synopsis.grant
+        unit: theory-of-rule-learning
+- id: demonstrated-modelling-skills
+  target:
+    passage: track-record
+  criterion: capable-investigator
+  criterion_status: met
+  reasons:
+  - stance: for
+    statement: Two earlier models use the same methods.
+    evidence:
+    - passage: track-record
+results:
+- criterion: feasible-project
+  grade: very-good
+  findings:
+  - no-test-of-second-objective
+- criterion: capable-investigator
+  grade: excellent
+  findings:
+  - demonstrated-modelling-skills
+---
+_schema: obelos:round@1
+id: round.grant
+assignment:
+  id: assignment.grant
+appraisal:
+  id: appraisal.grant
+answers:
+- field: project-comments
+  comments:
+  - id: strength
+    text: The investigator has the required skills.
+    findings:
+    - id: appraisal.grant
+      unit: demonstrated-modelling-skills
+  - id: weakness
+    text: No experiment distinguishes the two hypotheses.
+    findings:
+    - id: appraisal.grant
+      unit: no-test-of-second-objective

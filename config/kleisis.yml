@@ -8,9 +8,13 @@ paths:
 
 exports:
   - obelos:appraisal@1
+  - obelos:assignment@1
   - obelos:criteria-set@1
   - obelos:mandate@1
+  - obelos:round@1
   - obelos:source@1
+  - obelos:synopsis@1
+  - obelos:venue@1
 
 dependencies:
   # Anagraphe defines the record identifier and the logical target, and declares the keywords
