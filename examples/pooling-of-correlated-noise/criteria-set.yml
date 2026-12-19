@@ -36,8 +36,8 @@ criteria:
       - {grade: absent, definition: The work does not mention the code.}
       - {grade: on-request, definition: The authors offer the code on request.}
       - {grade: public, definition: A public repository holds the code of every result.}
-  - id: ethics-approval
-    condition: Each experiment on people or animals has a stated ethical approval.
-    object: {unit: work}
-    test: Find the approval statement of each experiment.
+  - id: recoverable-parameters
+    condition: The fitting procedure recovers known parameters from simulated data.
+    object: {unit: claim, support_types: [explanatory]}
+    test: Find the recovery test of each fitted model.
     origin: evaluator

@@ -208,9 +208,9 @@ results:
     criterion_status: not-met
     grade: on-request
     findings: [code-on-request-only]
-  - criterion: ethics-approval
+  - criterion: recoverable-parameters
     criterion_status: not-applicable
-    reason: The work holds calculations and simulations alone.
+    reason: The work fits no model to data.
 
 outcome:
   conclusion: The evaluator advises against publication of this manuscript.

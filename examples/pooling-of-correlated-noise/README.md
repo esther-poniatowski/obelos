@@ -23,6 +23,6 @@ Read the files in this order:
 | A confirmation | `simulations-match-exact-variance` |
 | A finding that depends on a question to the authors | `undefined-sampling-error` |
 | A criterion with grades | result of `code-availability` |
-| A criterion that does not concern the work | result of `ethics-approval` |
+| A criterion that does not concern the work | result of `recoverable-parameters` |
 
 The records do not yet include the reconstruction of the authors' argument, the severity of the findings or the report, because these parts have no schema.
