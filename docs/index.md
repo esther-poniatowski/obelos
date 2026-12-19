@@ -1,0 +1,18 @@
+# Obelos
+
+Records the evaluation of scholarly works, from located findings to a decision.
+
+## User Guide
+
+- [Installation](guide/installation.md)
+- [Usage](guide/usage.md)
+- [CLI Reference](guide/cli-reference.md)
+- [Configuration](guide/configuration.md)
+
+## API Reference
+
+- [API Reference](api/index.md)
+
+## Developer Internals
+
+- [Internals](internals/index.md)

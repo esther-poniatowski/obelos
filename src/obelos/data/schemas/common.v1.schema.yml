@@ -1,0 +1,57 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml
+title: Shared definitions
+description: The definitions used by several records of Obelos.
+$defs:
+  identifier:
+    title: Identifier
+    description: A descriptive name in lowercase words joined by hyphens, such as undefined-error-bars.
+    type: string
+    pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+    x-kind: label
+  line:
+    title: Line of text
+    description: One line of Markdown.
+    type: string
+    pattern: '\S'
+    x-kind: markdown-line
+  paragraphs:
+    title: Text
+    description: One or several paragraphs of Markdown.
+    type: string
+    pattern: '\S'
+    x-kind: markdown
+  passage:
+    title: Passage
+    description: Locates one element of a work, by the label of the source, by a label of the evaluator, or by both.
+    type: object
+    additionalProperties: false
+    required: [type]
+    anyOf:
+      - required: [source_label]
+      - required: [label]
+    properties:
+      type:
+        $ref: '#/$defs/identifier'
+        title: Type
+        description: The kind of element.
+        examples: [section, paragraph, equation, figure, table, theorem]
+      source_label:
+        title: Source label
+        description: The label that the source gives to the element, copied exactly and written between quotes.
+        type: string
+        pattern: '\S'
+        examples: ['12', '3.2', S4]
+      label:
+        $ref: '#/$defs/identifier'
+        title: Label
+        description: The identifier that the evaluator gives to the element, which states its content.
+        examples: [choice-of-learning-rate]
+      container:
+        $ref: '#/$defs/passage'
+        title: Container
+        description: The passage that encloses the element, when the labels alone do not locate it.
+      quotation:
+        $ref: '#/$defs/paragraphs'
+        title: Quotation
+        description: The exact words of the source.

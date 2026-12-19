@@ -1,0 +1,11 @@
+# The `version` field is updated by `python-semantic-release`, and must hold a valid semantic version.
+cff-version: 1.2.0
+message: "Please cite Obelos using this metadata."
+title: Obelos
+type: software
+version: "0.0.0"
+authors:
+  - family-names: Poniatowski
+    given-names: Esther
+license: GPL-3.0-or-later
+repository-code: "https://github.com/esther-poniatowski/obelos"

@@ -1,0 +1,52 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/mandate.v1.schema.yml
+title: Mandate
+description: States the decision that an evaluation informs, its scope, and the criteria selected for this decision.
+type: object
+x-identifier: id
+additionalProperties: false
+required: [_schema, id, decision, scope, criteria]
+properties:
+  _schema:
+    const: obelos:mandate@1
+  id:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+    title: Identifier
+    description: The identifier of the record, unique within its repository.
+    x-kind: label
+    examples: [mandate.methods-for-sparse-networks]
+  decision:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+    title: Decision
+    description: The decision that the evaluation informs, and the person or body that takes it.
+  scope:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+    title: Scope
+    description: The parts and the aspects of the work to evaluate, and those left out by agreement.
+  criteria:
+    title: Criteria
+    description: The criteria selected for the decision.
+    type: array
+    minItems: 1
+    items:
+      title: Selected criterion
+      type: object
+      additionalProperties: false
+      required: [criterion, weight]
+      properties:
+        criterion:
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+          required: [id, unit]
+          title: Criterion
+          description: The criteria set, under id, and the criterion in this set, under unit.
+          x-target-contract: ['obelos:criteria-set@1']
+        weight:
+          title: Weight
+          description: The role of the criterion in the decision.
+          oneOf:
+            - {const: required, title: required, description: A failure is sufficient for a negative outcome.}
+            - {const: contributory, title: contributory, description: The criterion is weighed with the others.}
+        minimum_grade:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Minimum grade
+          description: The lowest grade that satisfies the condition, for a criterion with a scale. Omit the field when the decision sets no minimum.

@@ -1,0 +1,55 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/source.v1.schema.yml
+title: Source
+description: Identifies one version of an evaluated work. Each version is a separate record.
+type: object
+x-identifier: id
+additionalProperties: false
+required: [_schema, id, title, version]
+properties:
+  _schema:
+    const: obelos:source@1
+  id:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+    title: Identifier
+    description: The identifier of the record, unique within its repository.
+    x-kind: label
+    examples: [source.sparse-coding-capacity.submitted]
+  title:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+    title: Title
+    description: The title of the work.
+  authors:
+    title: Authors
+    description: The authors of the work. Omit the field when the venue hides their names.
+    type: array
+    minItems: 1
+    items: {type: string, pattern: '\S'}
+  citation_key:
+    title: Citation key
+    description: The key of the work in the bibliography, when the bibliography holds it.
+    type: string
+    minLength: 1
+    x-kind: label
+  version:
+    title: Version
+    description: The exact version evaluated.
+    type: object
+    additionalProperties: false
+    required: [label]
+    properties:
+      label:
+        title: Label
+        description: The name of the version.
+        type: string
+        pattern: '\S'
+        examples: [submitted manuscript, first revision, v2, published]
+      date:
+        title: Date
+        description: The date of the version.
+        type: string
+        format: date
+      location:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        title: Location
+        description: The persistent link or the file that holds this version.

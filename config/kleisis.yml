@@ -1,0 +1,36 @@
+# Configuration of Kleisis for the schemas of Obelos: the contracts that it exports and the owners
+# of the keywords that its schemas use. Generated files remain outside this configuration.
+_schema: kleisis:configuration@1
+
+paths:
+  owned_schemas: src/obelos/data/schemas
+  registry: specs/schema-registry.yml
+
+exports:
+  - obelos:appraisal@1
+  - obelos:criteria-set@1
+  - obelos:mandate@1
+  - obelos:source@1
+
+dependencies:
+  # Anagraphe defines the record identifier and the logical target, and declares the keywords
+  # x-identifier, x-units and x-target-contract.
+  - id: anagraphe
+    source:
+      kind: git
+      repository: https://github.com/esther-poniatowski/anagraphe.git
+      commit: f4782dd3f84ddcf3141740c26e97d160ce05fcf4
+      archive_roots:
+        - packages/read-python/src/anagraphe_read/data/schemas
+        - specs/schema-registry.yml
+    registry: specs/schema-registry.yml
+  # Ekphrasis declares the keywords x-kind and x-rules, which control the forms.
+  - id: ekphrasis
+    source:
+      kind: git
+      repository: https://github.com/esther-poniatowski/ekphrasis.git
+      commit: fbcdf33d9838231103725d5e6c77ca7a7e045c87
+      archive_roots:
+        - specs/schema-registry.yml
+        - specs/schemas
+    registry: specs/schema-registry.yml

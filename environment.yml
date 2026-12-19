@@ -1,0 +1,39 @@
+name: obelos
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - pip
+  # Data manipulation and formats
+  - pyyaml                 # YAML file handling
+  - types-pyyaml           # type stubs for PyYAML
+  # Development tools
+  - black==26.10.1         # code formatting
+  - mypy==2.4.1            # static type checking
+  - mypy_extensions
+  - pylint==4.1.3          # code linting
+  - pyright                # static type analysis
+  # Testing
+  - pytest
+  - pytest-mock
+  - pytest-cov
+  - pytest-pylint          # Pylint plugin for Pytest
+  - jsonschema             # validation of the records in the tests
+  - types-jsonschema       # type stubs for jsonschema
+  # Documentation
+  - sphinx                 # documentation generator
+  - myst-parser            # Markdown support for Sphinx
+  - sphinx-rtd-theme       # ReadTheDocs theme
+  - sphinx-markdown-builder # Markdown output builder for Sphinx
+  - sphinx-needs           # for requirements and specifications in Sphinx
+  - esbonio                # language server for Sphinx
+  # CLI
+  - typer                  # command line interface
+  - rich                   # terminal output formatting
+  # Sibling tools, pinned at exact commits
+  - pip:
+      # The tests read the addressing definitions that the schemas reference.
+      - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@f4782dd3f84ddcf3141740c26e97d160ce05fcf4#subdirectory=packages/read-python
+      # Kleisis generates `specs/schema-registry.yml` (`kleisis materialize`).
+      - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@0611fe0c97aecb136542d3800abe686d0c382d40
