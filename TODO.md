@@ -7,20 +7,23 @@ tags: [tasks]
 ## Shared records
 
 - [x] Review the [record model](docs/internals/record-model.md): the separation of the criteria set from the mandate, the concerns and questions, and the reasons of a finding. 🆔 record-model
-- [x] Write the schemas of the source, the criteria set, the mandate and the appraisal. A finding names a claim or a step by its identifier, which no tool resolves until the schema of the reconstruction exists. Test each schema on a valid record and on one planted defect per rule. 🆔 evaluation-schemas ⛔ record-model
+- [x] Write the schemas of the source, the criteria set, the mandate and the appraisal. A finding cites a claim, a support or a step by the address of its Logismos record, which no command resolves yet. Test each schema on a valid record and on one planted defect per rule. 🆔 evaluation-schemas ⛔ record-model
 - [x] Publish the [review of an invented manuscript](examples/pooling-of-correlated-noise/README.md). 🆔 invented-review ⛔ evaluation-schemas
 - [ ] Publish the assessment of a published study. 🆔 published-study-assessment ⛔ evaluation-schemas
-- [ ] Implement a checker for the rules that a schema cannot state, such as a finding that cites a criterion absent from the mandate, or a result `met` that coexists with a finding `not-met` without stating a reason. 🆔 evaluation-checker ⛔ evaluation-schemas
+- [ ] Provide a command that validates the records of a folder. It applies the schemas and the [rules between records](tests/test_obelos/record_rules.py), moved from the tests to the package. It also displays the severity of each finding beside the outcome and the option selected. 🆔 evaluation-checker ⛔ evaluation-schemas
+- [ ] Provide a command that creates the files of a new evaluation, since a minimal review takes seven files. 🆔 evaluation-scaffold ⛔ evaluation-schemas
+- [ ] Settle the [open points of the trial](docs/audits/peer-review-schemas/trial.md#open-points) and the two remaining proposals of the [third review](docs/audits/peer-review-schemas/third-review.md): the name of the field `weakened`, and a comment without its own text. 🆔 open-record-points
 
 ## Peer review
 
-- [ ] Write the schemas of the venue, the review, the round and the report, from the [existing forms of Geonexus](https://github.com/esther-poniatowski/geonexus/tree/8a8a0012cbd2d41570186ac672326915817734a8/config/peer-review). Replace each term specific to journals when another venue, such as a conference or a funding agency, needs the same field. 🆔 peer-review-schemas ⛔ evaluation-schemas
-- [ ] Test an evaluation over two rounds: the findings of the first round keep their targets, and each one receives a status in the second round. 🆔 peer-review-rounds ⛔ peer-review-schemas
+- [x] Write the schemas of the venue, the assignment and the round, as the [decision on the peer-review records](docs/adr/0003-peer-review-records.md) describes them. 🆔 peer-review-schemas ⛔ evaluation-schemas
+- [x] Test an evaluation over several rounds: the findings of the first round keep their targets, and each one receives a status in the next round. 🆔 peer-review-rounds ⛔ peer-review-schemas
+- [ ] Test the forms that Ekphrasis generates from the new schemas. 🆔 peer-review-forms ⛔ peer-review-schemas
 
-## Reconstruction
+## Argument of the authors
 
-- [ ] Write the schema of the reconstruction after the first release of Logismos. Test that a finding reaches both the intended step and its passage. 🆔 reconstruction-schema ⛔ evaluation-schemas
-- [ ] Report the claims affected by a failed step, with joint supports distinguished from independent ones. 🆔 affected-claims ⛔ reconstruction-schema
+- [x] Write the schema of the synopsis, which replaces the planned reconstruction, as the [decision on the evaluated work](docs/adr/0002-statement-of-the-evaluated-work.md) describes it. 🆔 synopsis-schema ⛔ evaluation-schemas
+- [ ] Report the claims affected by a failed step, with joint supports distinguished from independent ones. 🆔 affected-claims ⛔ evaluation-checker
 
 ## Literature assessment
 

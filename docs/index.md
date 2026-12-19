@@ -16,3 +16,6 @@ Records the evaluation of scholarly works, from located findings to a decision.
 ## Developer Internals
 
 - [Internals](internals/index.md)
+- [Decision records](adr/index.md)
+- [Audits](audits/index.md)
+- [References](references/index.md)

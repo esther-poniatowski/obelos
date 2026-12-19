@@ -6,14 +6,14 @@ The command `obelos` and the module call `python -m obelos` both start the Typer
 
 ## Records
 
-The [record model](record-model.md) defines the shared records of an evaluation: the source, the criteria set, the mandate, the reconstruction and the appraisal.
+The [record model](record-model.md) defines the shared records of an evaluation: the source, the synopsis, the criteria set, the mandate and the appraisal. The [schemas](../../src/obelos/data/schemas/) state the rules of each record alone. The rules between records are implemented in the module [record_rules](../../tests/test_obelos/record_rules.py) of the tests, until a command applies them.
 
-## Planned modules
+## Modules
 
 Two modules extend the shared records:
 
-- **Peer review** adds the terms of the venue, the competing interests, the severity of a finding, the requested changes, the rounds, the responses of the authors to the findings, and the report.
-- **Literature assessment** adds the searches, the screening decisions, the reading order and the comparison tables.
+- **Peer review** adds the venue, the assignment and the round, which holds the requested changes and the answers sent.
+- **Literature assessment**, planned, adds the searches, the screening decisions, the reading order and the comparison tables.
 
 Neither module depends on the other.
 
@@ -26,4 +26,4 @@ Neither module depends on the other.
 | Arrangement of an argument for an audience | [Ekthesis](https://github.com/esther-poniatowski/ekthesis) |
 | Addressing of records | [Anagraphe](https://github.com/esther-poniatowski/anagraphe) |
 
-Two fields refer to Logismos: the reconstruction links the argument of the authors, and a reason can link a detailed argument by the evaluator. Both links are optional. Obelos depends on no record of Gnomon.
+Three fields refer to Logismos: a main claim of the synopsis and the target of a finding cite the argument of the authors, and a reason can cite a detailed argument by the evaluator. Every link is optional. Obelos depends on no record of Gnomon.

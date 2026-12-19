@@ -26,7 +26,7 @@ Obelos serves researchers who evaluate the work of other authors. The two main u
 The tool is named after the *obelos*, the sign by which the Homeric scholars of Alexandria marked a doubtful passage. The records of Obelos also hold favourable findings.
 
 > [!NOTE]
-> The repository holds the [record model](docs/internals/record-model.md) and the first four [record schemas](src/obelos/data/schemas/). The package provides a diagnostics command, and no command validates a record yet.
+> The repository holds the [record model](docs/internals/record-model.md) and the [record schemas](src/obelos/data/schemas/) of an evaluation and of a peer review. The package provides a diagnostics command, and no command validates a record yet.
 
 ### Motivation
 
@@ -36,17 +36,17 @@ Reading notes and review reports usually state a judgment without the passage, t
 
 - **Traceable judgments:** each finding names a passage, a criterion and its evidence.
 - **Explicit coverage:** each evaluation states the parts checked and the parts left unchecked.
-- **One model for two uses:** peer review and literature assessment share their findings, criteria and verdicts.
-- **Optional depth:** an evaluation can cite passages alone, or a full reconstruction of the argument of the authors.
+- **One model for two uses:** peer review and literature assessment share their findings and their criteria.
+- **Optional depth:** an evaluation can cite passages alone, or the argument of the authors recorded in Logismos.
 
 ---
 
 ## Features
 
 - [X] **Diagnostics:** display the version of the package and the platform.
-- [ ] **Evaluation records:** describe the source, the mandate, the appraisal and its findings.
-- [ ] **Peer review:** record the venue, the rounds, the requested changes and the report.
-- [ ] **Reconstruction:** link the claims and the inference steps of an argument to passages of the source.
+- [X] **Evaluation records:** describe the source, the synopsis, the criteria, the mandate and the appraisal with its findings.
+- [X] **Peer review:** describe the venue, the assignment, the rounds, the requested changes and the answers sent.
+- [ ] **Validation:** report the defects of the records of an evaluation, and the severity of each finding.
 - [ ] **Literature assessment:** record searches, screening decisions and comparisons across studies.
 
 The [task list](TODO.md) states the order and the acceptance criteria of the planned features.
