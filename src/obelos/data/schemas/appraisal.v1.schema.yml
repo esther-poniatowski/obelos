@@ -1,7 +1,7 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml
 title: Appraisal
-description: Records the evaluation of one source by one evaluator under one mandate. A long appraisal has a main file and part files, and each part file names the main file under part_of.
+description: Records the evaluation of one source by one evaluator under one mandate. A long appraisal has a main file and part files, and each part file names its main file.
 type: object
 x-identifier: id
 additionalProperties: false
@@ -77,9 +77,9 @@ properties:
           title: Extent
           description: The part of the target that the evaluator examined.
           oneOf:
-            - {const: examined, title: examined, description: The evaluator examined the whole target.}
-            - {const: partly-examined, title: partly examined, description: The note states the part examined.}
-            - {const: not-examined, title: not examined, description: The evaluator did not examine the target.}
+            - {const: examined, description: The evaluator examined the whole target.}
+            - {const: partly-examined, description: The note states the part examined.}
+            - {const: not-examined, description: The evaluator did not examine the target.}
         note:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
           title: Note
@@ -100,10 +100,11 @@ properties:
           $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
           required: [id, unit]
           title: Point
-          description: The finding, the question or the concern left open, with the file of its appraisal under id and its identifier under unit.
+          description: The finding, the question or the concern left open. The record is its appraisal, and the unit is the point itself.
           x-target-contract: ['obelos:appraisal@1']
         comment:
           title: External comment
+          description: The comment of another evaluator, with its document and its exact words.
           type: object
           additionalProperties: false
           required: [document, quotation]
@@ -114,7 +115,7 @@ properties:
               description: The document that holds the comment.
             source_label:
               title: Source label
-              description: The label that the document gives to the comment, copied exactly and written between quotes.
+              description: The label that the document gives to the comment, copied exactly.
               type: string
               pattern: '\S'
             quotation:
@@ -123,11 +124,12 @@ properties:
               description: The exact words of the comment.
         status:
           title: Status
+          description: The state of the point in the present version.
           oneOf:
-            - {const: resolved, title: resolved, description: 'The defect is removed, or the question or the concern is settled.'}
-            - {const: partly-resolved, title: partly resolved, description: A new finding states the part that remains.}
-            - {const: unresolved, title: unresolved, description: The point remains whole.}
-            - {const: withdrawn, title: withdrawn, description: The point was mistaken.}
+            - {const: resolved, description: 'The defect is removed, or the question or the concern is settled.'}
+            - {const: partly-resolved, description: A new finding states the part that remains.}
+            - {const: unresolved, description: The point remains whole.}
+            - {const: withdrawn, description: The point was mistaken.}
         findings: {$ref: '#/$defs/finding_list', description: The findings of this file that justify the status.}
         reason: {$ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs, title: Reason, description: The justification when no finding of this file gives it.}
       anyOf: [{required: [findings]}, {required: [reason]}]
@@ -165,9 +167,9 @@ properties:
           title: Status
           description: The result of the check.
           oneOf:
-            - {const: open, title: open, description: The check remains to be done.}
-            - {const: confirmed, title: confirmed, description: 'The check established a problem, recorded in findings.'}
-            - {const: dismissed, title: dismissed, description: 'The check removed the doubt, for a stated reason.'}
+            - {const: open, description: The check remains to be done.}
+            - {const: confirmed, description: 'The check established a problem, recorded in findings.'}
+            - {const: dismissed, description: 'The check removed the doubt, for a stated reason.'}
         findings:
           $ref: '#/$defs/finding_list'
           description: The findings that record the confirmed problem.
@@ -209,14 +211,14 @@ properties:
           title: Addressee
           description: The person expected to answer.
           oneOf:
-            - {const: evaluator, title: evaluator, description: 'The evaluator answers by reading, calculation or literature search.'}
-            - {const: authors, title: authors, description: The authors of the work answer.}
+            - {const: evaluator, description: 'The evaluator answers by reading, calculation or literature search.'}
+            - {const: authors, description: The authors of the work answer.}
         status:
           title: Status
           description: Whether the question has an answer.
           oneOf:
-            - {const: open, title: open, description: The question has no answer yet.}
-            - {const: answered, title: answered, description: The answer is recorded with its evidence.}
+            - {const: open, description: The question has no answer yet.}
+            - {const: answered, description: The answer is recorded with its evidence.}
         answer:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
           title: Answer
@@ -255,9 +257,9 @@ properties:
           title: Criterion status
           description: Whether the target satisfies the criterion. The status holds for this target alone.
           oneOf:
-            - {const: met, title: met, description: The target satisfies the criterion.}
-            - {const: not-met, title: not met, description: The target does not satisfy the criterion.}
-            - {const: undecided, title: undecided, description: 'The evaluator examined the target, but the evidence does not settle the criterion.'}
+            - {const: met, description: The target satisfies the criterion.}
+            - {const: not-met, description: The target does not satisfy the criterion.}
+            - {const: undecided, description: 'The evaluator examined the target, but the evidence does not settle the criterion.'}
         reasons:
           title: Reasons
           description: The justification of the status.
@@ -328,11 +330,11 @@ properties:
           title: Criterion status
           description: Whether the work satisfies the criterion.
           oneOf:
-            - {const: met, title: met, description: The work satisfies the criterion.}
-            - {const: not-met, title: not met, description: The work does not satisfy the criterion.}
-            - {const: undecided, title: undecided, description: 'The evaluator examined the work, but the evidence does not settle the criterion.'}
-            - {const: not-assessed, title: not assessed, description: The evaluator has not examined the criterion.}
-            - {const: not-applicable, title: not applicable, description: The criterion does not concern this work.}
+            - {const: met, description: The work satisfies the criterion.}
+            - {const: not-met, description: The work does not satisfy the criterion.}
+            - {const: undecided, description: 'The evaluator examined the work, but the evidence does not settle the criterion.'}
+            - {const: not-assessed, description: The evaluator has not examined the criterion.}
+            - {const: not-applicable, description: The criterion does not concern this work.}
         grade:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
           title: Grade
@@ -342,7 +344,7 @@ properties:
           description: The findings of this file on which the result rests.
         linked_findings:
           title: Linked findings
-          description: The findings of part files and of earlier appraisals on which the result rests, each with its file under id and its identifier under unit.
+          description: The findings of part files and of earlier appraisals on which the result rests. The record is the appraisal, and the unit is the finding.
           type: array
           minItems: 1
           items:
@@ -388,12 +390,12 @@ $defs:
           passage:
             $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
             title: Passage
-            description: The identifier of a passage declared by the source. Omit the field when no passage holds the point, such as a control missing for one claim.
+            description: The identifier of a passage declared by the source. Absent when no passage holds the point, such as a control missing for one claim.
           element:
             $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
             required: [id, unit]
             title: Element
-            description: The claim, the support or the step of a Logismos record, or the named part of a synopsis. The record is given under id, and the element under unit.
+            description: The claim, the support or the step of a Logismos record, or the named part of a synopsis. The record is the argument or the synopsis, and the unit is the element.
             x-target-contract: ['logismos:argument', 'logismos:derivation', 'obelos:synopsis@1']
       - title: Whole work
         type: object
@@ -402,7 +404,7 @@ $defs:
         properties:
           whole_work:
             title: Whole work
-            description: The value true, since the point concerns no single passage and no single unit of the argument.
+            description: Confirms that the point concerns the whole work, and no single passage or unit of the argument.
             const: true
   criterion:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
@@ -480,8 +482,8 @@ $defs:
         title: Stance
         description: The direction of the reason.
         oneOf:
-          - {const: for, title: for, description: The reason indicates that the target satisfies the criterion.}
-          - {const: against, title: against, description: The reason indicates that the target does not satisfy the criterion.}
+          - {const: for, description: The reason indicates that the target satisfies the criterion.}
+          - {const: against, description: The reason indicates that the target does not satisfy the criterion.}
       statement:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
         title: Statement

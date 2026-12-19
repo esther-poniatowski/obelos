@@ -151,7 +151,7 @@ properties:
           $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
           required: [id, unit]
           title: Linked claim
-          description: The claim of a Logismos record, with the record under id and the claim under unit.
+          description: The claim of a Logismos record, where the record is the argument and the unit is the claim.
           x-target-contract: ['logismos:argument']
   dropped:
     title: Dropped parts

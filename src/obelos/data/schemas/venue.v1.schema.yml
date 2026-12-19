@@ -71,10 +71,10 @@ properties:
           title: Permission
           description: Whether the venue allows the act.
           oneOf:
-            - {const: permitted, title: permitted, description: The venue allows the act.}
-            - {const: forbidden, title: forbidden, description: The venue excludes the act.}
-            - {const: conditional, title: conditional, description: The venue allows the act under stated conditions.}
-            - {const: unstated, title: unstated, description: The pages of the venue do not mention the act.}
+            - {const: permitted, description: The venue allows the act.}
+            - {const: forbidden, description: The venue excludes the act.}
+            - {const: conditional, description: The venue allows the act under stated conditions.}
+            - {const: unstated, description: The pages of the venue do not mention the act.}
         conditions:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
           title: Conditions
@@ -121,9 +121,9 @@ properties:
     title: Earlier reviews
     description: The instruction of the venue on the earlier reviews of the work.
     oneOf:
-      - {const: assess, title: assess, description: The reviewer assesses the response to the earlier reviews.}
-      - {const: ignore, title: ignore, description: The reviewer must not take the earlier reviews into account.}
-      - {const: unstated, title: unstated, description: The venue gives no instruction.}
+      - {const: assess, description: The reviewer assesses the response to the earlier reviews.}
+      - {const: ignore, description: The reviewer must not take the earlier reviews into account.}
+      - {const: unstated, description: The venue gives no instruction.}
   requests_changes:
     title: Requests changes
     description: Whether the venue asks the reviewer for changes to the work.
@@ -181,11 +181,12 @@ properties:
             properties:
               reader:
                 title: Reader
+                description: The persons who receive the answer.
                 oneOf:
-                  - {const: authors, title: authors, description: The authors of the work.}
-                  - {const: organizers, title: organizers, description: 'The persons who decide, such as an editor, an area chair or a programme officer.'}
-                  - {const: reviewers, title: reviewers, description: The other reviewers of the work.}
-                  - {const: public, title: public, description: Every reader.}
+                  - {const: authors, description: The authors of the work.}
+                  - {const: organizers, description: 'The persons who decide, such as an editor, an area chair or a programme officer.'}
+                  - {const: reviewers, description: The other reviewers of the work.}
+                  - {const: public, description: Every reader.}
               condition:
                 $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
                 title: Condition

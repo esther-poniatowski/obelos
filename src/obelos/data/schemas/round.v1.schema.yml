@@ -116,8 +116,8 @@ properties:
           title: Role
           description: The weight of the change in the advice of the evaluator. The role fixes the severity of the findings cited.
           oneOf:
-            - {const: condition, title: condition, description: 'The favorable advice of the evaluator depends on the change, so the defect is major.'}
-            - {const: correction, title: correction, description: 'The authors must correct the text, but the advice does not depend on it, so the defect is minor.'}
+            - {const: condition, description: 'The favorable advice of the evaluator depends on the change, so the defect is major.'}
+            - {const: correction, description: 'The authors must correct the text, but the advice does not depend on it, so the defect is minor.'}
         target:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/$defs/target
         benefit:
@@ -266,5 +266,5 @@ $defs:
     $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
     required: [id, unit]
     title: Appraisal unit
-    description: The file of the appraisal under id, and the finding, the question or the concern under unit.
+    description: The record is the appraisal, and the unit is the finding, the question or the concern.
     x-target-contract: ['obelos:appraisal@1']

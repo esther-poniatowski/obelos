@@ -40,15 +40,15 @@ properties:
           $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
           required: [id, unit]
           title: Criterion
-          description: The criteria set, under id, and the criterion in this set, under unit.
+          description: The criterion selected. The record is the criteria set, and the unit is the criterion.
           x-target-contract: ['obelos:criteria-set@1']
         weight:
           title: Weight
           description: The role of the criterion in the decision.
           oneOf:
-            - {const: required, title: required, description: A failure is sufficient for a negative outcome.}
-            - {const: contributory, title: contributory, description: The criterion is weighed with the others.}
+            - {const: required, description: A failure is sufficient for a negative outcome.}
+            - {const: contributory, description: The criterion is weighed with the others.}
         minimum_grade:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
           title: Minimum grade
-          description: The lowest grade that satisfies the condition, for a criterion with a scale. Omit the field when the decision sets no minimum.
+          description: The lowest grade that satisfies the condition, for a criterion with a scale. Absent when the decision sets no minimum.

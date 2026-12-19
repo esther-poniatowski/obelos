@@ -21,7 +21,7 @@ properties:
     description: The title of the work.
   authors:
     title: Authors
-    description: The authors of the work. Omit the field when their names are hidden.
+    description: The authors of the work. Absent when their names are hidden.
     type: array
     minItems: 1
     items: {type: string, pattern: '\S'}
@@ -85,7 +85,7 @@ properties:
           examples: [section, paragraph, equation, figure, table, theorem]
         source_label:
           title: Source label
-          description: The label that the source gives to the element, copied exactly and written between quotes.
+          description: The label that the source gives to the element, copied exactly.
           type: string
           pattern: '\S'
           examples: ['12', '3.2', S4]

@@ -47,10 +47,11 @@ properties:
           description: The topic or the method concerned.
         level:
           title: Level
+          description: The knowledge of the reviewer in this area.
           oneOf:
-            - {const: expert, title: expert, description: The reviewer publishes in this area.}
-            - {const: working-knowledge, title: working knowledge, description: The reviewer uses the results or the methods of this area.}
-            - {const: background-knowledge, title: background knowledge, description: The reviewer follows an exposition of this area.}
+            - {const: expert, description: The reviewer publishes in this area.}
+            - {const: working-knowledge, description: The reviewer uses the results or the methods of this area.}
+            - {const: background-knowledge, description: The reviewer follows an exposition of this area.}
   competing_interests:
     title: Competing interests
     description: The interests of the reviewer. An empty list states that the reviewer has none.

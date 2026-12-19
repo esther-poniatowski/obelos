@@ -54,11 +54,11 @@ properties:
               title: Unit
               description: The whole work, or each claim of the work.
               oneOf:
-                - {const: work, title: work, description: The condition applies to the whole work.}
-                - {const: claim, title: claim, description: The condition applies to each claim.}
+                - {const: work, description: The condition applies to the whole work.}
+                - {const: claim, description: The condition applies to each claim.}
             support_types:
               title: Support types
-              description: The types of support that a claim must have for the criterion to apply. Omit the field when the criterion applies to every claim.
+              description: The types of support that a claim must have for the criterion to apply. Absent when the criterion applies to every claim.
               type: array
               minItems: 1
               uniqueItems: true
@@ -97,7 +97,7 @@ properties:
                 description: The name of the grade.
               source_label:
                 title: Source label
-                description: The label that the origin of the criterion gives to the grade, copied exactly and written between quotes.
+                description: The label that the origin of the criterion gives to the grade, copied exactly.
                 type: string
                 pattern: '\S'
               definition:
