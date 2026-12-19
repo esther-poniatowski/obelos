@@ -110,7 +110,7 @@ A **criterion result** gives the status of one criterion for the whole work, or 
 
 ## Example
 
-The work below is invented. The criteria set defines two criteria:
+The [review of an invented manuscript](../../examples/pooling-of-correlated-noise/README.md) gives the complete records of one evaluation. The shorter example below shows the form of each record. Its work is also invented. The criteria set defines two criteria:
 
 ```yaml
 criteria:

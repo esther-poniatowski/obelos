@@ -79,7 +79,8 @@ print(obelos.info())
 | [Usage](docs/guide/usage.md) | Operations available in the current version |
 | [CLI Reference](docs/guide/cli-reference.md) | Commands and options |
 | [Configuration](docs/guide/configuration.md) | Settings of the package and of the development tools |
-| [Record model](docs/internals/record-model.md) | Records of an evaluation, with an example |
+| [Record model](docs/internals/record-model.md) | Records of an evaluation, with a short example |
+| [Review of an invented manuscript](examples/pooling-of-correlated-noise/README.md) | Complete records of one evaluation |
 | [Architecture](docs/internals/architecture.md) | Modules and boundaries with other tools |
 
 ---

@@ -1,0 +1,221 @@
+_schema: obelos:appraisal@1
+id: appraisal.pooling-of-correlated-noise
+source: {id: source.pooling-of-correlated-noise.submitted}
+mandate: {id: mandate.pooling-of-correlated-noise}
+evaluator: Invented evaluator
+coverage: >-
+  The evaluator examined the whole manuscript and its supplement, and derived the variance of the
+  estimate again. The simulations were compared with the exact variance, but not run again.
+
+passages:
+  - {id: introduction, type: section, source_label: "1"}
+  - id: statement-of-novelty
+    type: paragraph
+    container: introduction
+    quotation: No earlier work has quantified the effect of pooling on noise.
+  - {id: variance-derivation, type: section, source_label: "3"}
+  - {id: variance-with-covariances, type: equation, source_label: "3"}
+  - id: neglect-of-covariances
+    type: paragraph
+    container: variance-derivation
+    quotation: The second sum is therefore neglected
+  - {id: approximate-variance, type: equation, source_label: "4"}
+  - {id: simulation-description, type: section, source_label: "4"}
+  - {id: variance-by-population-size, type: table, source_label: "1"}
+  - {id: discussion, type: section, source_label: "5"}
+  - id: unlimited-precision
+    type: paragraph
+    container: discussion
+    quotation: Any precision can be reached by enlarging the population
+  - id: code-statement
+    type: section
+    quotation: The simulation code is available from the authors on request.
+  - {id: parameters, type: supplement, source_label: "A"}
+  - {id: uniform-covariance, type: equation, source_label: "1", container: parameters}
+
+concerns:
+  - id: growth-of-neglected-sum
+    target: {passage: neglect-of-covariances}
+    doubt: >-
+      The neglected sum has $N(N-1)$ terms, whereas the retained sum has $N$ terms. The neglected sum
+      may dominate in a large population, even when each covariance is small.
+    status: confirmed
+    findings: [neglected-covariances-at-large-size, lower-bound-on-variance]
+  - id: independent-noise-in-simulations
+    target: {passage: simulation-description}
+    doubt: The simulations may use independent noise, and would then not test the approximation.
+    status: dismissed
+    reason: >-
+      Section 4 states that the noise is correlated. Moreover, the values of Table 1 match the exact
+      variance for the correlation 0.01, and lie above the variance for independent noise.
+
+questions:
+  - id: value-of-weak-correlation
+    target: {passage: neglect-of-covariances}
+    question: Which correlation does the manuscript call weak?
+    addressee: evaluator
+    status: answered
+    answer: The supplement gives the same correlation, 0.01, to every pair of neurons.
+    evidence:
+      - passage: uniform-covariance
+    findings: [neglected-covariances-at-large-size]
+  - id: definition-of-table-uncertainty
+    target: {passage: variance-by-population-size}
+    question: >-
+      Does the value after the sign ± give a standard error, a standard deviation or a confidence
+      interval, and over how many simulated trials?
+    addressee: authors
+    status: open
+
+findings:
+  - id: neglected-covariances-at-large-size
+    target: {passage: approximate-variance}
+    criterion: controlled-approximations
+    criterion_status: not-met
+    reasons:
+      - stance: against
+        statement: The neglected sum exceeds the retained sum in every population of more than 101 neurons.
+        evidence:
+          - passage: variance-with-covariances
+          - passage: uniform-covariance
+        reasoning: >-
+          The retained sum equals $N\sigma^2$. With the covariance $\rho\sigma^2$ of the supplement, the
+          neglected sum equals $N(N-1)\rho\sigma^2$. The ratio of the neglected sum to the retained sum is
+          therefore $(N-1)\rho$. For $\rho = 0.01$, this ratio equals 1 at $N = 101$, and 9.99 at
+          $N = 1000$. The condition for the approximation is $(N-1)\rho \ll 1$, and not $\rho \ll 1$.
+      - stance: for
+        statement: The approximation is accurate within 4 percent in the smallest simulated population.
+        evidence:
+          - passage: variance-by-population-size
+    weighing: >-
+      The agreement concerns a population of 5 neurons, for which the ratio equals 0.04. The manuscript
+      claims the approximation for populations of every size, so one small population does not
+      validate it.
+    consequence: >-
+      The derivation supports a variance proportional to $1/N$ only for populations much smaller than
+      100 neurons.
+
+  - id: lower-bound-on-variance
+    target: {passage: unlimited-precision}
+    criterion: correct-claims
+    criterion_status: not-met
+    reasons:
+      - stance: against
+        statement: The variance of the estimate never falls below 0.01 for the parameters of the manuscript.
+        evidence:
+          - check: >-
+              The exact variance is 0.0199 for 100 neurons and 0.0110 for 1000 neurons, whereas
+              Equation (4) gives 0.0100 and 0.0010.
+        reasoning: >-
+          Equation (3) with the covariance of the supplement gives the exact variance
+          $\sigma^2 [1 + (N-1)\rho]/N = \rho\sigma^2 + (1-\rho)\sigma^2/N$. The second term vanishes in a large
+          population, whereas the first term does not depend on $N$. The variance therefore tends to
+          $\rho\sigma^2 = 0.01$.
+      - stance: against
+        statement: An earlier study reports that weak correlation can substantially limit the signalling capacity of a pool.
+        evidence:
+          - work: {citation: "[Zohary et al. 1994](https://doi.org/10.1038/370140a0)"}
+      - stance: for
+        statement: Another study reports that correlations do not, in general, limit the accuracy of large populations.
+        evidence:
+          - work: {citation: "[Abbott and Dayan 1999](https://doi.org/10.1162/089976699300016827)"}
+    weighing: >-
+      The general result does not protect this claim. The manuscript studies one estimator, the plain
+      average, under one correlation shared by every pair. The exact variance for this case has a
+      positive lower bound.
+    consequence: >-
+      The main conclusion is false for the model of the manuscript. Enlarging the population cannot
+      bring the variance below the covariance of two neurons.
+
+  - id: simulations-match-exact-variance
+    target: {passage: variance-by-population-size}
+    criterion: valid-simulations
+    criterion_status: met
+    reasons:
+      - stance: for
+        statement: The three simulated values differ from the exact variance by at most 0.001.
+        evidence:
+          - check: >-
+              The exact variance $\sigma^2 [1 + (N-1)\rho]/N$ equals 0.208, 0.109 and 0.0595 for 5, 10 and 20
+              neurons. Table 1 reports 0.207, 0.110 and 0.060.
+
+  - id: undefined-sampling-error
+    target: {passage: variance-by-population-size}
+    criterion: resolved-differences
+    criterion_status: undecided
+    reasons:
+      - stance: for
+        statement: Each difference between the simulation and Equation (4) exceeds the value reported after the sign ±.
+        evidence:
+          - passage: variance-by-population-size
+      - stance: against
+        statement: The manuscript defines neither the reported uncertainty nor the number of simulated trials.
+        evidence:
+          - passage: simulation-description
+    weighing: >-
+      The comparison settles the criterion only if the reported value describes the sampling error.
+    consequence: >-
+      The manuscript alone does not show whether the simulations contradict Equation (4) at the sizes
+      tested. The exact variance establishes the objections without them.
+    questions: [definition-of-table-uncertainty]
+
+  - id: earlier-results-on-pooling
+    target: {passage: statement-of-novelty}
+    criterion: new-main-result
+    criterion_status: not-met
+    reasons:
+      - stance: against
+        statement: Equation (4) is the standard variance of the average of uncorrelated variables.
+        evidence:
+          - passage: approximate-variance
+          - check: Equation (3) without covariances gives Equation (4) directly.
+      - stance: against
+        statement: A theoretical analysis published in 1994 already treats pooling with weakly correlated noise.
+        evidence:
+          - work: {citation: "[Zohary et al. 1994](https://doi.org/10.1038/370140a0)"}
+    consequence: >-
+      The statement of novelty is incorrect. A corrected result, with the lower bound, must be compared
+      with this earlier analysis.
+
+  - id: code-on-request-only
+    target: {passage: code-statement}
+    criterion: code-availability
+    criterion_status: not-met
+    reasons:
+      - stance: against
+        statement: The manuscript names no public repository.
+        evidence:
+          - passage: code-statement
+    consequence: A reader cannot find the number of trials or the definition of the uncertainty in the code.
+
+results:
+  - criterion: controlled-approximations
+    criterion_status: not-met
+    findings: [neglected-covariances-at-large-size]
+  - criterion: correct-claims
+    criterion_status: not-met
+    findings: [lower-bound-on-variance]
+  - criterion: valid-simulations
+    criterion_status: met
+    findings: [simulations-match-exact-variance]
+  - criterion: resolved-differences
+    criterion_status: undecided
+    findings: [undefined-sampling-error]
+  - criterion: new-main-result
+    criterion_status: not-met
+    findings: [earlier-results-on-pooling]
+  - criterion: code-availability
+    criterion_status: not-met
+    grade: on-request
+    findings: [code-on-request-only]
+  - criterion: ethics-approval
+    criterion_status: not-applicable
+    reason: The work holds calculations and simulations alone.
+
+outcome:
+  conclusion: The evaluator advises against publication of this manuscript.
+  reason: >-
+    The manuscript fails two required criteria. The approximation is uncontrolled in large populations,
+    and the main claim is false for the stated model. A narrower claim, limited to small populations,
+    would be correct. However, this claim would follow from the standard variance of an average, so the
+    correction would remove the main contribution.

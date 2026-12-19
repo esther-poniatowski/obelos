@@ -8,7 +8,8 @@ tags: [tasks]
 
 - [x] Review the [record model](docs/internals/record-model.md): the separation of the criteria set from the mandate, the concerns and questions, and the reasons of a finding. 🆔 record-model
 - [x] Write the schemas of the source, the criteria set, the mandate and the appraisal. A finding names a claim or a step by its identifier, which no tool resolves until the schema of the reconstruction exists. Test each schema on a valid record and on one planted defect per rule. 🆔 evaluation-schemas ⛔ record-model
-- [ ] Publish two examples: the review of an invented manuscript, and the assessment of a published study. 🆔 evaluation-examples ⛔ evaluation-schemas
+- [x] Publish the [review of an invented manuscript](examples/pooling-of-correlated-noise/README.md). 🆔 invented-review ⛔ evaluation-schemas
+- [ ] Publish the assessment of a published study. 🆔 published-study-assessment ⛔ evaluation-schemas
 - [ ] Implement a checker for the rules that a schema cannot state, such as a finding that cites a criterion absent from the mandate, or a result `met` that coexists with a finding `not-met` without stating a reason. 🆔 evaluation-checker ⛔ evaluation-schemas
 
 ## Peer review

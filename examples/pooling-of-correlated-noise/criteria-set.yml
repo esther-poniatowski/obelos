@@ -1,0 +1,43 @@
+_schema: obelos:criteria-set@1
+id: criteria.theory-with-simulations
+title: Criteria for theoretical works with simulations
+criteria:
+  - id: controlled-approximations
+    condition: Each approximation has a stated small parameter, or is validated across the claimed regime.
+    object: {unit: claim, support_types: [analytical]}
+    test: Compare each neglected term with the retained terms at the boundaries of the claimed regime.
+    origin: evaluator
+  - id: correct-claims
+    condition: Each claim is true under the conditions stated by the work.
+    object: {unit: claim}
+    test: Evaluate each claim in a limiting case that the work does not examine.
+    origin: evaluator
+  - id: valid-simulations
+    condition: The simulations reproduce a known value of the simulated model.
+    object: {unit: claim, support_types: [numerical]}
+    test: Compare the simulated values with an exact result for the same parameters.
+    origin: evaluator
+  - id: resolved-differences
+    condition: The sampling error of each simulated value is smaller than the difference under discussion.
+    object: {unit: claim, support_types: [numerical]}
+    test: Find the definition of each reported uncertainty, and compare it with the difference.
+    origin: evaluator
+  - id: new-main-result
+    condition: No earlier publication states the main result.
+    object: {unit: work}
+    test: Search the literature for the main result and for its special cases.
+    origin: evaluator
+  - id: code-availability
+    condition: The code that produces the reported results is public.
+    object: {unit: work}
+    test: Look for a public repository that holds the script of each table and figure.
+    origin: evaluator
+    scale:
+      - {grade: absent, definition: The work does not mention the code.}
+      - {grade: on-request, definition: The authors offer the code on request.}
+      - {grade: public, definition: A public repository holds the code of every result.}
+  - id: ethics-approval
+    condition: Each experiment on people or animals has a stated ethical approval.
+    object: {unit: work}
+    test: Find the approval statement of each experiment.
+    origin: evaluator

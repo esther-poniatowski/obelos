@@ -1,0 +1,20 @@
+_schema: obelos:mandate@1
+id: mandate.pooling-of-correlated-noise
+decision: The editor of an invented journal decides whether to publish the manuscript.
+scope: The whole manuscript, with its supplement. The quality of the language is outside the scope.
+criteria:
+  - criterion: {id: criteria.theory-with-simulations, unit: controlled-approximations}
+    weight: required
+  - criterion: {id: criteria.theory-with-simulations, unit: correct-claims}
+    weight: required
+  - criterion: {id: criteria.theory-with-simulations, unit: valid-simulations}
+    weight: contributory
+  - criterion: {id: criteria.theory-with-simulations, unit: resolved-differences}
+    weight: contributory
+  - criterion: {id: criteria.theory-with-simulations, unit: new-main-result}
+    weight: contributory
+  - criterion: {id: criteria.theory-with-simulations, unit: code-availability}
+    weight: contributory
+    minimum_grade: public
+  - criterion: {id: criteria.theory-with-simulations, unit: ethics-approval}
+    weight: required
