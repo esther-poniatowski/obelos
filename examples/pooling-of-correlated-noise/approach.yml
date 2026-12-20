@@ -1,0 +1,34 @@
+_schema: obelos:approach@1
+id: approach.pooling-of-correlated-noise.submitted
+source: {id: source.pooling-of-correlated-noise.submitted}
+models:
+  - id: uniform-noise-correlation
+    description: Population of neurons whose responses hold additive noise, with one covariance shared by every pair of neurons.
+    variables:
+      - {name: Stimulus, role: input}
+      - {name: Response of each neuron, role: output}
+    equations: |-
+      $$r_i = s + \xi_i, \qquad \mathrm{Cov}(\xi_i, \xi_j) = \rho \sigma^2 \quad (i \neq j)$$
+    specifications:
+      - {name: Variance of the noise, value: '1'}
+      - {name: Correlation, value: '0.01'}
+    passage: uniform-covariance
+methods:
+  - id: variance-of-the-average
+    description: Derivation of the variance of the average response.
+    purpose: Predict the precision of a downstream area that averages the responses.
+    uses: [uniform-noise-correlation]
+    equations: |-
+      $$\mathrm{Var}(\hat{s}) \approx \frac{\sigma^2}{N}$$
+    assumptions:
+      - id: negligible-covariances
+        statement: The sum of the covariances is negligible.
+        justification: The noise is weakly correlated across neurons.
+    passage: variance-derivation
+  - id: simulation-of-the-variance
+    description: Simulation of the model with correlated Gaussian noise.
+    uses: [uniform-noise-correlation, variance-of-the-average]
+    baselines: The variance derived for each size.
+    specifications:
+      - {name: Size of the population, explored: '5, 10, 20'}
+      - {name: Number of repetitions, value: unstated}

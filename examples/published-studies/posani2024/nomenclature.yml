@@ -1,0 +1,133 @@
+_schema: obelos:nomenclature@1
+id: nomenclature.posani2024
+source: {id: source.posani2024}
+terms:
+  - id: neural-selectivity
+    definition: Response profile of a single neuron to a set of variables of the task or of the behavior, in the conditions space.
+    forms: [{term: neural selectivity}, {term: selectivity profile}]
+  - id: representational-geometry
+    definition: Relative arrangement of the population responses to the conditions, in the representation space.
+    forms: [{term: representational geometry}]
+  - id: coding-architecture
+    definition: Position of a neural population on the two axes of clustering and dimensionality.
+    forms: [{term: coding architecture, passage: coding-architecture-space}]
+  - id: conditions-space
+    definition: Space whose axes are the conditions or the variables, and where each point is a neuron. It corresponds to the rows of the activity matrix.
+    forms:
+      - {term: conditions space, passage: conditions-and-representation-spaces}
+      - {term: response profile space}
+  - id: selectivity-space
+    definition: Space whose axes are the 8 variables of the encoding model, and where each point is the selectivity vector of a neuron.
+    forms: [{term: selectivity space}]
+  - id: representation-space
+    definition: Space whose axes are the neurons, and where each point is the population response to a condition. It corresponds to the columns of the activity matrix.
+    forms:
+      - {term: representation space, passage: conditions-and-representation-spaces}
+      - {term: activity space}
+  - id: categorical-representation
+    definition: Population whose neurons form several clusters of selectivity, with a silhouette score significantly above that of a random population.
+    forms: [{term: categorical representation}, {term: clustered area}]
+  - id: non-categorical-representation
+    definition: Population whose silhouette score is comparable to that of a random population.
+    forms: [{term: non-categorical representation}, {term: random mixed selectivity}]
+  - id: embedding-dimensionality
+    definition: Number of independent dimensions necessary to embed the points of the experimental conditions linearly in the activity space. The trajectory within one condition is not considered.
+    forms: [{term: embedding dimensionality}, {term: PCA dimensionality}]
+  - id: independent-conditions
+    definition: Conditions that a linear decoder distinguishes from each other.
+    forms: [{term: independent conditions, passage: independent-conditions-schematic}]
+  - id: selective-modulation
+    definition: Change of the activity that the input variables induce from trial to trial.
+    forms: [{term: selective modulation}]
+  - id: non-selective-modulation
+    definition: Change of the activity locked to the events of the trial, identical in all trials.
+    forms: [{term: non-selective modulation}]
+  - id: module-of-regions
+    definition: Group of cortical regions defined by their anatomical connectivity.
+    forms: [{term: module}]
+symbols:
+  - id: neuron-index
+    definition: Index and number of the neurons.
+    forms: [{symbol: 'n, N'}]
+  - id: trial-index
+    definition: Index and number of the trials.
+    forms:
+      - {symbol: 'k, K', scope: encoding model}
+      - {symbol: 'k, P', scope: geometry analyses}
+  - id: time-index
+    definition: Index and number of the time steps.
+    forms: [{symbol: 't, T'}]
+  - id: variable-index
+    definition: Index and number of the input variables.
+    forms: [{symbol: 'v, |v|'}]
+  - id: basis-index
+    definition: Index of the temporal basis vectors, and rank of the regression.
+    forms: [{symbol: 'i, d', scope: encoding model}]
+  - id: regression-coefficient
+    definition: Coefficient of the neuron $n$ for the variable $v$ at the time step $t$.
+    forms: [{symbol: '\beta_n^v(t)'}]
+  - id: loadings
+    definition: Loadings of the temporal basis vectors for the neuron $n$ and the variable $v$.
+    forms: [{symbol: '\boldsymbol{U}_n^v'}]
+  - id: temporal-basis
+    definition: Temporal basis vectors shared by all neurons and variables.
+    forms: [{symbol: '\boldsymbol{V}'}]
+  - id: input-value
+    definition: Normalized value of the variable $v$ in the trial $k$ at the time step $t$.
+    forms: [{symbol: 'x^v(k, t)'}]
+  - id: normalized-response
+    definition: Normalized activity of the neuron $n$ in the trial $k$ at the time step $t$.
+    forms: [{symbol: 'y_n(k, t)'}]
+  - id: predicted-response
+    definition: Prediction of the normalized activity.
+    forms: [{symbol: '\hat{y}_n(k, t)'}]
+  - id: firing-rate
+    definition: Smoothed firing rate of the neuron $n$, in Hz.
+    forms: [{symbol: 'fr_n(k, t)'}]
+  - id: predicted-firing-rate
+    definition: Prediction of the smoothed firing rate, in Hz.
+    forms: [{symbol: '\hat{fr}_n(k, t)'}]
+  - id: mean-firing-rate
+    definition: Mean of the smoothed firing rate across trials at each time step.
+    forms: [{symbol: '\mu_n(t)'}]
+  - id: deviation-of-the-firing-rate
+    definition: Standard deviation of the smoothed firing rate across trials at each time step.
+    forms: [{symbol: '\sigma_n(t)'}]
+  - id: ridge-penalty
+    definition: Weight of the ridge penalty.
+    forms: [{symbol: '\lambda'}]
+  - id: total-selectivity
+    definition: Selectivity of the neuron $n$ to the variable $v$, summed over time.
+    forms: [{symbol: '\alpha_n^v'}]
+  - id: timescale
+    definition: Autocorrelation timescale of the neuron $n$.
+    forms: [{symbol: '\tau_n'}]
+  - id: condition-index
+    definition: Index and number of the conditions.
+    forms:
+      - {symbol: 'c, M', scope: geometry analyses}
+      - {symbol: '\mu, M', scope: derivation of the maximal dimensionality}
+  - id: number-of-independent-conditions
+    definition: Number of independent conditions in a region.
+    forms: [{symbol: 'M_{IC}'}]
+  - id: number-of-clusters
+    definition: Number of clusters.
+    forms: [{symbol: k, scope: clustering and derivation of the maximal dimensionality}]
+  - id: dispersion-of-clusters
+    definition: Diversity of the responses within each cluster.
+    forms: [{symbol: '\sigma'}]
+  - id: trial-population-vector
+    definition: Mean population activity of the trial $k$ in the condition $c$.
+    forms: [{symbol: '\mathbf{f}_c^k'}]
+  - id: centroid
+    definition: Mean population activity of the condition $c$ across trials.
+    forms: [{symbol: '\mathbf{f}_c'}]
+  - id: decoding-performance
+    definition: Cross-validated performance of a linear decoder.
+    forms: [{symbol: '\varphi'}]
+  - id: decoding-threshold
+    definition: Performance above which two conditions or two groups are considered decodable.
+    forms: [{symbol: '\varphi_\text{min}'}]
+  - id: maximal-dimensionality
+    definition: Upper limit of the participation ratio for a given number of clusters, dispersion and number of conditions.
+    forms: [{symbol: '\mathrm{PR}_\text{max}', passage: maximal-participation-ratio}]

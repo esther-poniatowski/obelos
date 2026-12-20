@@ -1,0 +1,271 @@
+_schema: obelos:approach@1
+id: approach.johnston2024
+source: {id: source.johnston2024}
+models:
+  - id: multi-tasking-network
+    description: Feedforward network with one hidden layer and a readout layer of linear classifiers, one per task.
+    purpose: Test how the structure of the tasks and of the inputs shapes the learned representation.
+    uses: [input-geometry]
+    variables:
+      - {name: Input representation, role: input}
+      - {name: Activity of the hidden units, role: internal}
+      - {name: One binary classification per task, role: output}
+    specifications:
+      - {name: Input units, value: '600'}
+      - {name: Hidden units, value: '200'}
+      - {name: Output units, value: number of tasks}
+      - {name: Non-linearity, value: ReLU}
+    passage: contextual-model-and-task
+  - id: input-geometry
+    description: Generator of input representations, which interpolates between a disentangled and an unstructured encoding of the latent variables.
+    purpose: Cover the range of geometries from low-dimensional and disentangled to high-dimensional and unstructured.
+    uses: [latent-variables]
+    variables:
+      - {name: Vector of latent variables $x$, role: input}
+      - {name: One-hot encoding $f(x)$ of the combination of all latent variables, role: internal}
+      - {name: 'Input representation $r_\text{full}$', role: output}
+    equations: |-
+      $$r_\text{disentangled}(x) = A x$$
+      $$r_\text{unstructured}(x) = M f(x), \qquad f_i(x) = \prod_{j=1}^{L} [x_j = t_i(j)]$$
+      $$r_\text{full}(x) = P \left(t \, r_\text{disentangled}(x) + (1 - t) \, r_\text{unstructured}(x)\right)$$
+
+      Each $t_i$ is one of the $n^L$ combinations of values, and the brackets denote the indicator function.
+    specifications:
+      - {name: Mixing $t$, explored: 'from 0 to 1'}
+      - {name: Overall scale $P$, value: '1'}
+      - {name: Matrix $A$, value: 'size $N_\text{input} \times L$, orthogonal rows, total variance of 1'}
+      - {name: Matrix $M$, value: 'size $N_\text{input} \times 2^L$, orthogonal rows, total variance of 1'}
+    justification: Representations in the brain cover this range, from linear tuning in the inferotemporal cortex to non-linear mixing in the prefrontal cortex.
+    passage: range-of-input-geometries
+protocols:
+  - id: latent-variables
+    description: Sampling of the variables that describe each stimulus. All variables are binary, with the values $-1$ and $1$.
+    variables:
+      - {name: Decision variables, levels: '3 by default, also varied'}
+      - {name: Irrelevant variables, levels: '4 by default, also varied'}
+      - {name: Context variables, levels: '2'}
+    inputs: Decision and irrelevant variables are independent, with a probability of 0.5 for each value. The context variables are one-hot, and each context has the same probability.
+  - id: contextual-classification
+    description: Set of binary classifications of shared stimuli, with one random linear boundary per task and per context.
+    uses: [latent-variables]
+    inputs: The same stimuli appear in every context.
+    variables:
+      - {name: Context, levels: two}
+      - {name: Tasks per context, levels: from 1 to 10}
+    response: |-
+      One sign per task:
+      $$t(x) = \begin{cases} \operatorname{sign}(T_1 x) & C_1 = 1 \\ \operatorname{sign}(T_2 x) & C_2 = 1 \end{cases}$$
+
+      The vectors $T_1$ and $T_2$ have unit length, and are sampled randomly and independently.
+    assumptions:
+      - id: separability-within-context
+        statement: Each task is linearly separable within each context.
+    passage: contextual-model-and-task
+  - id: additional-task
+    description: One more task for a network already trained on $P$ tasks in two contexts.
+    purpose: Measure the effect of the learned representation on the speed of learning.
+    uses: [contextual-classification]
+    variables:
+      - {name: Context of the additional task, levels: 'same, related, unrelated'}
+    inputs: The contextual input is the same as before for the same context, and different for a related or an unrelated context.
+    response: The decision rules depend on the same variables in the same context. They are all shared with one earlier context in a related context, and are random in an unrelated context.
+    passage: new-task-in-a-new-context
+  - id: held-out-value
+    description: One irrelevant variable keeps a constant value during training, and takes the opposite value during the test.
+    purpose: Test the generalization to stimuli never presented.
+    uses: [contextual-classification]
+    variables:
+      - {name: Value of the irrelevant variable, levels: 'trained, opposite'}
+    sequence:
+      - {event: Training with the constant value}
+      - {event: Test with the opposite value}
+    passage: zero-shot-schematic
+fitting:
+  - id: network-training
+    description: Training of the network on all tasks together.
+    uses: [multi-tasking-network, contextual-classification]
+    algorithm: Adam.
+    initialization: |-
+      Uniform distribution that depends on the sizes of the two layers:
+      $$w \sim \mathcal{U}(-a, a), \qquad a = \sqrt{\frac{6}{\text{in} + \text{out}}}$$
+    specifications:
+      - {name: Loss, value: unstated}
+      - {name: Learning rate, value: '0.001'}
+      - {name: Training examples, value: '2000'}
+      - {name: Epochs, value: '20'}
+      - {name: Batch size, value: '100'}
+  - id: training-from-three-initializations
+    description: Training of three sets of networks with different magnitudes of the initial weights.
+    purpose: Test whether modular representations also emerge in the lazy regime.
+    uses: [network-training]
+    initialization: Normal distribution $w_{ij} \sim \mathcal{N}(0, \sigma)$.
+    specifications:
+      - {name: Magnitude $\sigma$, explored: '0.001 (rich), 0.02 (moderately lazy), 0.8 (lazy)'}
+    passage: results-by-initialization
+  - id: training-on-one-input-component
+    description: Training of separate networks on the disentangled component alone and on the unstructured component alone.
+    purpose: Compare the speed of learning from each component.
+    uses: [network-training, input-geometry]
+    specifications:
+      - {name: Input component, explored: 'disentangled, unstructured'}
+      - {name: Irrelevant variables, explored: from 0 to 4}
+    passage: isolated-input-components
+  - id: training-on-the-additional-task
+    description: Training of a trained network on one more task.
+    uses: [network-training, additional-task]
+    initialization: The weights of the trained network.
+    passage: new-task-in-a-known-context
+methods:
+  - id: sorting-of-units
+    description: Display of the activity of the units, sorted by their preference for a context.
+    purpose: Reveal discrete blocks of units.
+    uses: [network-training, input-geometry]
+    steps:
+      - {operation: Sample 1000 stimuli from each context.}
+      - {operation: Compute the difference of the mean activity of each unit between the two contexts.}
+      - {operation: Sort the units by this difference.}
+    output: An explicitly modular representation shows a block structure.
+    passage: sorting-schematic
+  - id: clustering-of-units
+    description: Clustering of the units by their mean activity in each context.
+    purpose: Test whether discrete clusters describe the units.
+    uses: [network-training, input-geometry]
+    steps:
+      - {operation: Sample 1000 stimuli from each context.}
+      - {operation: Compute the mean activity of each unit in each context.}
+      - {operation: Fit a Gaussian mixture model to these means.}
+      - {operation: Select the number of clusters by the Bayesian information criterion.}
+    output: An explicitly modular representation has clusters of units active in one context and inactive in the other.
+    specifications:
+      - {name: Number of clusters, explored: from 1 to 5}
+    passage: clustering-schematic
+  - id: contextual-fraction
+    description: Fraction of the units of a layer that are active in a single context.
+    purpose: Quantify explicit modularity.
+    uses: [network-training]
+    steps:
+      - {operation: Compute the mean activity of each unit in each context.}
+      - {operation: Count the units with a mean activity below the threshold in all contexts except one.}
+      - {operation: Divide this count by the number of units of the layer.}
+    specifications:
+      - {name: Threshold of activity, value: '0.01'}
+    passage: fraction-of-contextual-units
+  - id: alignment-index
+    description: Overlap of the subspaces spanned by two sets of basis vectors.
+    citation: elsayed2016
+    equations: |-
+      $$a_{12} = \frac{\operatorname{Tr}\left(U_1^\top U_2 U_2^\top U_1\right)}{\min(P_1, P_2)}$$
+    output: The value is 1 for identical subspaces, and 0 for subspaces without overlap.
+  - id: subspace-specialization
+    description: Comparison of the overlap between contexts with the overlap between the values of the other variables.
+    purpose: Quantify implicit modularity.
+    uses: [network-training, alignment-index]
+    equations: |-
+      $$s = \left[\log \frac{\bar{o}_\text{noncontext}}{\bar{o}_\text{context}}\right]_+$$
+    steps:
+      - {operation: Sample 1000 stimuli for each latent variable or pair of contexts.}
+      - {operation: Divide the stimuli into two subsets by the value of the variable or by the context.}
+      - {operation: Apply a principal component analysis to each subset and keep the dimensions above the threshold of variance.}
+      - {operation: Compute the alignment index of the two sets of dimensions.}
+      - {operation: 'Average the $D + I$ indices of the other variables, and the $\binom{C}{2}$ indices of the pairs of contexts.'}
+      - {operation: Compute the rectified logarithm of the ratio of the two averages.}
+    output: The value is positive if the contexts occupy subspaces more distinct than those of the other variables. It is 0 for a disentangled and for an unstructured representation.
+    specifications:
+      - {name: Threshold of explained variance, value: '$10^{-10}$'}
+    passage: specialization-of-three-geometries
+  - id: classification-of-regimes
+    description: Assignment of each trained network to one of three representational regimes.
+    purpose: Show the transitions between the regimes.
+    uses: [contextual-fraction, subspace-specialization]
+    steps:
+      - {operation: Assign explicit modularity if the contextual fraction exceeds the threshold.}
+      - {operation: 'Otherwise, assign implicit modularity if the subspace specialization exceeds the threshold.'}
+      - {operation: Assign the remaining networks to the unstructured regime.}
+    specifications:
+      - {name: Threshold of both measures, value: '0.05'}
+    passage: representational-regimes
+  - id: cross-condition-generalization
+    description: Generalization of a linear decoder to values of the other decision variables absent from its training.
+    purpose: Quantify the abstract structure of the representation within one context.
+    uses: [network-training]
+    citation: bernardi2020
+    steps:
+      - {operation: Select one decision variable to decode.}
+      - {operation: Train a linear decoder on 8 stimuli of one context that share the values of the other decision variables.}
+      - {operation: Test the decoder on 8 stimuli of the same context with the opposite values.}
+      - {operation: Repeat the procedure 10 times and average the performance.}
+    specifications:
+      - {name: Noise of the samples, value: level used for the training of the network}
+    passage: generalization-schematic
+  - id: shattering-dimensionality-within-context
+    description: Performance of linear decoders on all the balanced classifications of the stimuli of one context.
+    purpose: Quantify the non-linear mixing of the decision variables within one context.
+    uses: [network-training]
+    citation: bernardi2020
+    steps:
+      - {operation: List all balanced dichotomies of the stimuli by their decision variables.}
+      - {operation: Train a linear decoder on each dichotomy with 1000 samples.}
+      - {operation: Test each decoder on 1000 samples with a different noise.}
+      - {operation: Average the performance.}
+    output: A value close to 1 indicates the maximal dimensionality for the number of conditions.
+    specifications:
+      - {name: Noise of the samples, value: level used for the training of the network}
+    passage: shattering-schematic
+  - id: sensitivity-of-the-margin
+    description: Mean $D'$ of the margin of the linear decoders.
+    purpose: Measure the robustness of the classification to noise.
+    uses: [cross-condition-generalization, shattering-dimensionality-within-context]
+  - id: zero-shot-test
+    description: Performance of the network on the stimuli with the value held out.
+    uses: [network-training, held-out-value]
+    steps:
+      - {operation: Measure the performance of the network on the stimuli never presented.}
+      - {operation: Fit a principal component analysis of three dimensions to the trained stimuli alone.}
+      - {operation: Project the new stimuli on these dimensions.}
+    passage: zero-shot-schematic
+  - id: learning-curves
+    description: Performance on the additional task across its training.
+    purpose: Compare the speeds of learning across input geometries and numbers of tasks.
+    uses: [training-on-the-additional-task]
+  - id: difference-in-learning-speed
+    description: Mean difference of the loss between the networks trained on each input component.
+    purpose: Locate the input geometry where the unstructured component provides faster learning.
+    uses: [training-on-one-input-component, contextual-fraction]
+    output: The sign of the difference gives the faster component. The zero marks the critical level of non-linear mixing.
+    passage: isolated-input-components
+  - id: participation-ratio
+    description: Dimensionality of a representation, from its covariance matrix $Z$ across all stimuli.
+    citation: Litwin-Kumar et al. (2017)
+    equations: |-
+      $$\operatorname{dim}(x) = \frac{(\operatorname{Tr} Z)^2}{\operatorname{Tr} Z^2}$$
+  - id: dimensionality-by-order-of-interaction
+    description: Derivation of the dimensionality of a representation that holds all the interactions of order $O$ between $L$ latent variables.
+    purpose: Compare how the dimensionality of each type of representation grows with the number of variables.
+    uses: [participation-ratio]
+    equations: |-
+      $$\operatorname{dim}(L, O) = \frac{\binom{L}{O} n^O \left(1 - \frac{1}{n^O}\right)^2}{1 + \frac{n^O - 1}{n^{2O}} + \frac{1}{n^O} \sum_{r=1}^{O-1} \binom{O}{r} \binom{K-O}{O-r} (n^r - 1)}$$
+  - id: count-of-surviving-decompositions
+    description: Derivation of the expected number of divisions of the stimuli, other than the division by context, that make all the tasks linearly separable.
+    purpose: Explain why modularity increases with the number of tasks for disentangled inputs.
+    uses: [contextual-classification]
+    equations: |-
+      $$\mathbb{E}[N_\text{non-context}] = D \, p_\text{safe}^T, \qquad p_\text{safe} = \frac{5D - 3}{2D^2}$$
+    steps:
+      - {operation: List the relations between the rules of the two contexts and the variables that each relation eliminates.}
+      - {operation: Compute the probability that one variable survives one random task.}
+      - {operation: Multiply the probabilities over independent tasks and sum over the variables.}
+    assumptions:
+      - id: one-variable-per-task
+        statement: Each task depends on a single decision variable.
+        justification: The assumption simplifies the derivation. It does not apply to the simulations.
+    passage: surviving-decompositions
+  - id: dimensionality-of-the-target-output
+    description: Derivation of the participation ratio of the required output, averaged over random tasks.
+    purpose: Explain why modularity follows the structure of the output for unstructured inputs.
+    uses: [participation-ratio, contextual-classification]
+    equations: |-
+      $$\operatorname{dim}(x) = \frac{T}{1 + \frac{T - 1}{C D}}$$
+    assumptions:
+      - id: one-variable-per-output
+        statement: Each task depends on a single decision variable.
+    passage: dimensionality-of-the-required-output

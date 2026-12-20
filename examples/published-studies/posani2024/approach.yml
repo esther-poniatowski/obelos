@@ -1,0 +1,402 @@
+_schema: obelos:approach@1
+id: approach.posani2024
+source: {id: source.posani2024}
+models:
+  - id: reduced-rank-regression
+    description: Linear, time-dependent encoding model of the activity of each neuron in single trials. The coefficients of all neurons and variables share one small set of temporal basis vectors.
+    purpose: Describe the temporal response of single neurons and their selectivity to the variables of the task and of the behavior.
+    uses: [activity-preprocessing, variable-preprocessing]
+    variables:
+      - {name: 'Block, contrast, stimulus side, choice, outcome, wheel velocity, whisking and licks', role: input}
+      - {name: Normalized activity of one neuron at each time step, role: output}
+    equations: |-
+      $$\hat{y}_n(k, t) = \sum_v \beta_n^v(t) \, x^v(k, t)$$
+      $$\boldsymbol{\beta}_n^v = \boldsymbol{U}_n^v \boldsymbol{V}, \qquad \boldsymbol{U}_n^v \in \mathbb{R}^d, \quad \boldsymbol{V} \in \mathbb{R}^{d \times T}$$
+    specifications:
+      - {name: Rank $d$, value: '5', justification: Lowest average test error in the cross-validation.}
+    assumptions:
+      - id: shared-temporal-basis
+        statement: A single set of temporal basis vectors serves all the neurons, regions and variables.
+        justification: The restriction does not reduce the goodness of fit.
+    justification: The shared basis divides the number of parameters by about 100, the number of time steps, and reduces overfitting.
+    passage: temporal-basis-decomposition
+  - id: full-rank-regression
+    description: The same linear encoding model, without a constraint on the rank of the coefficients.
+    uses: [reduced-rank-regression]
+    passage: comparison-of-encoding-models
+  - id: multi-task-network
+    description: Non-linear encoding model shared across neurons, with several feedforward networks and one recurrent network.
+    uses: [activity-preprocessing, variable-preprocessing]
+    passage: comparison-of-encoding-models
+  - id: clustered-gaussian-population
+    description: Data model of $N$ neurons in $M$ conditions, where the response is the sum of a part shared by the neurons of one cluster and of a part specific to each neuron.
+    purpose: Relate the dimensionality of a representation to the clusters of selectivity.
+    variables:
+      - {name: Number of clusters $k$, role: input}
+      - {name: Number of conditions $M$, role: input}
+      - {name: Dispersion of the clusters $\sigma$, role: input}
+      - {name: Response of each neuron in each condition, role: output}
+    equations: |-
+      $$x^\mu = z^\mu + \eta^\mu, \qquad z^\mu \sim \mathcal{N}(0, \mathbf{B}), \quad \eta^\mu \sim \mathcal{N}(0, \sigma^2 \mathbf{I})$$
+
+      $B_{ij} = 1$ if the neurons $i$ and $j$ belong to the same cluster, and $B_{ij} = 0$ otherwise.
+    assumptions:
+      - id: equal-cluster-sizes
+        statement: All clusters hold the same number of neurons, $N_c = N / k$.
+      - id: random-cluster-positions
+        statement: The positions of the clusters are random, without any other structure. The resulting dimensionality is therefore an upper limit.
+      - id: independent-conditions-of-the-model
+        statement: The responses to the $M$ conditions are independent samples.
+protocols:
+  - id: visual-decision-task
+    description: Animals rotate a wheel to bring a lateral visual stimulus to the center of the screen.
+    inputs: A visual stimulus on the left or on the right side of the screen.
+    variables:
+      - {name: Stimulus side, levels: 'left, right'}
+      - {name: Contrast, levels: '0, 6.25, 12.5, 25, 100 %'}
+      - {name: Block (probability of each side), levels: '50-50, 80-20 left, 80-20 right'}
+    response: Rotation of the wheel, clockwise or counterclockwise.
+    feedback: Water after a correct response, negative feedback otherwise.
+    sequence:
+      - {event: Balanced block, duration: 90 trials}
+      - {event: Imbalanced blocks}
+    justification: The task gives sensory, motor and cognitive variables to relate to the neural activity.
+    passage: decision-task
+fitting:
+  - id: estimation-of-the-regression
+    description: Estimation of the coefficients of the encoding model.
+    uses: [reduced-rank-regression, ibl-recordings]
+    objective: |-
+      Mean square loss with a ridge penalty:
+      $$\mathcal{L} = \sum_n \left(\sum_k \sum_t \left(y_n(k, t) - \hat{y}_n(k, t)\right)^2 + \lambda \sum_v \sum_t \beta_n^v(t)^2\right)$$
+    algorithm: L-BFGS.
+    parameters: The shared temporal basis $\boldsymbol{V}$, and the loadings $\boldsymbol{U}_n^v$ of each neuron and variable.
+    specifications:
+      - {name: Code, value: 'https://github.com/realwsq/brainwide-RRR-encoding-model'}
+    justification: This loss has a closed-form solution.
+  - id: selection-of-hyperparameters
+    description: Joint choice of the rank $d$ and of the penalty $\lambda$, by 3-fold cross-validation over trials.
+    uses: [estimation-of-the-regression]
+    objective: Average test error across the folds.
+    parameters: The rank $d$ and the penalty $\lambda$.
+    specifications:
+      - name: Stratification of the folds
+        value: block and contrast
+        justification: Each fold represents the whole data set.
+      - {name: Penalty selected, value: unstated}
+data:
+  - id: ibl-recordings
+    description: Public recordings of the mouse cortex during the decision task.
+    uses: [visual-decision-task]
+    citation: International Brain Laboratory, Brain-wide Map
+    system: {kind: Mice, number: unstated, preparation: 'Awake, head-fixed'}
+    sample:
+      - {part: 43 cortical regions, units: neurons, number: 'about 14,000 after selection'}
+    sessions: About 150 sessions. Neurons of separate sessions are not recorded simultaneously, and the number of trials differs between sessions.
+    measurements:
+      - {quantity: Extracellular action potentials, technique: Neuropixels probes}
+      - {quantity: 'Wheel velocity, licks'}
+      - {quantity: Motion energy of the whiskers, technique: Cameras on the left and on the right}
+    selection:
+      - criterion: Trials of the imbalanced blocks
+        justification: The balanced trials all occur at the start of the session, which could cause time artifacts.
+      - {criterion: First movement at most 0.8 s after the stimulus}
+      - {criterion: Mean firing rate from 0.5 to 50 Hz}
+    specifications:
+      - name: Variables excluded
+        value: paw movement, body motion energy, pupil diameter
+        justification: Values are missing.
+    passage: map-of-cortical-regions
+  - id: connectivity-atlas
+    description: Anatomical connectivity between the cortical regions, from the Allen Mouse Brain Connectivity Atlas.
+    citation: harris2019
+    system: {kind: Mice, number: unstated}
+    sample:
+      - {part: Cortical regions}
+    measurements:
+      - {quantity: Connectivity between pairs of regions}
+    passage: anatomical-connectivity
+methods:
+  - id: activity-preprocessing
+    description: Conversion of the spike trains into a normalized activity for each neuron, trial and time step.
+    uses: [ibl-recordings]
+    equations: |-
+      $$y_n(k, t) = \frac{fr_n(k, t) - \mu_n(t)}{\sigma_n(t)}$$
+    steps:
+      - operation: Extract the window from 0.2 s before to 0.8 s after the onset of the stimulus.
+        justification: The first movement typically occurs within 0.8 s.
+      - {operation: Count the spikes in bins of 0.01 s and divide by the size of the bin.}
+      - {operation: Smooth with a Gaussian filter of standard deviation 0.02 s.}
+      - operation: Optionally, align the onset of the stimulus and the first movement across trials by linear time warping.
+        justification: The results do not differ substantially without this alignment.
+      - operation: Normalize each neuron and time step by its mean and standard deviation across trials.
+        justification: All neurons and time steps have the same weight in the squared error.
+    output: For each neuron, a matrix of $K_n$ trials and 100 time steps.
+  - id: variable-preprocessing
+    description: Conversion of the variables of the task and of the behavior into the inputs of the encoding model.
+    uses: [ibl-recordings, activity-preprocessing]
+    steps:
+      - operation: |-
+          Encode the discrete variables, constant within a trial:
+          - block: $-1$ for a left probability of 0.2, $+1$ for 0.8
+          - contrast: 0 for 0 %, 1 up to 12.5 %, 4 above
+          - stimulus side: $+1$ for left, $-1$ for right
+          - choice: $+1$ for clockwise, $-1$ for counterclockwise
+          - outcome: $+1$ for water, $-1$ for negative feedback
+      - {operation: 'Interpolate the wheel velocity, the licks and the whisking into bins of 0.01 s.'}
+      - operation: In each session, shift the movement traces to maximize their mean correlation with the neural activity.
+        justification: The neural activity is shifted in time relative to the movements.
+      - operation: Normalize each variable and time step by its mean and standard deviation across trials.
+        justification: The variance differs between variables and between time steps.
+    passage: optimal-time-shift
+  - id: goodness-of-fit
+    description: Cross-validated $R^2$ of the predicted firing rate in single trials.
+    purpose: Evaluate the encoding model.
+    uses: [estimation-of-the-regression, full-rank-regression, multi-task-network]
+    steps:
+      - {operation: Hold out a random third of the trials of each session.}
+      - {operation: Fit the model to the other trials.}
+      - {operation: Convert the predictions into firing rates by the inverse of the normalization.}
+      - {operation: Compute $R^2$ on the trials held out.}
+      - {operation: 'Repeat the procedure 3 times, and average.'}
+    baselines: The mean firing rate across trials, the mean firing rate in each condition, the full-rank regression, and the multi-task network.
+    passage: fit-of-the-encoding-model
+  - id: correlates-of-goodness-of-fit
+    description: Correlation of the goodness of fit with the mean firing rate, the tuning to movements and the timescale of each neuron.
+    uses: [goodness-of-fit, autocorrelation-timescale]
+    steps:
+      - {operation: Measure the tuning to movements by the correlation between the distances of the behavior and the distances of the responses across pairs of trials.}
+      - {operation: Compute the Pearson correlation of each factor with $R^2$ across neurons.}
+    passage: correlates-of-the-fit
+  - id: selection-of-modulated-neurons
+    description: Selection of the neurons that the variables of the model modulate from trial to trial.
+    purpose: Avoid results dominated by neurons that encode none of the variables.
+    uses: [goodness-of-fit]
+    equations: |-
+      $$\Delta R^2 = R^2(\text{model}) - R^2(\text{null}), \qquad \hat{y}_n^\text{null}(k, t) = 0$$
+    baselines: The null model, which predicts the mean response across trials.
+    specifications:
+      - {name: Minimal $\Delta R^2$, value: '0.015'}
+    passage: comparison-of-encoding-models
+  - id: selectivity-estimation
+    description: Summary of the coefficients of each neuron by one value per variable.
+    uses: [estimation-of-the-regression, selection-of-modulated-neurons]
+    equations: |-
+      For the clustering:
+      $$\alpha_n^v = \sum_t \beta_n^v(t)$$
+
+      For the absolute modulation by a variable:
+      $$\alpha_n^v = \sum_t \left|\beta_n^v(t)\right|$$
+    output: A vector of 8 values per neuron. Each coefficient is the expected change of the normalized activity for a change of one standard deviation of the variable.
+    passage: selectivity-pipeline
+  - id: temporal-profiles-of-selectivity
+    description: Principal component analysis of the coefficients of all neurons over time, for each variable.
+    purpose: Test whether the sum over time omits a temporal structure that changes the clusters.
+    uses: [estimation-of-the-regression, clustering-of-selectivity]
+    steps:
+      - {operation: Compute the principal components of the time-varying coefficients.}
+      - {operation: Replace the selectivity by the projections on the retained components.}
+      - {operation: Repeat the clustering.}
+    specifications:
+      - {name: Components retained, explored: 'the first one, or those that explain more than 80 % of the variance (2 or 3)'}
+    passage: temporal-profiles
+  - id: autocorrelation-timescale
+    description: Time at which the autocorrelation of the activity of a neuron first reaches half of its peak.
+    purpose: Compare the timescales of the responses to the task across regions.
+    uses: [estimation-of-the-regression, selection-of-modulated-neurons]
+    equations: |-
+      $$c_n(i) = \frac{1}{K} \sum_k \sum_t z_n(k, t) \, z_n(k, t + i), \qquad i \geq 0$$
+    steps:
+      - {operation: 'Compute the autocorrelation of the predicted response, with zeros beyond the trial.'}
+      - {operation: Interpolate it linearly from 10 ms to 1 ms.}
+      - {operation: Find the first time at half of the peak.}
+      - {operation: Average over the selected neurons of each region.}
+    specifications:
+      - {name: Activity analyzed, explored: 'response to the variables, total activity'}
+    passage: example-timescales
+  - id: cortical-hierarchy
+    description: Position of each region on an axis from sensory to cognitive regions.
+    uses: [connectivity-atlas]
+    citation: harris2019
+    output: A region with mostly outward connections has a low position, and a region with mostly inward connections has a high position.
+    passage: hierarchy-of-regions
+  - id: comparison-along-the-hierarchy
+    description: Spearman correlation of a measure of each region with the position of the region in the hierarchy.
+    purpose: Determine how the neural code changes from sensory to cognitive regions.
+    uses: [cortical-hierarchy, autocorrelation-timescale, clustering-quality, participation-ratio, independent-conditions, shattering-dimensionality]
+    passage: hierarchy-and-timescale
+  - id: functional-similarity
+    description: Comparison of the selectivity of the regions with their anatomical connectivity.
+    purpose: Test whether strongly connected regions have similar functions.
+    uses: [selectivity-estimation, connectivity-atlas]
+    steps:
+      - {operation: Average the selectivity vectors of each region.}
+      - {operation: Compute the cosine similarity of each pair of regions.}
+      - {operation: Compute the Spearman correlation between this similarity and the connectivity.}
+    passage: similarity-and-connectivity
+  - id: definition-of-conditions
+    description: Division of the time bins into 16 conditions, by the combinations of four binary variables.
+    uses: [ibl-recordings]
+    steps:
+      - {operation: 'Separate the left block from the right block, and the left stimuli from the right stimuli.'}
+      - {operation: 'Separate the contrasts up to 12.5 % from the contrasts of 25 % and above.'}
+      - {operation: Divide the whisking power at its median in each session.}
+      - {operation: Keep the sessions with at least 5 trials in each condition.}
+    justification: The four variables cover movement, cognition and perception. They form the largest set whose combinations are all well represented. The choice is excluded, because the animals make few errors when the block and the stimulus agree.
+    passage: variables-of-the-conditions
+  - id: pseudo-populations
+    description: Construction of populations of equal size from the neurons of separate sessions.
+    purpose: Make the results comparable across regions.
+    uses: [definition-of-conditions, selection-of-modulated-neurons]
+    equations: |-
+      $$f_c^k(i) = \frac{\sum_t \delta_t^k(c) \, f_t^k(i)}{\sum_t \delta_t^k(c)}$$
+    steps:
+      - {operation: Extract the window from 0 to 1 s after the onset of the stimulus.}
+      - {operation: Average the activity of each trial over the time bins of each condition.}
+      - {operation: Sample the neurons of each region to a fixed number.}
+      - operation: 'Sample the trials to a fixed number per condition, and keep together the neurons recorded simultaneously.'
+        justification: The noise correlations stay intact.
+    specifications:
+      - {name: Neurons, value: '640'}
+      - {name: Patterns per condition, value: '100'}
+  - id: linear-decoding
+    description: Cross-validated performance of a support vector machine with a linear kernel, on balanced classes.
+    uses: [pseudo-populations]
+    citation: https://www.github.com/lposani/decodanda
+    specifications:
+      - {name: Training fraction, value: '0.8'}
+      - {name: Cross-validations, value: '100'}
+  - id: participation-ratio
+    description: Effective number of dimensions occupied by the mean responses to the conditions.
+    uses: [pseudo-populations]
+    equations: |-
+      $$\mathrm{PR} = \frac{\left(\sum_i \lambda_i\right)^2}{\sum_i \lambda_i^2}$$
+    steps:
+      - {operation: Average the activity across the trials of each condition.}
+      - {operation: Compute the eigenvalues $\lambda_i$ of the covariance matrix of these means.}
+      - {operation: Compute the ratio.}
+    output: A high value indicates that the variance extends evenly over many dimensions.
+    passage: two-participation-ratios
+  - id: independent-conditions
+    description: Number of conditions that a linear decoder distinguishes from each other in a region.
+    purpose: Give the number of conditions that limits the dimensionality.
+    uses: [linear-decoding, definition-of-conditions]
+    steps:
+      - {operation: Decode each pair of conditions.}
+      - {operation: Mark each pair with a performance below the threshold as dependent.}
+      - {operation: Find all groups of mutually dependent conditions with the Bron-Kerbosch algorithm.}
+      - {operation: Merge the conditions of the largest group.}
+      - {operation: Repeat from the first step until all the remaining conditions are independent.}
+    output: The number $M_{IC}$ of remaining conditions, from 1 to 16.
+    specifications:
+      - {name: Threshold of performance, value: '0.666'}
+    passage: merging-of-conditions
+  - id: shattering-dimensionality
+    description: Fraction of the random divisions of the independent conditions into two equal groups that a linear decoder distinguishes.
+    purpose: Quantify the flexibility of the code.
+    uses: [independent-conditions, linear-decoding]
+    citation: bernardi2020
+    equations: |-
+      $$\mathrm{SD} = \frac{1}{n} \sum_d \theta(\varphi_d - \varphi_\text{min})$$
+    steps:
+      - {operation: Divide the independent conditions at random into two groups of equal size.}
+      - {operation: Decode the group from the activity in single trials.}
+      - {operation: 'Repeat the two steps, and count the divisions with a performance above the threshold.'}
+    output: The value 1 indicates the maximal flexibility.
+    specifications:
+      - {name: Number of divisions, value: '200'}
+      - {name: Threshold of performance, value: '0.666'}
+    passage: distribution-of-decoding-performance
+  - id: silhouette-score
+    description: Comparison of the distance of each neuron to its own cluster with the distance to the nearest other cluster.
+    equations: |-
+      $$S = \left\langle \frac{b_i - a_i}{\max(b_i, a_i)} \right\rangle_i$$
+      $$a_i = \frac{1}{|C_I| - 1} \sum_{j \in C_I, j \neq i} d(i, j), \qquad b_i = \min_{J \neq I} \frac{1}{|C_J|} \sum_{j \in C_J} d(i, j)$$
+    specifications:
+      - {name: Distance, value: Euclidean}
+  - id: clustering-of-selectivity
+    description: Clustering of the neurons of one region by their selectivity vectors.
+    uses: [selectivity-estimation, silhouette-score]
+    steps:
+      - operation: Keep the regions with at least 50 selected neurons.
+        justification: The criterion avoids artifacts of small samples.
+      - {operation: Apply k-means for each number of clusters.}
+      - {operation: Select the number of clusters with the highest silhouette score.}
+      - operation: 'If one session contributes more than 90 % of the score of a cluster, remove its neurons from this cluster and repeat the procedure.'
+        justification: Only the clusters reproduced across sessions are kept.
+    specifications:
+      - {name: Number of clusters, explored: from 3 to 20}
+      - {name: Random initializations, value: '100'}
+      - {name: Projection for display, value: linear discriminant analysis}
+    justification: The space of selectivity has fewer dimensions than the space of conditions, tolerates missing conditions, and contains less noise.
+    passage: clustering-pipeline
+  - id: clustering-of-firing-rates
+    description: Clustering of the neurons of one region by their mean firing rates in the 16 conditions.
+    uses: [definition-of-conditions, clustering-of-selectivity]
+    steps:
+      - operation: Normalize the mean firing rates of each neuron across conditions.
+        justification: The clusters do not reflect differences of overall firing rate.
+      - {operation: Reduce the dimensionality by principal component analysis.}
+      - {operation: Apply the procedure used for the selectivity vectors.}
+    specifications:
+      - {name: Number of dimensions, explored: '2, 4', justification: The number does not change the results.}
+    justification: This analysis supposes no list of encoded variables.
+  - id: clustering-quality
+    description: Deviation of the silhouette score from its distribution without clusters.
+    purpose: Determine whether the selectivity of a region is categorical.
+    uses: [clustering-of-selectivity, clustering-of-firing-rates]
+    steps:
+      - {operation: 'Sample a Gaussian distribution with the mean, the covariance and the number of neurons of the data.'}
+      - {operation: Compute the silhouette score of the sample.}
+      - {operation: Repeat the two steps to obtain the null distribution.}
+      - {operation: Compute the z-score of the data in this distribution.}
+    output: A region is categorical if its score is significantly above the null distribution.
+    baselines: The Gaussian null model, without clusters by construction.
+    specifications:
+      - {name: Samples of the null model, value: '5100'}
+      - {name: Significance, value: '0.05, with a Bonferroni correction'}
+    justification: The silhouette score alone depends on the shape of the distribution, even without clusters.
+    passage: clustering-pipeline
+  - id: silhouette-on-synthetic-data
+    description: Silhouette score of samples from one Gaussian distribution in two dimensions, with a variable ratio of the standard deviations.
+    purpose: Show that the silhouette score alone does not establish the presence of clusters.
+    uses: [silhouette-score]
+    specifications:
+      - {name: 'First standard deviation $\sigma_1$', explored: unstated}
+      - {name: 'Second standard deviation $\sigma_2$', value: '1'}
+      - {name: Samples per data set, value: '100'}
+      - {name: 'Data sets per value of $\sigma_1$', value: '10'}
+    passage: silhouette-without-clusters
+  - id: removal-of-variables
+    description: Decrease of the silhouette score of each cluster after the removal of one variable.
+    purpose: Identify the variables behind the clusters of the categorical regions.
+    uses: [clustering-of-selectivity]
+    passage: variables-behind-the-clusters
+  - id: clustering-of-pooled-regions
+    description: Clustering of the neurons of several regions pooled by anatomical module.
+    purpose: Test whether clusters appear at a larger scale than the region.
+    uses: [clustering-quality, connectivity-atlas]
+    steps:
+      - {operation: Keep the regions without significant clusters.}
+      - {operation: 'Pool them into the somatomotor, medial, lateral and prefrontal modules.'}
+      - {operation: Compute the clustering quality of each module and of all the neurons together.}
+    baselines: The clustering quality of the individual regions.
+    passage: clustering-of-modules
+  - id: derivation-of-the-maximal-dimensionality
+    description: Derivation of the participation ratio of the clustered population, from the moments of its covariance matrices.
+    uses: [clustered-gaussian-population, participation-ratio]
+    equations: |-
+      $$\mathrm{PR}_\text{max} \simeq M \frac{k (1 + \sigma^2)^2}{1 + M + k (1 + \sigma^2)^2}$$
+    assumptions:
+      - id: large-population
+        statement: The number of neurons tends to infinity, whereas the number of conditions and the number of clusters stay finite.
+        justification: Controlled experiments often have few conditions.
+    passage: maximal-participation-ratio
+  - id: test-of-the-prediction
+    description: Comparison of the participation ratio of each region, over its independent conditions, with the derived maximum.
+    uses: [derivation-of-the-maximal-dimensionality, participation-ratio, independent-conditions, clustering-of-selectivity]
+    steps:
+      - {operation: 'Measure the number of clusters, their dispersion and the number of independent conditions of each region.'}
+      - {operation: Compute the maximum from these three values.}
+      - {operation: Compute the Spearman correlation and the linear regression between the maximum and the measured ratio.}
+    passage: predicted-and-measured-dimensionality

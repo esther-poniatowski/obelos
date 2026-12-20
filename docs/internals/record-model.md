@@ -8,7 +8,9 @@ Obelos owns the records that evaluate a work by another author against stated cr
 | Record | Content |
 | --- | --- |
 | Source | the work, its exact version, the preceding version, its bibliographic key and the passages cited |
-| Synopsis | the question, the approach, the contributions and the main claims, as the authors state them |
+| Synopsis | the question, the contributions and the main claims, as the authors state them |
+| Approach | the models, the protocols, the fitting procedures, the data and the methods, as the authors describe them |
+| Nomenclature | the terms and the symbols of the work, with the meanings that its authors give to them |
 | Criteria set | the definitions of criteria that several evaluations can share |
 | Mandate | the decision to inform, the scope, and the criteria selected for this decision |
 | Appraisal | the evaluator, the parts examined, the concerns, the questions, the findings, the criterion results, the outcome, and the status of the points left open by an earlier appraisal |
@@ -19,7 +21,7 @@ The records of a [peer review](#peer-review) extend these shared records. The sh
 
 Each record has an identifier in the `record-id` format of Anagraphe, such as `appraisal.sparse-coding-capacity`. Inside a record, every identifier is a descriptive name in lowercase words joined by hyphens, such as `undefined-error-bars`. A reference to another record is a logical target of Anagraphe, such as `{id: criteria.theoretical-work, unit: controlled-approximations}`.
 
-A **passage** is an element of the source that another record cites. The source declares each passage once, in the list `passages`. The synopsis and the appraisal each name one source, so they cite a passage by its identifier alone. A passage has these fields:
+A **passage** is an element of the source that another record cites. The source declares each passage once, in the list `passages`. The records that describe or evaluate a work each name one source, so they cite a passage by its identifier alone. A passage has these fields:
 
 - **Identifier:** the label that the evaluator gives to the element, which states its content, such as `choice-of-learning-rate`.
 - **Type:** the kind of element, such as a paragraph, an equation or a figure.
@@ -29,9 +31,29 @@ A **passage** is an element of the source that another record cites. The source 
 
 ## Synopsis
 
-The **synopsis** states one version of a work in the terms of its authors: the question, the elements of the approach, the contributions and the main claims. Each part has an identifier, so a finding can cite it. The main claims are those that the authors present as their main results. The synopsis therefore holds no judgment by the evaluator.
+The **synopsis** states one version of a work in the terms of its authors: the question, the contributions and the main claims. Each part has an identifier, so a finding can cite it. The main claims are those that the authors present as their main results. The synopsis therefore holds no judgment by the evaluator.
 
 A synopsis is optional, and each version has at most one. If an earlier version has a synopsis, the new one states only the parts that changed, and lists under `dropped` the parts that the work no longer holds.
+
+## Approach
+
+The **approach** describes the components on which the results of a work rest, in five lists:
+
+- **Models:** the objects constructed to stand for a system, to compute a result or to predict data, with their variables and their equations.
+- **Protocols:** the conditions imposed on a model or on an observed system, such as a task, a treatment or a training set.
+- **Fitting:** the procedures that adjust the parameters of a model, such as the training of a network.
+- **Data:** the observations, with the observed system or subjects, the sample, the sessions, the measurements and the selection.
+- **Methods:** the operations that produce a result from the other components, with their steps, their output and their baselines.
+
+A component names the other components on which it relies under `uses`. A **specification** states a detail that no other field holds, with the value chosen, the values explored, or both. The word `unstated` records that the source gives no value. Each assumption has its own identifier, so a finding can cite it.
+
+A component that varies another one states only the difference. For example, a comparison of three initializations uses the main training procedure and states the initialization alone.
+
+## Nomenclature
+
+The **nomenclature** states the vocabulary of a work in two lists, the terms and the symbols, with one entry per meaning. An entry gives the definition and each form that the authors use, with its scope when the usage changes within the work. The optional field `correspondence` gives the expression that the evaluator uses for a related meaning, and compares the two meanings: `same`, `narrower`, `broader` or `different`.
+
+The approach and the nomenclature are optional, and follow a work across versions as the synopsis does. [ADR 0005](../adr/0005-approach-and-nomenclature.md) defines their fields.
 
 ## Criteria
 
@@ -88,7 +110,7 @@ A **finding** is a checked judgment on one target under one criterion:
 
 - **Identifier.**
 - **Target:** a passage, an element, or both. A control missing for one claim has no passage, so its target is the claim alone. The target is the whole work when neither applies, such as missing code.
-- **Element** (optional, inside the target): a named part of the synopsis, or a claim, a support or a derivation step of the Logismos record that holds the argument of the authors. The link gives the record and the unit, such as `{id: argument.capacity, unit: support-mean-field}`.
+- **Element** (optional, inside the target): a named part of the synopsis, the approach or the nomenclature, or a claim, a support or a derivation step of the Logismos record that holds the argument of the authors. The link gives the record and the unit, such as `{id: argument.capacity, unit: support-mean-field}`.
 - **Criterion** and **criterion status:** the status holds for this target alone, with the value `met`, `not-met` or `undecided`.
 - **Reasons:** the justification of the status, described below.
 - **Consequence:** the effect of the finding, absent for the status `met`. The field `statement` describes the effect on the claims and on the decision. The field `weakened` lists the claims that lose at least one support, and the contributions that lose their novelty or their value. An empty list states that the finding weakens none.
@@ -119,7 +141,7 @@ An appraisal of a later version, or of the same version after a reply, names the
 ## Rules between records
 
 - **The argument of the authors holds no judgment by the evaluator.** An objection or a counterexample belongs to the appraisal, or to a separate argument that a reason cites.
-- **The synopsis and the argument of the authors are optional.** A finding on an undefined symbol requires a passage alone.
+- **The synopsis, the approach, the nomenclature and the argument of the authors are optional.** A finding on an undefined symbol requires a passage alone.
 - **Each version of a work is a separate source.** The new source names the preceding one under `previous`, and the findings on an earlier version keep their targets after a revision.
 - **A long record can be divided into several files.** The argument of the authors can have one file per chapter or per claim, and the findings of an appraisal can follow the same division. Each identifier names one object across the files of one record. The main file of an appraisal keeps the criterion results and the outcome. Each part file names the main file under `part_of`, and the main file cites the findings of the parts under `linked_findings`.
 
@@ -137,7 +159,7 @@ The evaluator gives each change that removes a defect a role, `condition` or `co
 
 ## Example
 
-The [review of an invented manuscript](../../examples/pooling-of-correlated-noise/README.md) gives the complete records of one evaluation, and the [test records](../../tests/records/) hold six other situations. The shorter example below shows the main records. Its work is also invented. The source declares the passages:
+The [review of an invented manuscript](../../examples/pooling-of-correlated-noise/README.md) gives the complete records of one evaluation, the [published studies](../../examples/published-studies/README.md) give complete approaches and nomenclatures, and the [test records](../../tests/records/) hold six other situations. The shorter example below shows the main records. Its work is also invented. The source declares the passages:
 
 ```yaml
 passages:

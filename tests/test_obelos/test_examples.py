@@ -13,7 +13,7 @@ from obelos.records import Record
 
 from .schema_validation import ROOT
 
-KINDS = ("source", "synopsis", "criteria-set", "mandate", "appraisal")
+KINDS = ("source", "synopsis", "approach", "criteria-set", "mandate", "appraisal")
 EXAMPLES = sorted(path.parent for path in (ROOT / "examples").glob("*/appraisal.yml"))
 
 
@@ -52,7 +52,7 @@ def test_records_satisfy_every_rule(example: Path) -> None:
 
 def test_references_resolve(example: Path) -> None:
     records = load(example)
-    criteria_set, mandate, appraisal = (records[kind] for kind in KINDS[2:])
+    criteria_set, mandate, appraisal = (records[kind] for kind in KINDS[3:])
     criteria = {criterion["id"]: criterion for criterion in criteria_set["criteria"]}
     selected = {entry["criterion"]["unit"]: entry for entry in mandate["criteria"]}
     assert len(selected) == len(mandate["criteria"])

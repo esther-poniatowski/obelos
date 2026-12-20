@@ -1,0 +1,91 @@
+_schema: obelos:nomenclature@1
+id: nomenclature.johnston2024
+source: {id: source.johnston2024}
+terms:
+  - id: embedding-dimensionality
+    definition: Number of dimensions of the linear space that the representation occupies, as opposed to its intrinsic dimensionality.
+    forms: [{term: dimensionality}]
+    correspondence: {relation: same, expression: embedding dimensionality}
+  - id: explicit-modularity
+    definition: Division of the units into subpopulations, each active in a single context.
+    forms: [{term: explicit modularity}, {term: explicitly modular representation}]
+  - id: implicit-modularity
+    definition: Division of the population activity into subspaces, each active in a single context. The representation is a rotation of an explicitly modular one.
+    forms: [{term: implicit modularity}, {term: implicitly modular representation}]
+  - id: disentangled-representation
+    definition: Representation that reflects the structure of the latent variables directly, with a separate dimension for each variable.
+    forms: [{term: disentangled representation}, {term: abstract representation}]
+  - id: unstructured-representation
+    definition: Representation of high dimension that mixes the latent variables non-linearly, without subspaces or subpopulations specific to a context.
+    forms: [{term: unstructured representation}]
+  - id: maximally-unstructured-representation
+    definition: Unstructured representation with one dimension for each combination of all the latent variables.
+    forms: [{term: maximally unstructured representation}]
+  - id: minimally-unstructured-representation
+    definition: Unstructured representation that holds only the interactions between pairs of latent variables.
+    forms: [{term: minimally unstructured representation}]
+  - id: order-of-interactions
+    definition: Number of latent variables combined in each conjunction that a representation encodes.
+    forms: [{term: order of interactions}]
+  - id: contextual-task
+    definition: Classification whose linear rule depends on the value of a context variable.
+    forms: [{term: contextual task}, {term: context-dependent task}]
+  - id: context-decomposition
+    definition: Division of the stimuli by context into component tasks that are linearly separable.
+    forms: [{term: context decomposition}]
+  - id: non-context-decomposition
+    definition: Division of the stimuli by a decision variable into component tasks that are linearly separable.
+    forms: [{term: non-context decomposition}]
+  - id: related-context
+    definition: New context whose decision rules are all shared with one of the contexts already learned.
+    forms: [{term: related context}]
+symbols:
+  - id: number-of-tasks
+    definition: Number of tasks in each context.
+    forms:
+      - {symbol: P, scope: main text}
+      - {symbol: T, scope: derivations}
+    correspondence: {relation: same, expression: $T$}
+  - id: input-scale
+    definition: Overall scale of the input representation.
+    forms: [{symbol: P, scope: model of the input geometry}]
+    correspondence: {relation: same, expression: $\rho$}
+  - id: number-of-latent-variables
+    definition: Total number of latent variables, $L = D + I + C$.
+    forms: [{symbol: L}]
+  - id: number-of-decision-variables
+    definition: Number of variables used in the classifications.
+    forms: [{symbol: D}]
+  - id: number-of-irrelevant-variables
+    definition: Number of variables without influence on the target output.
+    forms: [{symbol: I}]
+  - id: number-of-contexts
+    definition: Number of contexts, equal to the number of context variables.
+    forms: [{symbol: C}]
+  - id: number-of-values
+    definition: Number of values of each latent variable.
+    forms: [{symbol: n}]
+  - id: order-of-a-representation
+    definition: Order of the interactions between latent variables.
+    forms: [{symbol: O}]
+  - id: number-of-interaction-terms
+    definition: Number of all the interaction terms of order $O$.
+    forms: [{symbol: K}]
+  - id: latent-vector
+    definition: Vector of the latent variables of one stimulus.
+    forms: [{symbol: x}]
+  - id: target-output
+    definition: Output required for one stimulus.
+    forms:
+      - {symbol: t(x)}
+      - {symbol: x, scope: derivation of the dimensionality of the target output}
+    correspondence: {relation: same, expression: $y$}
+  - id: mixing
+    definition: Weight of the disentangled component in the input representation.
+    forms: [{symbol: t, scope: model of the input geometry}]
+  - id: task-vector
+    definition: Random vector of unit length that defines the classification in the context $i$.
+    forms: [{symbol: T_i}]
+  - id: covariance-matrix
+    definition: Covariance matrix of a representation or of the target output across stimuli.
+    forms: [{symbol: Z}]

@@ -1,0 +1,100 @@
+_schema: obelos:approach@1
+id: approach.chizat-bach2020
+source: {id: source.chizat-bach2020}
+models:
+  - id: two-layer-network
+    description: Network with a single hidden layer, whose output averages the contributions of the hidden units. The activation is homogeneous of degree 2.
+    variables:
+      - {name: Input vector $x$, role: input}
+      - {name: 'Predictor $h_m(w, x)$', role: output}
+    equations: |-
+      $$h_m(w, x) = \frac{1}{m} \sum_{j=1}^m \phi(w_j, x)$$
+
+      For a ReLU network, with $w = (a, b) \in \mathbb{R}^{d+2}$:
+      $$\phi(w, x) = b (a^\top x)_+$$
+
+      For an S-ReLU network, with $w = (a, \epsilon) \in \mathbb{R}^{d+1} \times \{-1, 1\}$:
+      $$\phi(w, x) = \epsilon (a^\top x)_+^2$$
+    specifications:
+      - {name: Activation, explored: 'ReLU, S-ReLU'}
+    assumptions:
+      - id: independent-features
+        statement: The family $(\phi(\cdot, x_i))_{i \in [n]}$ is linearly independent.
+  - id: infinite-width-network
+    description: The same network, parametrized by a measure over the parameters of the hidden units.
+    uses: [two-layer-network]
+    equations: |-
+      $$h(\mu, x) = \int_{\mathbb{R}^p} \phi(w, x) \, d\mu(w)$$
+    assumptions:
+      - {id: infinite-width, statement: The number of hidden units tends to infinity.}
+protocols:
+  - id: binary-classification
+    description: Binary classification of $n$ training points.
+    response: The label $y_i \in \{-1, +1\}$ of each point.
+  - id: hidden-structure
+    description: Classification in high dimension, where the labels depend on a hidden structure of low dimension.
+    purpose: Compare the generalization of the training regimes.
+    uses: [binary-classification]
+    specifications:
+      - {name: Dimension of the inputs, value: unstated}
+      - {name: Number of training points, value: unstated}
+fitting:
+  - id: training-of-both-layers
+    description: Training of all the parameters of the network.
+    uses: [infinite-width-network, binary-classification]
+    objective: |-
+      Smooth margin of a loss $\ell$ with an exponential tail, such as the logistic loss:
+      $$S(u) = -\log\left(\frac{1}{n} \sum_{i=1}^n \ell(-u_i)\right)$$
+    algorithm: Gradient flow, in continuous time.
+    parameters: Both layers.
+    assumptions:
+      - id: smooth-loss
+        statement: The loss is differentiable, with a locally Lipschitz-continuous gradient.
+      - id: exponential-tail
+        statement: $\ell(u) \sim \ell'(u) \sim \exp(u)$ as $u \to -\infty$.
+      - id: increasing-loss
+        statement: The loss is strictly increasing, with $\ell'(u) \geq c > 0$ for $u \geq 0$.
+  - id: training-of-the-output-layer
+    description: Simplified training, where the hidden layer stays fixed.
+    uses: [two-layer-network, binary-classification]
+    algorithm: Gradient ascent.
+    parameters: The output layer. The hidden layer stays fixed.
+    specifications:
+      - {name: Step size, value: 'large, not vanishing'}
+  - id: training-of-the-magnitudes
+    description: Simplified training, where the direction of each neuron stays fixed.
+    uses: [two-layer-network, binary-classification]
+    algorithm: Gradient ascent.
+    parameters: The magnitude of each neuron. The directions stay fixed.
+methods:
+  - id: wasserstein-gradient-flow
+    description: Representation of the training as a gradient flow in the space of probability measures.
+    purpose: Characterize the limit of the training dynamics at infinite width.
+    uses: [infinite-width-network, training-of-both-layers]
+  - id: function-norms
+    description: Two norms on the functions that the network represents.
+    purpose: Convert the training problem over the parameters into a convex problem over functions.
+    uses: [infinite-width-network]
+    steps:
+      - {operation: 'Define the variation norm $\|f\|_{F_1}$ on the full hypothesis space.'}
+      - {operation: 'Define the norm $\|f\|_{F_2}$ on a reproducing kernel Hilbert space.'}
+  - id: max-margin-formulation
+    description: Identification of the maximal margin that each training regime attains.
+    purpose: Show that the training solves a max-margin problem in a space of functions that is not a Hilbert space.
+    uses: [function-norms, training-of-both-layers, training-of-the-output-layer]
+    equations: |-
+      $$\gamma_1 = \max_{\|f\|_{F_1} \leq 1} \min_{i \in [n]} y_i f(x_i)$$
+      $$\gamma_2 = \max_{\|f\|_{F_2} \leq 1} \min_{i \in [n]} y_i f(x_i)$$
+  - id: convergence-rates
+    description: Analysis of the simplified training regimes, by analogy with online mirror descent.
+    purpose: Derive the rate of convergence to the maximal margin.
+    uses: [training-of-the-output-layer, training-of-the-magnitudes, max-margin-formulation]
+  - id: generalization-bounds
+    description: Bounds on the probability of a wrong classification, from the projected interclass distance.
+    purpose: Show that the bound does not depend on the dimension of the inputs when the data hold a hidden structure of low dimension.
+    uses: [max-margin-formulation, hidden-structure]
+  - id: numerical-validation
+    description: Numerical experiments on networks trained in each regime.
+    purpose: Test the predictions on the implicit bias, the margin and the generalization.
+    uses: [training-of-both-layers, training-of-the-output-layer, hidden-structure]
+    baselines: Training of the output layer alone.

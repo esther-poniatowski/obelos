@@ -10,6 +10,11 @@ from typing import NamedTuple
 from .records import Record, contract_of
 
 OPEN_STATUSES = ("not-met", "undecided")
+STATEMENTS = {
+    "synopsis": ("contributions", "main_claims"),
+    "approach": ("models", "protocols", "fitting", "data", "methods"),
+    "nomenclature": ("terms", "symbols"),
+}
 POINT_LISTS = {"finding": "findings", "question": "questions", "concern": "concerns"}
 
 
@@ -34,10 +39,10 @@ class Point(NamedTuple):
 
 
 class StatedPart(NamedTuple):
-    """Part of a work stated by a synopsis, with the synopsis that states it."""
+    """Named part of a work, with the identifier of the record that states it."""
 
-    section: str
-    synopsis: str
+    record: str
+    content: Record
 
 
 def unit_of(address: Record) -> Unit:
@@ -88,18 +93,31 @@ class RecordGraph:
         """Return the identifiers of the appraisals that precede an appraisal."""
         return [earlier["id"] for earlier in self._lineage(appraisal)][1:]
 
-    def statement(self, source: Record) -> dict[str, StatedPart]:
-        """Return the named parts of a work, joined from the synopses of its successive versions."""
+    def statement(self, source: Record, kind: str) -> dict[str, StatedPart]:
+        """Return the named parts of a version, joined from the records of its earlier versions.
+
+        Parameters
+        ----------
+        source : Record
+            Version of the work.
+        kind : str
+            Type of the records joined, as a key of `STATEMENTS`.
+
+        Returns
+        -------
+        dict of str to StatedPart
+            The parts that the version holds, by identifier.
+        """
         parts: dict[str, StatedPart] = {}
         for version in reversed(self.versions(source)):
-            for synopsis in self.of("synopsis"):
-                if synopsis["source"]["id"] != version:
+            for record in self.of(kind):
+                if record["source"]["id"] != version:
                     continue
-                for name in synopsis.get("dropped", []):
+                for name in record.get("dropped", []):
                     parts.pop(name, None)
-                for section in ("approach", "contributions", "main_claims"):
-                    for part in synopsis.get(section, []):
-                        parts[part["id"]] = StatedPart(section, synopsis["id"])
+                for section in STATEMENTS[kind]:
+                    for part in record.get(section, []):
+                        parts[part["id"]] = StatedPart(record["id"], part)
         return parts
 
     # --- Divided appraisals ---

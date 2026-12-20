@@ -38,11 +38,6 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda r: r["main_claims"][0].pop("passage"),
         "$.main_claims[0]",
     ),
-    "approach-without-aspect": (
-        "synopsis",
-        lambda r: r["approach"][0].pop("aspect"),
-        "$.approach[0]",
-    ),
     "venue-without-a-required-act": ("venue", lambda r: r["practices"].pop(0), "$.practices"),
     "condition-without-text": (
         "venue",

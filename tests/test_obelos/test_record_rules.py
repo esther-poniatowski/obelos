@@ -55,7 +55,7 @@ def test_expected_severities_cover_every_value() -> None:
 def test_inherited_parts_keep_the_synopsis_that_states_them() -> None:
     graph = RecordGraph(SITUATIONS["journal"].values())
     revised = graph.records["source.pooling-of-correlated-noise.revised"]
-    parts = {name: part.synopsis for name, part in graph.statement(revised).items()}
+    parts = {name: part.record for name, part in graph.statement(revised, "synopsis").items()}
     assert parts["effect-of-pooling"] == "synopsis.pooling-of-correlated-noise.submitted"
     assert parts["variance-decreases-in-small-populations"] == "synopsis.pooling.revised"
     assert "variance-decreases-without-limit" not in parts
@@ -75,6 +75,7 @@ def test_notes_name_the_doubtful_points() -> None:
 
 FIRST = "appraisal.pooling-of-correlated-noise"
 SECOND = "appraisal.pooling.revised"
+APPROACH = "approach.pooling-of-correlated-noise.submitted"
 FIRST_ROUND = "round.pooling.first"
 SECOND_ROUND = "round.pooling.second"
 DATA = "appraisal.data-set"
@@ -171,6 +172,16 @@ def _cite_a_finding_as_a_question(s: Situation) -> None:
 def _link_a_question_to_a_result(s: Situation) -> None:
     address = {"id": FIRST, "unit": "definition-of-table-uncertainty"}
     _result(s, SECOND, "new-main-result")["linked_findings"].append(address)
+
+
+def _revise_the_approach(s: Situation) -> None:
+    """Drop the model on which the methods of the first version still rely."""
+    s["approach.pooling.revised"] = {
+        "_schema": "obelos:approach@1",
+        "id": "approach.pooling.revised",
+        "source": {"id": "source.pooling-of-correlated-noise.revised"},
+        "dropped": ["uniform-noise-correlation"],
+    }
 
 
 # Each defect names the situation, the edit that plants it, and the rule that reports it.
@@ -286,6 +297,37 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda s: _add_copy(s, "synopsis.theorem.first", "synopsis.theorem.other"),
         "version",
     ),
+    "two-approaches-of-one-version": (
+        "journal",
+        lambda s: _add_copy(s, APPROACH, "approach.pooling.other"),
+        "version",
+    ),
+    "unknown-passage-of-an-approach": (
+        "journal",
+        lambda s: s[APPROACH]["models"][0].update(passage="missing"),
+        "passage",
+    ),
+    "components-of-two-lists-with-one-name": (
+        "journal",
+        lambda s: s[APPROACH]["models"][0].update(id="simulation-of-the-variance"),
+        "unique",
+    ),
+    "unknown-component": (
+        "journal",
+        lambda s: s[APPROACH]["methods"][0].update(uses=["missing"]),
+        "component",
+    ),
+    "component-that-uses-itself": (
+        "journal",
+        lambda s: s[APPROACH]["models"][0].update(uses=["uniform-noise-correlation"]),
+        "component",
+    ),
+    "assumption-used-as-a-component": (
+        "journal",
+        lambda s: s[APPROACH]["methods"][1].update(uses=["negligible-covariances"]),
+        "component",
+    ),
+    "dropped-component-still-used": ("journal", _revise_the_approach, "component"),
     "unknown-finding-of-a-result": (
         "journal",
         lambda s: s[SECOND]["results"][0].update(findings=["missing"]),
@@ -305,7 +347,7 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         "journal",
         lambda s: _finding(s, FIRST, "lower-bound-on-variance")["consequence"]["weakened"][0][
             "element"
-        ].update(unit="variance-of-the-average"),
+        ].update(id=APPROACH, unit="variance-of-the-average"),
         "weakened",
     ),
     "open-defect-absent-from-its-result": (

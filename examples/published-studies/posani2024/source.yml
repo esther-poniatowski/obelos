@@ -1,0 +1,34 @@
+_schema: obelos:source@1
+id: source.posani2024
+title: "Rarely categorical, always high-dimensional: how the neural code changes along the cortical hierarchy"
+authors: [Lorenzo Posani, Shuqi Wang, Samuel Muscinelli, Liam Paninski, Stefano Fusi]
+citation_key: posani2024
+version: {label: preprint}
+passages:
+  - {id: conditions-and-representation-spaces, type: figure, source_label: 1a}
+  - {id: coding-architecture-space, type: figure, source_label: 1b}
+  - {id: map-of-cortical-regions, type: figure, source_label: 1c}
+  - {id: decision-task, type: figure, source_label: 1d}
+  - {id: anatomical-connectivity, type: figure, source_label: 1e}
+  - {id: hierarchy-of-regions, type: figure, source_label: 1f}
+  - {id: selectivity-pipeline, type: figure, source_label: 2a}
+  - {id: fit-of-the-encoding-model, type: figure, source_label: 2e}
+  - {id: similarity-and-connectivity, type: figure, source_label: 2g}
+  - {id: hierarchy-and-timescale, type: figure, source_label: 2h}
+  - {id: clustering-pipeline, type: figure, source_label: 3a}
+  - {id: clustering-of-modules, type: figure, source_label: 3f}
+  - {id: two-participation-ratios, type: figure, source_label: 4a}
+  - {id: variables-of-the-conditions, type: figure, source_label: 4b}
+  - {id: maximal-participation-ratio, type: figure, source_label: 5b}
+  - {id: independent-conditions-schematic, type: figure, source_label: 5d}
+  - {id: predicted-and-measured-dimensionality, type: figure, source_label: 5f}
+  - {id: distribution-of-decoding-performance, type: figure, source_label: 6c}
+  - {id: temporal-basis-decomposition, type: supplementary-figure, source_label: 1e}
+  - {id: temporal-profiles, type: supplementary-figure, source_label: '3'}
+  - {id: optimal-time-shift, type: supplementary-figure, source_label: '2'}
+  - {id: comparison-of-encoding-models, type: supplementary-figure, source_label: '5'}
+  - {id: correlates-of-the-fit, type: supplementary-figure, source_label: '6'}
+  - {id: example-timescales, type: supplementary-figure, source_label: '8'}
+  - {id: silhouette-without-clusters, type: supplementary-figure, source_label: '9'}
+  - {id: variables-behind-the-clusters, type: supplementary-figure, source_label: '11'}
+  - {id: merging-of-conditions, type: supplementary-figure, source_label: '13'}

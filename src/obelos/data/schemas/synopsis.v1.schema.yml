@@ -8,7 +8,6 @@ additionalProperties: false
 required: [_schema, id, source]
 anyOf:
   - required: [question]
-  - required: [approach]
   - required: [contributions]
   - required: [main_claims]
   - required: [dropped]
@@ -43,36 +42,6 @@ properties:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
         title: Passage
         description: The identifier of a passage declared by the source.
-  approach:
-    title: Approach
-    description: The elements of the approach, such as the model, the data and the method.
-    type: array
-    minItems: 1
-    x-rules:
-      - {check: unique-by, key: id}
-    items:
-      title: Approach element
-      type: object
-      x-identifier: id
-      additionalProperties: false
-      required: [id, aspect, description]
-      properties:
-        id:
-          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
-          title: Identifier
-          description: A descriptive name of the element.
-        aspect:
-          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
-          title: Aspect
-          description: The role of the element, such as model, data or method.
-        description:
-          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
-          title: Description
-          description: The element, as the authors describe it.
-        passage:
-          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
-          title: Passage
-          description: The identifier of a passage declared by the source.
   contributions:
     title: Contributions
     description: The contributions that the authors claim.

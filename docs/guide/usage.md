@@ -2,9 +2,9 @@
 
 This guide assumes an [installed package](installation.md) and the records of one evaluation. The [record model](../internals/record-model.md) describes these records, and the [review of an invented manuscript](../../examples/pooling-of-correlated-noise/README.md) gives a complete example.
 
-## Write a label that consists of digits
+## Write a label or a value that consists of digits
 
-A label copied from a source is a text, even when it holds digits only, such as `3.10`. YAML reads such a label as a number, unless quotes enclose it:
+A label copied from a source is a text, even when it holds digits only, such as `3.10`. The values and the numbers of an approach are also texts, because some hold words, as in `about 14,000`. YAML reads digits alone as a number, unless quotes enclose them:
 
 ```yaml
 source_label: '3.10'

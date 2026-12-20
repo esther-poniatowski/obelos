@@ -44,7 +44,7 @@ Reading notes and review reports usually state a judgment without the passage, t
 ## Features
 
 - [X] **Diagnostics:** display the version of the package and the platform.
-- [X] **Evaluation records:** describe the source, the synopsis, the criteria, the mandate and the appraisal with its findings.
+- [X] **Evaluation records:** describe the source, the synopsis, the approach, the nomenclature, the criteria, the mandate and the appraisal with its findings.
 - [X] **Peer review:** describe the venue, the assignment, the rounds, the requested changes and the answers sent.
 - [X] **Validation:** report the defects of the records of an evaluation, and the severity of each finding.
 - [ ] **Literature assessment:** record searches, screening decisions and comparisons across studies.
@@ -75,6 +75,7 @@ The [usage guide](docs/guide/usage.md) explains the report.
 | [Configuration](docs/guide/configuration.md) | Settings of the package and of the development tools |
 | [Record model](docs/internals/record-model.md) | Records of an evaluation, with a short example |
 | [Review of an invented manuscript](examples/pooling-of-correlated-noise/README.md) | Complete records of one evaluation |
+| [Three published studies](examples/published-studies/README.md) | Approach and nomenclature of a theoretical, a computational and an experimental study |
 | [Architecture](docs/internals/architecture.md) | Modules and boundaries with other tools |
 
 ---

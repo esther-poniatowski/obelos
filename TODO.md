@@ -20,6 +20,12 @@ tags: [tasks]
 - [x] Test an evaluation over several rounds: the findings of the first round keep their targets, and each one receives a status in the next round. 🆔 peer-review-rounds ⛔ peer-review-schemas
 - [ ] Test the forms that Ekphrasis generates from the new schemas. 🆔 peer-review-forms ⛔ peer-review-schemas
 
+## Approach and nomenclature
+
+- [x] Write the schemas of the approach and of the nomenclature, as the [decision on both records](docs/adr/0005-approach-and-nomenclature.md) describes them, and test them on three [published studies](examples/published-studies/README.md). 🆔 approach-schemas ⛔ evaluation-schemas
+- [ ] Link a method of the approach to its derivation in Logismos. 🆔 derivation-link ⛔ approach-schemas
+- [ ] Compare the records of the published studies with the articles. 🆔 published-study-check ⛔ approach-schemas
+
 ## Argument of the authors
 
 - [x] Write the schema of the synopsis, which replaces the planned reconstruction, as the [decision on the evaluated work](docs/adr/0002-statement-of-the-evaluated-work.md) describes it. 🆔 synopsis-schema ⛔ evaluation-schemas

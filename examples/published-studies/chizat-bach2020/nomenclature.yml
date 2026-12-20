@@ -1,0 +1,38 @@
+_schema: obelos:nomenclature@1
+id: nomenclature.chizat-bach2020
+source: {id: source.chizat-bach2020}
+terms:
+  - id: implicit-bias
+    definition: The kind of solution to which a network converges under training by gradient descent.
+    forms: [{term: implicit bias}]
+  - id: function-norm-of-both-layers
+    definition: Norm on the full hypothesis space, which measures the complexity of a function represented as a sum of activated neurons.
+    forms: [{term: variation norm}, {term: path-norm}]
+symbols:
+  - id: number-of-hidden-units
+    definition: Number of hidden units.
+    forms: [{symbol: m}]
+  - id: unit-parameters
+    definition: Trainable parameters of the hidden unit $j$.
+    forms: [{symbol: w_j}]
+  - id: feature-function
+    definition: Contribution of one hidden unit to the output.
+    forms: [{symbol: '\phi'}]
+  - id: parameter-measure
+    definition: Signed measure on the space of the parameters, at infinite width.
+    forms: [{symbol: '\mu'}]
+  - id: smooth-margin
+    definition: Objective maximized by the training.
+    forms: [{symbol: S}]
+  - id: variation-space
+    definition: Space of the functions with a finite variation norm, associated with the training of both layers.
+    forms: [{symbol: F_1}]
+  - id: kernel-space
+    definition: Reproducing kernel Hilbert space, associated with the training of the output layer.
+    forms: [{symbol: F_2}]
+  - id: variation-margin
+    definition: Maximal margin over the unit ball of $F_1$.
+    forms: [{symbol: '\gamma_1'}]
+  - id: kernel-margin
+    definition: Maximal margin over the unit ball of $F_2$.
+    forms: [{symbol: '\gamma_2'}]

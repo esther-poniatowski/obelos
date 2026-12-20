@@ -395,8 +395,8 @@ $defs:
             $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
             required: [id, unit]
             title: Element
-            description: The claim, the support or the step of a Logismos record, or the named part of a synopsis. The record is the argument or the synopsis, and the unit is the element.
-            x-target-contract: ['logismos:argument', 'logismos:derivation', 'obelos:synopsis@1']
+            description: The claim, the support or the step of a Logismos record, or the named part of a synopsis, an approach or a nomenclature. The unit is the element, and the record is the one that declares it.
+            x-target-contract: ['logismos:argument', 'logismos:derivation', 'obelos:synopsis@1', 'obelos:approach@1', 'obelos:nomenclature@1']
       - title: Whole work
         type: object
         additionalProperties: false

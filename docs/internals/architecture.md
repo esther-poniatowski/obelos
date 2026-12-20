@@ -19,7 +19,7 @@ The shared modules never import `peer_review`. Only `check` and `report` use bot
 
 ## Records
 
-The [record model](record-model.md) defines the shared records of an evaluation: the source, the synopsis, the criteria set, the mandate and the appraisal. The [schemas](../../src/obelos/data/schemas/) state the rules of each record alone. The modules `shared_rules` and `peer_review` state the rules between records.
+The [record model](record-model.md) defines the shared records of an evaluation: the source, the synopsis, the approach, the nomenclature, the criteria set, the mandate and the appraisal. The [schemas](../../src/obelos/data/schemas/) state the rules of each record alone. The modules `shared_rules` and `peer_review` state the rules between records.
 
 ## Modules
 
@@ -35,8 +35,9 @@ Neither module depends on the other.
 | Content | Owner |
 | --- | --- |
 | Claims, inference steps and derivations | Logismos, in preparation |
-| Questions of an inquiry, and the assessment of its answers | [Gnomon](https://github.com/esther-poniatowski/gnomon) |
+| Questions of an inquiry, the design of its own studies, and the assessment of its answers | [Gnomon](https://github.com/esther-poniatowski/gnomon) |
+| Terms and symbols that the evaluator uses in their own work | [Onomasia](https://github.com/esther-poniatowski/onomasia) |
 | Arrangement of an argument for an audience | [Ekthesis](https://github.com/esther-poniatowski/ekthesis) |
 | Addressing of records | [Anagraphe](https://github.com/esther-poniatowski/anagraphe) |
 
-Three fields refer to Logismos: a main claim of the synopsis and the target of a finding cite the argument of the authors, and a reason can cite a detailed argument by the evaluator. Every link is optional. Obelos depends on no record of Gnomon.
+Three fields refer to Logismos: a main claim of the synopsis and the target of a finding cite the argument of the authors, and a reason can cite a detailed argument by the evaluator. Every link is optional. Obelos depends on no record of Gnomon or Onomasia. The nomenclature gives the expression of the evaluator as a text, which can hold a link to its definition.

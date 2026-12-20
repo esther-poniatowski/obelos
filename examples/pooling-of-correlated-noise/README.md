@@ -8,10 +8,11 @@ Read the files in this order:
 
 1. [Manuscript](manuscript.md): the evaluated work
 2. [Source](source.yml): the version under evaluation, with the passages cited
-3. [Synopsis](synopsis.yml): the question, the approach, the contribution and the main claim, as the authors state them
-4. [Criteria set](criteria-set.yml): the conditions that a work of this type can be required to satisfy
-5. [Mandate](mandate.yml): the decision, the scope and the weight of each criterion
-6. [Appraisal](appraisal.yml): the concerns, the questions, the findings, the criterion results and the outcome
+3. [Synopsis](synopsis.yml): the question, the contribution and the main claim, as the authors state them
+4. [Approach](approach.yml): the model, the derivation and the simulation, as the authors describe them
+5. [Criteria set](criteria-set.yml): the conditions that a work of this type can be required to satisfy
+6. [Mandate](mandate.yml): the decision, the scope and the weight of each criterion
+7. [Appraisal](appraisal.yml): the concerns, the questions, the findings, the criterion results and the outcome
 
 ## Where to find each case
 

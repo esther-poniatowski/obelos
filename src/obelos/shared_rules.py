@@ -8,7 +8,7 @@ from collections import Counter
 from collections.abc import Iterable, Iterator
 from typing import Any
 
-from .record_graph import RecordGraph, Unit, is_open, unit_of
+from .record_graph import STATEMENTS, RecordGraph, Unit, is_open, unit_of
 from .records import Defect, Record, contract_of
 from .schemas import admits, contracts, links
 
@@ -17,11 +17,12 @@ RULES = {
     "type": "A link under findings names a finding, and a link under questions names a question.",
     "main-file": "A later appraisal and a part file name the main file of an appraisal.",
     "passage": "A cited passage is declared by the source of the record.",
-    "version": "The versions, the synopses and the appraisals of one work agree.",
+    "version": "The versions, their statements and the appraisals of one work agree.",
+    "component": "A component of an approach uses other components of the same version.",
     "finding": "A finding cited by its name alone belongs to the same file.",
     "question": "A finding depends on open questions of the same file.",
     "criterion": "A criterion belongs to the mandate, and a grade to its scale.",
-    "weakened": "A weakened part of a synopsis is a main claim or a contribution.",
+    "weakened": "A weakened part of a statement is a main claim or a contribution.",
     "result": "The result of a criterion cites each open finding under this criterion.",
     "follow-up": "Each point left open by the previous appraisal has a status.",
     "status": "The status of a point agrees with the findings that justify it.",
@@ -34,6 +35,7 @@ def relation_defects(graph: RecordGraph) -> Defects:
     """Yield the defects of the passages, the versions, the mandates and the appraisals."""
     yield from _passages(graph)
     yield from _versions(graph)
+    yield from _statements(graph)
     for mandate in graph.of("mandate"):
         yield from _minimum_grades(graph, mandate)
     for appraisal in graph.of("appraisal"):
@@ -64,13 +66,13 @@ def _nodes(node: Any, name: str = "") -> Iterator[tuple[str, Any]]:
             yield from _nodes(value, name)
 
 
-def _units(record: Record) -> set[str]:
+def _units(record: Record) -> list[str]:
     """Return the identifiers declared inside a record, without those of the addresses."""
-    return {
+    return [
         node["id"]
         for _, node in _nodes(record)
         if isinstance(node, dict) and "id" in node and not set(node) <= {"repository", "id", "unit"}
-    }
+    ]
 
 
 def address_defects(graph: RecordGraph) -> Defects:
@@ -152,11 +154,12 @@ def undeclared_passages(record: Record, source: Record) -> Defects:
 
 
 def _passages(graph: RecordGraph) -> Defects:
-    """Yield the undeclared passages of the sources, the synopses and the appraisals."""
+    """Yield the undeclared passages of the sources, their statements and the appraisals."""
     for source in graph.of("source"):
         yield from undeclared_passages(source, source)
-    for synopsis in graph.of("synopsis"):
-        yield from undeclared_passages(synopsis, graph.get(synopsis["source"]))
+    for kind in STATEMENTS:
+        for record in graph.of(kind):
+            yield from undeclared_passages(record, graph.get(record["source"]))
     for appraisal in graph.of("appraisal"):
         source = graph.get(graph.main_file(appraisal)["source"])
         yield from undeclared_passages(appraisal, source)
@@ -166,17 +169,18 @@ def _passages(graph: RecordGraph) -> Defects:
 
 
 def _versions(graph: RecordGraph) -> Defects:
-    """Yield the disagreements between versions, synopses and appraisals of one work."""
-    synopses = graph.of("synopsis")
-    for identifier in repeated(synopsis["source"]["id"] for synopsis in synopses):
-        yield Defect("version", identifier, "two synopses state this version")
-    for synopsis in synopses:
-        source = graph.get(synopsis["source"])
-        earlier = graph.statement(graph.get(source["previous"])) if "previous" in source else {}
-        for name in set(synopsis.get("dropped", [])) - set(earlier):
-            yield Defect(
-                "version", synopsis["id"], f"no earlier version states the dropped part {name}"
-            )
+    """Yield the disagreements between the versions, their statements and the appraisals."""
+    for kind in STATEMENTS:
+        records = graph.of(kind)
+        for identifier in repeated(record["source"]["id"] for record in records):
+            yield Defect("version", identifier, f"several records {kind} state this version")
+        for record in records:
+            source = graph.get(record["source"])
+            previous = graph.get(source["previous"]) if "previous" in source else None
+            earlier = graph.statement(previous, kind) if previous else {}
+            for name in set(record.get("dropped", [])) - set(earlier):
+                text = f"no earlier version states the dropped part {name}"
+                yield Defect("version", record["id"], text)
     for appraisal in graph.of("appraisal"):
         if "previous" in appraisal:
             previous = graph.get(appraisal["previous"])["source"]["id"]
@@ -184,6 +188,24 @@ def _versions(graph: RecordGraph) -> Defects:
                 yield Defect(
                     "version", appraisal["id"], "the previous appraisal concerns another work"
                 )
+
+
+# --- Statements -----------------------------------------------------------------------------------
+
+
+def _statements(graph: RecordGraph) -> Defects:
+    """Yield the repeated names of the statements, and the components used but not stated."""
+    for kind in STATEMENTS:
+        for record in graph.of(kind):
+            for name in repeated(_units(record)):
+                yield Defect("unique", record["id"], f"two parts of the record are named {name}")
+    for approach in graph.of("approach"):
+        stated = graph.statement(graph.get(approach["source"]), "approach")
+        for name, part in stated.items():
+            for used in part.content.get("uses", []):
+                if used == name or used not in stated:
+                    text = f"{name} uses {used}, which is not another component of this version"
+                    yield Defect("component", approach["id"], text)
 
 
 # --- Appraisals -----------------------------------------------------------------------------------
@@ -194,7 +216,7 @@ def _file(graph: RecordGraph, file: Record) -> Defects:
     findings = {finding["id"]: finding for finding in file.get("findings", [])}
     main = graph.main_file(file)
     selected = _selected_criteria(graph, graph.get(main["mandate"]))
-    stated = graph.statement(graph.get(main["source"]))
+    stated = graph.statement(graph.get(main["source"]), "synopsis")
     for section in ("concerns", "questions", "results", "follow_up"):
         for item in file.get(section, []):
             for name in set(item.get("findings", [])) - set(findings):
@@ -209,17 +231,18 @@ def _file(graph: RecordGraph, file: Record) -> Defects:
             yield Defect("criterion", file["id"], text)
         for unit in weakened_parts(graph, finding):
             part = stated.get(unit.name)
-            if part is None or part.synopsis != unit.record or part.section == "approach":
+            if part is None or part.record != unit.record:
                 yield Defect("weakened", file["id"], f"{unit.name} is not a claim of this version")
     for entry in file.get("follow_up", []):
         yield from _status(graph, file, entry, findings)
 
 
 def weakened_parts(graph: RecordGraph, finding: Record) -> list[Unit]:
-    """Return the parts of synopses that a finding weakens."""
+    """Return the parts of the statements of a work that a finding weakens."""
     targets = finding.get("consequence", {}).get("weakened", [])
     addresses = [target["element"] for target in targets if "element" in target]
-    return [unit_of(a) for a in addresses if contract_of(graph.get(a)) == "obelos:synopsis@1"]
+    statements = {f"obelos:{kind}@1" for kind in STATEMENTS}
+    return [unit_of(a) for a in addresses if contract_of(graph.get(a)) in statements]
 
 
 def _status(
@@ -319,7 +342,7 @@ def notes(graph: RecordGraph) -> Defects:
     for appraisal in graph.of("appraisal"):
         if "part_of" in appraisal:
             continue
-        stated = graph.statement(graph.get(appraisal["source"]))
+        stated = graph.statement(graph.get(appraisal["source"]), "synopsis")
         for point, content in graph.open_points(appraisal).items():
             parts = weakened_parts(graph, content)
             if parts and not any(unit.name in stated for unit in parts):

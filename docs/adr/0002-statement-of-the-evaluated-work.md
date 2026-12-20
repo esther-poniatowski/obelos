@@ -1,6 +1,6 @@
 # ADR 0002: Statement of the Evaluated Work
 
-**Status**: Accepted by the researcher and implemented on 2026-12-19, after the [second review](../audits/peer-review-schemas/second-review.md), the [third review](../audits/peer-review-schemas/third-review.md) and a [trial](../audits/peer-review-schemas/trial.md).
+**Status**: Accepted by the researcher and implemented on 2026-12-19, after the [second review](../audits/peer-review-schemas/second-review.md), the [third review](../audits/peer-review-schemas/third-review.md) and a [trial](../audits/peer-review-schemas/trial.md). [ADR 0005](0005-approach-and-nomenclature.md) later moved the approach to its own record.
 
 ---
 
@@ -59,7 +59,6 @@ The options *Reconstruction* and *Synopsis* can hold the same fields. They diffe
 | --- | --- |
 | `source` | the version described |
 | `question` | the question that the work addresses, with its passage |
-| `approach` | named elements, each with its aspect, such as `model`, `data` or `method`, a description and a passage |
 | `contributions` | named parts, each with its statement, its passage, and the closest prior work cited by the authors with the difference that they state |
 | `main_claims` | the claims that the authors present as their main results, each with its passage, its Logismos claim, or both, and an optional statement |
 | `dropped` | the named parts stated for an earlier version that the new version no longer holds |
@@ -70,7 +69,7 @@ The list `main_claims` requires no judgment from the evaluator. A claim that the
 
 ### Final Answers
 
-1. The synopsis states the four contents.
+1. The synopsis states the question, the contributions and the main claims. The [approach](0005-approach-and-nomenclature.md) is a separate record.
 2. No separate record remains for the reconstruction. Logismos holds the argument. The field `main_claims` gives the passage of each claim, and the coverage of the appraisal states the part of the argument reconstructed.
 3. The field `previous` of the source leads from a revision to the unchanged statements.
 

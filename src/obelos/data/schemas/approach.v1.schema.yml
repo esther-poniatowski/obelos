@@ -1,0 +1,449 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/approach.v1.schema.yml
+title: Approach
+description: States the components of the approach of one version of a work, in the terms of its authors. When the source names an earlier version that has such a record, this one states only the components that changed.
+type: object
+x-identifier: id
+additionalProperties: false
+required: [_schema, id, source]
+anyOf:
+  - required: [models]
+  - required: [protocols]
+  - required: [fitting]
+  - required: [data]
+  - required: [methods]
+  - required: [dropped]
+properties:
+  _schema:
+    const: obelos:approach@1
+  id:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+    title: Identifier
+    description: The identifier of the record, unique within its repository.
+    x-kind: label
+    examples: [approach.sparse-coding-capacity.submitted]
+  source:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: Source
+    description: The version of the work described.
+    x-target-contract: ['obelos:source@1']
+  models:
+    title: Models
+    description: The objects constructed to stand for a system, to compute a result or to predict data.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Model
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, description]
+      properties:
+        id: {$ref: '#/$defs/id'}
+        description: {$ref: '#/$defs/description'}
+        purpose: {$ref: '#/$defs/purpose'}
+        uses: {$ref: '#/$defs/uses'}
+        citation: {$ref: '#/$defs/citation'}
+        variables:
+          title: Variables
+          description: The quantities that the model relates.
+          type: array
+          minItems: 1
+          items:
+            title: Variable
+            type: object
+            additionalProperties: false
+            required: [name, role]
+            properties:
+              name:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Name
+                description: The quantity, or several quantities with the same role.
+              role:
+                title: Role
+                description: The place of the quantity in the model.
+                oneOf:
+                  - {const: input, description: The model receives the quantity.}
+                  - {const: internal, description: The model computes the quantity without returning it.}
+                  - {const: output, description: The model returns or predicts the quantity.}
+        equations:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Equations
+          description: The relations that define the component, in display mathematics.
+        specifications: {$ref: '#/$defs/specifications'}
+        assumptions: {$ref: '#/$defs/assumptions'}
+        justification: {$ref: '#/$defs/justification'}
+        passage: {$ref: '#/$defs/passage'}
+  protocols:
+    title: Protocols
+    description: The conditions imposed on a model or on an observed system, such as a task, a treatment or a training set.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Protocol
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, description]
+      properties:
+        id: {$ref: '#/$defs/id'}
+        description: {$ref: '#/$defs/description'}
+        purpose: {$ref: '#/$defs/purpose'}
+        uses: {$ref: '#/$defs/uses'}
+        citation: {$ref: '#/$defs/citation'}
+        inputs:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Inputs
+          description: What is presented, and how it is generated or chosen.
+        variables:
+          title: Variables
+          description: The factors whose levels define the conditions.
+          type: array
+          minItems: 1
+          items:
+            title: Variable
+            type: object
+            additionalProperties: false
+            required: [name]
+            properties:
+              name:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Name
+                description: The factor.
+              levels:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Levels
+                description: The values of the factor.
+        response:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Response
+          description: What must be produced for each input.
+        feedback:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Feedback
+          description: The consequence that follows a response.
+        sequence:
+          title: Sequence of events
+          description: The events in their order, each with its duration when the source gives it.
+          type: array
+          minItems: 1
+          items:
+            title: Event
+            type: object
+            additionalProperties: false
+            required: [event]
+            properties:
+              event:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Event
+                description: The event.
+              duration:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Duration
+                description: The duration, with its unit.
+        specifications: {$ref: '#/$defs/specifications'}
+        assumptions: {$ref: '#/$defs/assumptions'}
+        justification: {$ref: '#/$defs/justification'}
+        passage: {$ref: '#/$defs/passage'}
+  fitting:
+    title: Fitting
+    description: The procedures that adjust the parameters of a model, such as the training of a network or the estimation of a regression.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Fitting procedure
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, description]
+      properties:
+        id: {$ref: '#/$defs/id'}
+        description: {$ref: '#/$defs/description'}
+        purpose: {$ref: '#/$defs/purpose'}
+        uses: {$ref: '#/$defs/uses'}
+        citation: {$ref: '#/$defs/citation'}
+        objective:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Objective
+          description: The quantity optimized.
+        algorithm:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Algorithm
+          description: The rule that changes the parameters.
+        initialization:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Initialization
+          description: The values of the parameters before the procedure.
+        parameters:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Parameters
+          description: The parameters adjusted, and those that stay fixed.
+        specifications: {$ref: '#/$defs/specifications'}
+        assumptions: {$ref: '#/$defs/assumptions'}
+        justification: {$ref: '#/$defs/justification'}
+        passage: {$ref: '#/$defs/passage'}
+  data:
+    title: Data
+    description: The observations collected by the authors or reused from another work.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Data set
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, description]
+      properties:
+        id: {$ref: '#/$defs/id'}
+        description: {$ref: '#/$defs/description'}
+        purpose: {$ref: '#/$defs/purpose'}
+        uses: {$ref: '#/$defs/uses'}
+        citation: {$ref: '#/$defs/citation'}
+        system:
+          title: Observed system or subjects
+          description: What is observed, how many are observed, and in which state.
+          type: object
+          additionalProperties: false
+          required: [kind]
+          properties:
+            kind:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+              title: Kind
+              description: The species, the group, the material or the institution observed.
+            number: {$ref: '#/$defs/number', description: The number of subjects or systems. The word unstated records that the source gives none.}
+            preparation:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+              title: Preparation
+              description: The state in which the observation takes place.
+        sample:
+          title: Sample
+          description: The parts observed, with the number of units in each.
+          type: array
+          minItems: 1
+          items:
+            title: Part of the sample
+            type: object
+            additionalProperties: false
+            anyOf:
+              - required: [part]
+              - required: [units]
+            properties:
+              part:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Part
+                description: The part of the system.
+              units:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Units
+                description: The kind of unit counted.
+              number: {$ref: '#/$defs/number', description: The number of units. The word unstated records that the source gives none.}
+        sessions:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Sessions
+          description: How the observations are divided, and which units are observed at the same time.
+        measurements:
+          title: Measurements
+          description: The quantities measured.
+          type: array
+          minItems: 1
+          items:
+            title: Measurement
+            type: object
+            additionalProperties: false
+            required: [quantity]
+            properties:
+              quantity:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Quantity
+                description: The quantity measured.
+              technique:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Technique
+                description: The instrument or the procedure that measures it.
+        selection:
+          title: Selection
+          description: The criteria that a unit or an observation satisfies to be kept. A criterion that serves one method alone is a step of this method.
+          type: array
+          minItems: 1
+          items:
+            title: Selection criterion
+            type: object
+            additionalProperties: false
+            required: [criterion]
+            properties:
+              criterion:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Criterion
+                description: The condition that a kept unit or observation satisfies.
+              justification:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Justification
+                description: The reason that the authors give.
+        specifications: {$ref: '#/$defs/specifications'}
+        assumptions: {$ref: '#/$defs/assumptions'}
+        justification: {$ref: '#/$defs/justification'}
+        passage: {$ref: '#/$defs/passage'}
+  methods:
+    title: Methods
+    description: The operations that produce a result from the other components, such as a processing, an analysis, a test or a derivation.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Method
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, description]
+      properties:
+        id: {$ref: '#/$defs/id'}
+        description: {$ref: '#/$defs/description'}
+        purpose: {$ref: '#/$defs/purpose'}
+        uses: {$ref: '#/$defs/uses'}
+        citation: {$ref: '#/$defs/citation'}
+        equations:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Equations
+          description: The relations that define the component, in display mathematics.
+        steps:
+          title: Steps
+          description: The operations in their order.
+          type: array
+          minItems: 1
+          items:
+            title: Step
+            type: object
+            additionalProperties: false
+            required: [operation]
+            properties:
+              operation:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+                title: Operation
+                description: The operation performed.
+              justification:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Justification
+                description: The reason that the authors give for this step.
+        output:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Output
+          description: The result returned, and how to read its values.
+        baselines:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Baselines
+          description: What the result is compared with.
+        specifications: {$ref: '#/$defs/specifications'}
+        assumptions: {$ref: '#/$defs/assumptions'}
+        justification: {$ref: '#/$defs/justification'}
+        passage: {$ref: '#/$defs/passage'}
+  dropped:
+    title: Dropped parts
+    description: The named parts stated for an earlier version that this version no longer holds.
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items:
+      $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+$defs:
+  id:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+    title: Identifier
+    description: A descriptive name of the component, unique in the record.
+  description:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+    title: Description
+    description: What the component is, as the authors describe it. For a model, the description states the architecture.
+  purpose:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+    title: Purpose
+    description: What the component serves to establish.
+  uses:
+    title: Components used
+    description: The identifiers of the other components on which this one relies.
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items:
+      $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+  citation:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+    title: Citation
+    description: The citation key or the persistent link of the work or the data set that defines a reused component.
+  specifications:
+    title: Specifications
+    description: The details of the component that no other field holds.
+    type: array
+    minItems: 1
+    items:
+      title: Specification
+      type: object
+      additionalProperties: false
+      required: [name]
+      anyOf:
+        - required: [value]
+        - required: [explored]
+      properties:
+        name:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Name
+          description: The detail specified.
+        value:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Value
+          description: The value chosen by the authors. The word unstated records that the source gives none.
+        explored:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Values explored
+          description: The values that the authors compare. The word unstated records that the source gives none.
+        justification:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Justification
+          description: The reason that the authors give for the value.
+  assumptions:
+    title: Assumptions
+    description: The conditions that the component supposes, including a limit such as an infinite size.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Assumption
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, statement]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Identifier
+          description: A descriptive name of the assumption, unique in the record.
+        statement:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Statement
+          description: The assumption.
+        justification:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Justification
+          description: The reason that the authors give.
+  justification:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+    title: Justification
+    description: The reason that the authors give for the choice of the component.
+  passage:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+    title: Passage
+    description: The identifier of a passage declared by the source.
+  number:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+    title: Number
