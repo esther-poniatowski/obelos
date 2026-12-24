@@ -8,6 +8,8 @@ from collections import Counter
 from collections.abc import Iterable, Iterator
 from typing import Any
 
+from anagraphe_read import Target
+
 from .record_graph import STATEMENTS, RecordGraph, Unit, is_open, unit_of
 from .records import Defect, Record, contract_of
 from .schemas import admits, contracts, links
@@ -68,6 +70,23 @@ def _nodes(node: Any, name: str = "") -> Iterator[tuple[str, Any]]:
 
 def _units(record: Record) -> list[str]:
     """Return the identifiers declared inside a record, without those of the addresses."""
+    if contract_of(record).startswith("logismos:"):
+        # A graph-backed consequence can consist of its identifier alone.
+        units = [
+            item["id"]
+            for group in ("claims", "reasonings", "objects", "posits", "moves", "segments",
+                          "consequences", "interpretations", "subordinate", "observations")
+            for item in record.get(group, [])
+            if isinstance(item, dict) and "id" in item
+        ]
+        units.extend(
+            support["id"] for claim in record.get("claims", [])
+            for support in claim.get("supports", []) if "id" in support
+        )
+        units.extend(slot["symbol"] for slot in record.get("slots", []) if "symbol" in slot)
+        if isinstance(record.get("sought"), dict) and "id" in record["sought"]:
+            units.append(record["sought"]["id"])
+        return units
     return [
         node["id"]
         for _, node in _nodes(record)
@@ -75,11 +94,68 @@ def _units(record: Record) -> list[str]:
     ]
 
 
+def _claim_target(record: Record, unit: str) -> bool:
+    """Distinguish a claim or a derived result from a support or a proof step."""
+    family = contract_of(record).split("@")[0]
+    group = "claims" if family in ("logismos:argument", "logismos:argument-graph") else "consequences"
+    return any(item.get("id") == unit for item in record.get(group, []))
+
+
+def _premise_of(reasoning: Record, graph_id: str, premise: Record) -> bool:
+    """Match a premise use by address, independent of list order and annotations."""
+    selected = Target.parse(premise)
+    for entry in reasoning.get("premises", []):
+        reference = entry.get("premise", entry) if isinstance(entry, dict) else entry
+        if isinstance(reference, str):
+            target = Target(id=graph_id, unit=reference)
+        elif isinstance(reference, dict):
+            target = Target.parse(reference)
+        else:
+            continue
+        if selected == target:
+            return True
+    return False
+
+
+def _argument_target_defects(graph: RecordGraph, record: Record) -> Defects:
+    """Check the kind required by a claim citation or a premise-specific appraisal target."""
+    claims = [entry["claim"] for entry in record.get("main_claims", []) if "claim" in entry]
+    for finding in record.get("findings", []):
+        for target in finding.get("consequence", {}).get("weakened", []):
+            if "element" in target:
+                claims.append(target["element"])
+            if "premise" in target:
+                yield Defect("type", record["id"], "a weakened claim cannot select a premise use")
+    for address in claims:
+        source = graph.records.get(address["id"])
+        if source is not None and contract_of(source).startswith("logismos:"):
+            if not _claim_target(source, address["unit"]):
+                yield Defect("type", record["id"], f"{address['unit']} is not a claim or derived result")
+    for key, target in _nodes(record):
+        if key != "target" or not isinstance(target, dict) or "premise" not in target:
+            continue
+        element = target["element"]
+        source = graph.records.get(element["id"])
+        if source is None or contract_of(source).split("@")[0] != "logismos:argument-graph":
+            yield Defect("type", record["id"], "a premise use requires a graph reasoning")
+            continue
+        reasoning = next(
+            (item for item in source.get("reasonings", []) if item.get("id") == element["unit"]),
+            None,
+        )
+        if reasoning is None:
+            yield Defect("type", record["id"], f"{element['unit']} is not a reasoning")
+        elif not _premise_of(reasoning, source["id"], target["premise"]):
+            label = target["premise"]["unit"]
+            yield Defect("type", record["id"], f"{label} is not a premise of {element['unit']}")
+
+
 def address_defects(graph: RecordGraph) -> Defects:
     """Yield the addresses that name no record read, a record of another type, or no unit."""
     for record in graph.records.values():
         if contract_of(record) not in contracts():
             continue
+        yield from _argument_target_defects(graph, record)
         for address, admitted in links(record):
             name = address["id"]
             target = graph.records.get(name)

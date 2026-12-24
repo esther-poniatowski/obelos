@@ -42,6 +42,58 @@ def test_situation_satisfies_every_rule(name: str) -> None:
     assert not check(SITUATIONS[name].values()).defects
 
 
+def test_graph_and_detail_targets_distinguish_the_reasoning_from_its_premises() -> None:
+    situation = deepcopy(SITUATIONS["resubmitted-proof"])
+    proof = situation["derivation.invented-proof"]
+    proof["_schema"] = "logismos:derivation-detail@1"
+    proof["argument"] = {"id": "argument.proof"}
+    proof["moves"][0].pop("inputs")
+    proof["moves"][0].pop("outputs")
+    proof["consequences"][0].pop("from")
+    proof["posits"] = [{"id": "uniform", "statement": "Convergence is uniform."}]
+    premise = {"id": proof["id"], "unit": "uniform"}
+    graph = {
+        "_schema": "logismos:argument-graph@1", "id": "argument.proof",
+        "claims": [{"id": "claim", "kind": "proposition", "statement": "The series converges."}],
+        "reasonings": [
+            {"id": "exchange-of-limits", "relation": "supports", "presentation": "formal",
+             "premises": [{"premise": premise, "role": "assumption", "origin": "supplied"}],
+             "conclusion": {"id": proof["id"], "unit": "limit"}},
+            {"id": "convergence", "relation": "supports",
+             "premises": [{"premise": {"id": proof["id"], "unit": "limit"}}],
+             "conclusion": {"id": proof["id"], "unit": "convergence"}},
+            {"id": "bridge", "relation": "supports", "presentation": "prose",
+             "premises": [{"premise": {"id": proof["id"], "unit": "convergence"}}],
+             "conclusion": "claim"},
+        ],
+    }
+    situation[graph["id"]] = graph
+    appraisal = situation["appraisal.proof"]
+    finding = appraisal["findings"][0]
+    assert not check(situation.values()).defects
+    finding["target"]["element"] = premise
+    assert not check(situation.values()).defects
+    finding["target"]["element"] = {"id": graph["id"], "unit": "exchange-of-limits"}
+    finding["target"]["premise"] = premise
+    finding["reasons"][0]["argument"] = {"id": graph["id"]}
+    weakened = finding["consequence"]["weakened"][0]["element"]
+    weakened.update(id=graph["id"], unit="claim")
+    assert not check(situation.values()).defects
+    finding["target"]["premise"] = {"id": proof["id"], "unit": "limit"}
+    assert any("not a premise" in d.text for d in check(situation.values()).defects)
+    finding["target"].pop("premise")
+    weakened["unit"] = "bridge"
+    assert any("not a claim" in d.text for d in check(situation.values()).defects)
+    weakened["unit"] = "claim"
+    situation["synopsis.proof"] = {
+        "_schema": "obelos:synopsis@1", "id": "synopsis.proof", "source": appraisal["source"],
+        "main_claims": [{"id": "convergence", "claim": {"id": graph["id"], "unit": "claim"}}],
+    }
+    assert not check(situation.values()).defects
+    situation["synopsis.proof"]["main_claims"][0]["claim"]["unit"] = "bridge"
+    assert any("not a claim" in d.text for d in check(situation.values()).defects)
+
+
 def test_severities_are_the_expected_ones() -> None:
     found = {key: value for s in SITUATIONS.values() for key, value in severities(s).items()}
     assert found == EXPECTED

@@ -395,8 +395,16 @@ $defs:
             $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
             required: [id, unit]
             title: Element
-            description: The claim, the support or the step of a Logismos record, or the named part of a synopsis, an approach or a nomenclature. The unit is the element, and the record is the one that declares it.
-            x-target-contract: ['logismos:argument', 'logismos:derivation', 'obelos:synopsis@1', 'obelos:approach@1', 'obelos:nomenclature@1']
+            description: Select the claim, reasoning, support, proof assumption or step under examination, or the named part of a synopsis, approach or nomenclature. Cite the record that declares the unit.
+            x-target-contract: ['logismos:argument', 'logismos:argument-graph', 'logismos:derivation', 'logismos:derivation-detail', 'obelos:synopsis@1', 'obelos:approach@1', 'obelos:nomenclature@1']
+          premise:
+            $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+            required: [id, unit]
+            title: Premise
+            description: When the element is a graph reasoning, select the premise whose use in that reasoning is at issue.
+            x-target-contract: ['logismos:argument', 'logismos:argument-graph', 'logismos:derivation', 'logismos:derivation-detail', 'logismos:evidence']
+        dependentRequired:
+          premise: [element]
       - title: Whole work
         type: object
         additionalProperties: false
@@ -499,7 +507,7 @@ $defs:
         required: [id]
         title: Argument
         description: The Logismos record that develops the reasoning, when its steps must be checked or cited one by one.
-        x-target-contract: ['logismos:argument', 'logismos:derivation']
+        x-target-contract: ['logismos:argument', 'logismos:argument-graph', 'logismos:derivation', 'logismos:derivation-detail']
   holds_reason_for:
     contains: {type: object, required: [stance], properties: {stance: {const: for}}}
   holds_reason_against:

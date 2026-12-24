@@ -110,7 +110,8 @@ A **finding** is a checked judgment on one target under one criterion:
 
 - **Identifier.**
 - **Target:** a passage, an element, or both. A control missing for one claim has no passage, so its target is the claim alone. The target is the whole work when neither applies, such as missing code.
-- **Element** (optional, inside the target): a named part of the synopsis, the approach or the nomenclature, or a claim, a support or a derivation step of the Logismos record that holds the argument of the authors. The link gives the record and the unit, such as `{id: argument.capacity, unit: support-mean-field}`.
+- **Element** (optional, inside the target): a named part of the synopsis, the approach or the nomenclature, or a claim, a reasoning, a support, a proof assumption or a step of the Logismos record that holds the argument of the authors. The link gives the record and the unit, such as `{id: argument.capacity, unit: support-mean-field}`.
+- **Premise** (optional, inside the target). When the element names a graph reasoning, this address selects a premise used in that reasoning. For example, `element: {id: argument.capacity, unit: bound}` and `premise: {id: argument.capacity, unit: independence}` locate the use of independence in the inference of the bound. A finding on independence itself cites that claim alone.
 - **Criterion** and **criterion status:** the status holds for this target alone, with the value `met`, `not-met` or `undecided`.
 - **Reasons:** the justification of the status, described below.
 - **Consequence:** the effect of the finding, absent for the status `met`. The field `statement` describes the effect on the claims and on the decision. The field `weakened` lists the claims that lose at least one support, and the contributions that lose their novelty or their value. An empty list states that the finding weakens none.

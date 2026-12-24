@@ -121,7 +121,7 @@ properties:
           required: [id, unit]
           title: Linked claim
           description: The claim of a Logismos record, where the record is the argument and the unit is the claim.
-          x-target-contract: ['logismos:argument']
+          x-target-contract: ['logismos:argument', 'logismos:argument-graph']
   dropped:
     title: Dropped parts
     description: The named parts stated for an earlier version that this version no longer holds.
