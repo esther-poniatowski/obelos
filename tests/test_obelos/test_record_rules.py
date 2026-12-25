@@ -94,6 +94,59 @@ def test_graph_and_detail_targets_distinguish_the_reasoning_from_its_premises() 
     assert any("not a claim" in d.text for d in check(situation.values()).defects)
 
 
+@pytest.mark.parametrize("contract", ["argument", "argument-graph"])
+def test_claim_criteria_follow_the_recorded_support(contract: str) -> None:
+    situation = deepcopy(SITUATIONS["resubmitted-proof"])
+    criterion = situation["criteria.proof"]["criteria"][0]
+    criterion["object"]["support_types"] = ["numerical"]
+    appraisal = situation["appraisal.proof"]
+    finding = appraisal["findings"][0]
+    address = {"id": "argument.study", "unit": "result"}
+    finding["target"]["element"] = address
+    claim = {"id": "result", "statement": "The estimate converges."}
+    argument = {"_schema": f"logismos:{contract}@1", "id": address["id"], "claims": [claim]}
+    situation[argument["id"]] = argument
+    if contract == "argument":
+        support = {"id": "basis", "type": "empirical", "inputs": [{"citation": {"source": "Table 1"}}]}
+        claim["supports"] = [support]
+        type_key = "type"
+    else:
+        claim["kind"] = "proposition"
+        argument["claims"].append({"id": "data", "kind": "measurement", "statement": "Data."})
+        support = {"id": "basis", "method": "empirical", "relation": "supports",
+                   "premises": ["data"], "conclusion": "result"}
+        argument["reasonings"] = [support, {**support, "id": "test", "relation": "tests",
+                                            "method": "numerical"}]
+        type_key = "method"
+
+    defects = check(situation.values()).defects
+    assert any(d.rule == "criterion" and "empirical" in d.text for d in defects), defects
+    support[type_key] = "numerical"
+    assert not check(situation.values()).defects
+    criterion["object"]["support_types"] = ["empirical"]
+    assert any(d.rule == "criterion" for d in check(situation.values()).defects)
+    support[type_key] = "empirical"
+    assert not check(situation.values()).defects
+    del support[type_key]
+    assert not check(situation.values()).defects
+
+    support[type_key] = "empirical"
+    other = {**support, "id": "simulation", type_key: "numerical"}
+    if contract == "argument":
+        claim["supports"].append(other)
+    else:
+        other["conclusion"] = address
+        argument["reasonings"].append(other)
+    criterion["object"]["support_types"] = ["numerical"]
+    assert not check(situation.values()).defects
+    finding["target"]["element"] = {"id": argument["id"], "unit": "basis"}
+    assert any(d.rule == "criterion" for d in check(situation.values()).defects)
+    finding["target"]["element"]["unit"] = "simulation"
+    assert not check(situation.values()).defects
+    del finding["target"]["element"]
+    assert not check(situation.values()).defects
+
+
 def test_severities_are_the_expected_ones() -> None:
     found = {key: value for s in SITUATIONS.values() for key, value in severities(s).items()}
     assert found == EXPECTED

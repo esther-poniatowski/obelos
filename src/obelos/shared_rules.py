@@ -23,7 +23,7 @@ RULES = {
     "component": "A component of an approach uses other components of the same version.",
     "finding": "A finding cited by its name alone belongs to the same file.",
     "question": "A finding depends on open questions of the same file.",
-    "criterion": "A criterion belongs to the mandate, and a grade to its scale.",
+    "criterion": "A criterion belongs to the mandate and applies to the target, and a grade belongs to its scale.",
     "weakened": "A weakened part of a statement is a main claim or a contribution.",
     "result": "The result of a criterion cites each open finding under this criterion.",
     "follow-up": "Each point left open by the previous appraisal has a status.",
@@ -287,6 +287,37 @@ def _statements(graph: RecordGraph) -> Defects:
 # --- Appraisals -----------------------------------------------------------------------------------
 
 
+def _support_types(record: Record, unit: str) -> set[str]:
+    """Read the named support or the positive supports of the named claim.
+
+    A passage alone, an untyped support or a proof step without a recorded
+    method leaves applicability to the evaluator.
+    """
+    family = contract_of(record).split("@")[0]
+    if family == "logismos:argument":
+        for claim in record["claims"]:
+            supports = claim.get("supports", [])
+            if claim.get("id") == unit:
+                return {s["type"] for s in supports if "type" in s}
+            for support in supports:
+                if support.get("id") == unit and "type" in support:
+                    return {support["type"]}
+    if family == "logismos:argument-graph":
+        types = set()
+        for reasoning in record["reasonings"]:
+            if reasoning["relation"] != "supports" or "method" not in reasoning:
+                continue
+            if reasoning["id"] == unit:
+                return {reasoning["method"]}
+            conclusion = reasoning["conclusion"]
+            if isinstance(conclusion, str):
+                conclusion = {"id": record["id"], "unit": conclusion}
+            if Target.parse(conclusion) == Target(id=record["id"], unit=unit):
+                types.add(reasoning["method"])
+        return types
+    return set()
+
+
 def _file(graph: RecordGraph, file: Record) -> Defects:
     """Check the findings of one file, and the entries that cite them by their names."""
     findings = {finding["id"]: finding for finding in file.get("findings", [])}
@@ -305,6 +336,16 @@ def _file(graph: RecordGraph, file: Record) -> Defects:
         if finding["criterion"] not in selected:
             text = f"the mandate does not select {finding["criterion"]}"
             yield Defect("criterion", file["id"], text)
+        elif (element := finding["target"].get("element")) is not None:
+            required = selected[finding["criterion"]]["object"].get("support_types")
+            if required:
+                actual = _support_types(graph.get(element), element["unit"])
+                if actual and actual.isdisjoint(required):
+                    text = (
+                        f"{finding['criterion']} requires {', '.join(required)} support, "
+                        f"but {element['unit']} has {', '.join(sorted(actual))} support"
+                    )
+                    yield Defect("criterion", file["id"], text)
         for unit in weakened_parts(graph, finding):
             part = stated.get(unit.name)
             if part is None or part.record != unit.record:
