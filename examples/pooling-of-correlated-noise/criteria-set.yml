@@ -25,6 +25,7 @@ criteria:
   - id: new-main-result
     condition: No earlier publication states the main result.
     object: {unit: work}
+    cites_prior_work: true
     test: Search the literature for the main result and for its special cases.
     origin: evaluator
   - id: code-availability

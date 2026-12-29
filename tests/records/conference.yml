@@ -142,7 +142,7 @@ changes:
   findings:
   - id: appraisal.conference.first
     unit: unknown-tuning-budget
-  role: condition
+  role: blocking
 answers:
 - field: weaknesses
   comments:
@@ -219,4 +219,4 @@ changes:
   findings:
   - id: appraisal.conference.after-reply
     unit: article-omits-tuning-budget
-  role: correction
+  role: non-blocking

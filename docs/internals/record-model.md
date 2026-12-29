@@ -64,9 +64,11 @@ The **criteria set** defines each criterion with these fields:
 - **Identifier:** a descriptive name, such as `controlled-approximations`.
 - **Condition:** one sentence that is true of a work that satisfies the criterion. A topic such as "novelty" is not a condition, whereas "No earlier publication states the main result" is one.
 - **Object:** the unit to which the condition applies, either the whole work or each claim. For a claim, the field can name the types of support concerned, such as analytical or empirical.
+- **Prior work** (optional): the key `cites_prior_work: true` requires each finding that the criterion is not met to cite another work among its reasons against the target. A criterion of novelty sets it, because only an earlier work shows that a result is not new.
 - **Test:** the examination that establishes whether the condition holds, such as the comparison of a result with a known limit.
 - **Origin:** the guideline or the venue page that states the criterion, or the evaluator who wrote it.
 - **Scale** (optional): the ordered grades of a criterion that admits degrees, each with its definition, the label given by the origin of the criterion, or both.
+
 
 The **mandate** selects criteria and states their role in the decision:
 
@@ -135,6 +137,10 @@ A finding can hold reasons of both stances. A rebuttal of the authors' claim is 
 
 A **criterion result** gives the status of one criterion for the whole work, or its grade, and names the findings behind it. A result without a finding states its reason, as for the values `not-assessed` and `not-applicable`. A result cites each open finding under its criterion. A result `met` that cites such a finding also states its reason.
 
+### Overview
+
+The **overview** gives the judgment of the evaluator on each main claim or contribution of the synopsis, or on the whole work, such as its exposition. Each entry states which parts of its target hold and which fail, and names its key findings, under `findings` for the findings of the main file and under `linked_findings` for those of part files and earlier appraisals. Without key findings, a report cites the open findings that weaken the target. The overview belongs to the main file, beside the criterion results and the outcome, whereas part files hold findings only.
+
 ### Follow-up of an earlier appraisal
 
 An appraisal of a later version, or of the same version after a reply, names the earlier appraisal under `previous`. The field `follow_up` then gives a status to each point left open: each finding `not-met` or `undecided`, each question without an answer, and each concern not yet checked. An entry names its point by an address under `point`, and the earlier appraisal declares the type of the point. [ADR 0004](../adr/0004-appraisal-across-versions.md) defines the statuses. A comment by another evaluator can receive a status as well.
@@ -156,7 +162,9 @@ Three records describe a review requested by a journal, a conference or a fundin
 | Assignment | the venue, the submission, and the expertise and the competing interests of the reviewer |
 | Round | the appraisal made for this round, the requests of the venue, the changes asked of the authors, and the answers to the report form |
 
-The evaluator gives each change that removes a defect a role, `condition` or `correction`, and the severity of the defect follows from this role. These records hold only what the reviewer judges, requests or must do. [ADR 0003](../adr/0003-peer-review-records.md) defines the fields, the severity and the checks before the submission.
+The evaluator gives each change that removes a defect a role, `blocking` or `non-blocking`, and the severity of the defect follows from this role. These records hold only what the reviewer judges, requests or must do. [ADR 0003](../adr/0003-peer-review-records.md) defines the fields, the severity and the checks before the submission.
+
+The round also describes how the report reaches the venue. Its documents, such as an assessment typeset as a PDF, list their sections in order. Each section selects its content, such as the overview, the findings of some severities, the optional additions or the changes that cite references, and groups its findings by themes that the evaluator names or by the claims that they weaken. An answer uploads each document as a file, in a field of the form that receives files, and the messages exchanged outside the form are listed under `correspondence`. [ADR 0006](../adr/0006-report-documents-and-overview.md) defines these fields and the effect of a finding on the claims beside its severity.
 
 ## Example
 

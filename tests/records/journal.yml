@@ -19,9 +19,13 @@ practices:
   conditions: Only for the language of the report.
 - act: involve-another-reviewer
   permission: unstated
+identity_transparency: single-anonymized
 competing_interests:
   actions:
   - Report each interest to the editor.
+misconduct:
+  actions:
+  - Report the suspicion to the editor alone, and contact no author.
 earlier_reviews: assess
 requests_changes: true
 report_form:
@@ -45,6 +49,13 @@ report_form:
   - Minor revision
   - Major revision
   - Reject
+- id: attachments
+  label: Attachments
+  files: true
+  constraints: PDF files only. The field of the comments displays no mathematics.
+  readers:
+  - reader: authors
+  - reader: organizers
 ---
 _schema: obelos:assignment@1
 id: assignment.pooling
@@ -75,25 +86,25 @@ changes:
     unit: neglected-covariances-at-large-size
   - id: appraisal.pooling-of-correlated-noise
     unit: lower-bound-on-variance
-  role: condition
+  role: blocking
 - id: compare-with-earlier-work
   change: Compare the corrected result with the analysis of 1994.
   findings:
   - id: appraisal.pooling-of-correlated-noise
     unit: earlier-results-on-pooling
-  role: condition
+  role: non-blocking
 - id: define-uncertainty
   change: Define the value after the sign ±.
   findings:
   - id: appraisal.pooling-of-correlated-noise
     unit: undefined-sampling-error
-  role: correction
+  role: non-blocking
 - id: publish-code
   change: Publish the code.
   findings:
   - id: appraisal.pooling-of-correlated-noise
     unit: code-on-request-only
-  role: correction
+  role: non-blocking
 - id: show-larger-populations
   change: Simulate 200 neurons.
   target:
@@ -256,9 +267,26 @@ results:
 - criterion: recoverable-parameters
   criterion_status: not-applicable
   reason: No model is fitted.
+overview:
+- id: restricted-claim
+  target:
+    element:
+      id: synopsis.pooling.revised
+      unit: variance-decreases-in-small-populations
+  statement: The restricted claim is correct, but the abstract still states the general claim.
+  findings:
+  - claim-restricted-to-small-populations
+  - abstract-keeps-the-general-claim
+- id: novelty
+  target:
+    whole_work: true
+  statement: The statement of novelty still ignores the analysis of 1994.
+  linked_findings:
+  - id: appraisal.pooling-of-correlated-noise
+    unit: earlier-results-on-pooling
 outcome:
-  conclusion: The evaluator advises publication only after the comparison with the earlier analysis.
-  reason: The restricted claim is correct, but the statement of novelty remains false.
+  conclusion: The evaluator advises publication after the correction of the abstract and of the statement of novelty.
+  reason: The restricted claim is correct. The abstract and the statement of novelty need corrections, on which the advice does not depend.
 ---
 _schema: obelos:round@1
 id: round.pooling.second
@@ -269,30 +297,67 @@ appraisal:
 materials:
 - type: author-response
   location: Invented reply
+correspondence:
+- location: Invented message of 2027-03-02
+  subject: Acceptance of the second round
 changes:
 - id: correct-abstract
   change: State the restriction in the abstract.
   findings:
   - id: appraisal.pooling.revised
     unit: abstract-keeps-the-general-claim
-  role: correction
+  role: non-blocking
 - id: correct-novelty
   change: Correct the sentence on novelty.
   findings:
   - id: appraisal.pooling-of-correlated-noise
     unit: earlier-results-on-pooling
-  role: condition
+  role: non-blocking
+- id: cite-earlier-analysis
+  change: Cite the analysis of 1994 beside the statement of novelty.
+  target:
+    passage: statement-of-novelty
+  benefit: The readers could compare the two results.
+  references:
+  - Invented, A. (1994). Pooling of correlated responses. Invented Journal of Neural Theory, 3, 1-20.
+documents:
+- id: assessment
+  title: Assessment
+  sections:
+  - id: overview
+    title: Overview
+    content: overview
+  - id: remaining-issues
+    title: Remaining issues
+    content: findings
+    severities:
+    - minor
+    grouping: themes
+    themes:
+    - id: novelty
+      title: Novelty of the result
+      findings:
+      - id: appraisal.pooling-of-correlated-noise
+        unit: earlier-results-on-pooling
+    - id: abstract
+      title: Statement of the claim in the abstract
+      findings:
+      - id: appraisal.pooling.revised
+        unit: abstract-keeps-the-general-claim
+  - id: suggested-literature
+    title: Suggested literature
+    content: literature
 answers:
 - field: comments-to-authors
-  text: The main claim is now correct. The code and the uncertainty raise no further question.
+  text: The main claim is now correct. The attached assessment states the remaining issues.
   comments:
   - id: abstract
     text: The abstract keeps the general claim.
     changes:
     - correct-abstract
-  - id: novelty
-    text: The sentence on novelty is unchanged.
-    changes:
-    - correct-novelty
+- field: attachments
+  files:
+  - location: Invented file assessment.pdf
+    document: assessment
 - field: recommendation
-  option: Major revision
+  option: Minor revision

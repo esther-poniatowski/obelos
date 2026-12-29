@@ -24,10 +24,12 @@ RULES = {
     "finding": "A finding cited by its name alone belongs to the same file.",
     "question": "A finding depends on open questions of the same file.",
     "criterion": "A criterion belongs to the mandate and applies to the target, and a grade belongs to its scale.",
+    "prior-work": "A finding that a criterion on earlier work is not met cites another work.",
     "weakened": "A weakened part of a statement is a main claim or a contribution.",
     "result": "The result of a criterion cites each open finding under this criterion.",
     "follow-up": "Each point left open by the previous appraisal has a status.",
     "status": "The status of a point agrees with the findings that justify it.",
+    "overview": "An overview entry judges a part of the statement of its version, or the work.",
 }
 
 Defects = Iterator[Defect]
@@ -46,6 +48,7 @@ def relation_defects(graph: RecordGraph) -> Defects:
             yield from _identifiers(graph, appraisal)
             yield from _carried_points(graph, appraisal)
             yield from _results(graph, appraisal)
+            yield from _overview(graph, appraisal)
 
 
 def repeated(values: Iterable[str]) -> list[str]:
@@ -185,10 +188,10 @@ def type_defects(
 
 
 def linked_finding_defects(graph: RecordGraph) -> Defects:
-    """Yield the results that cite under `linked_findings` a unit of another type."""
+    """Yield the results and the overview entries that cite under `linked_findings` another unit."""
     for appraisal in graph.of("appraisal"):
-        for result in appraisal.get("results", []):
-            yield from type_defects(graph, appraisal, result.get("linked_findings", []), "finding")
+        for entry in [*appraisal.get("results", []), *appraisal.get("overview", [])]:
+            yield from type_defects(graph, appraisal, entry.get("linked_findings", []), "finding")
 
 
 # --- History --------------------------------------------------------------------------------------
@@ -324,7 +327,7 @@ def _file(graph: RecordGraph, file: Record) -> Defects:
     main = graph.main_file(file)
     selected = _selected_criteria(graph, graph.get(main["mandate"]))
     stated = graph.statement(graph.get(main["source"]), "synopsis")
-    for section in ("concerns", "questions", "results", "follow_up"):
+    for section in ("concerns", "questions", "results", "overview", "follow_up"):
         for item in file.get(section, []):
             for name in set(item.get("findings", [])) - set(findings):
                 yield Defect("finding", file["id"], f"{name} is not a finding of this file")
@@ -346,12 +349,29 @@ def _file(graph: RecordGraph, file: Record) -> Defects:
                         f"but {element['unit']} has {', '.join(sorted(actual))} support"
                     )
                     yield Defect("criterion", file["id"], text)
+        if finding["criterion"] in selected and _lacks_prior_work(
+            selected[finding["criterion"]], finding
+        ):
+            text = f"{finding['id']} finds {finding['criterion']} not met, but cites no other work"
+            yield Defect("prior-work", file["id"], text)
         for unit in weakened_parts(graph, finding):
             part = stated.get(unit.name)
             if part is None or part.record != unit.record:
                 yield Defect("weakened", file["id"], f"{unit.name} is not a claim of this version")
     for entry in file.get("follow_up", []):
         yield from _status(graph, file, entry, findings)
+
+
+def _lacks_prior_work(criterion: Record, finding: Record) -> bool:
+    """Return whether an unmet criterion on earlier work has no reason against that cites a work."""
+    if not criterion.get("cites_prior_work") or finding["criterion_status"] != "not-met":
+        return False
+    return not any(
+        "work" in evidence
+        for reason in finding["reasons"]
+        if reason["stance"] == "against"
+        for evidence in reason["evidence"]
+    )
 
 
 def weakened_parts(graph: RecordGraph, finding: Record) -> list[Unit]:
@@ -425,6 +445,19 @@ def _carried_points(graph: RecordGraph, appraisal: Record) -> Defects:
             yield Defect(
                 "follow-up", appraisal["id"], f"the {point.kind} {point.name} has no status"
             )
+
+
+def _overview(graph: RecordGraph, appraisal: Record) -> Defects:
+    """Yield the overview entries that judge a part absent from the statement of the version."""
+    stated = graph.statement(graph.get(appraisal["source"]), "synopsis")
+    for entry in appraisal.get("overview", []):
+        element = entry["target"].get("element")
+        if element is None:
+            continue
+        part = stated.get(element["unit"])
+        if part is None or part.record != element["id"]:
+            text = f"{entry["id"]} judges {element["unit"]}, which is not a part of this version"
+            yield Defect("overview", appraisal["id"], text)
 
 
 def _results(graph: RecordGraph, appraisal: Record) -> Defects:

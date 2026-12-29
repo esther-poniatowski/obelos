@@ -14,3 +14,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Command `obelos check`, which validates the records and displays the severity of each open finding.
 - Example of a complete evaluation, the review of an invented manuscript.
 - Approach and nomenclature of three published studies.
+- Documents of a report in the round, with their sections, the files that answers upload and the messages outside the form; references of a change; overview of an appraisal; a note for a major finding that weakens no claim.
+- Identity transparency of a venue, with a check that the source names no author at a double- or triple-anonymized venue; actions required of a reviewer who suspects misconduct.
+- Criteria on prior work, with a check that a finding of an unmet criterion of this kind cites another work.
+
+### Changed
+
+- The roles of a change are `blocking` and `non-blocking`, in place of `condition` and `correction`.
+- The decisive findings of a round are listed under `fatal_flaws`, in place of `without_remedy`.

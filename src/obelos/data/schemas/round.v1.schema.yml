@@ -53,6 +53,25 @@ properties:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
           title: Location
           description: The link or the file that holds the document.
+  correspondence:
+    title: Correspondence
+    description: The messages exchanged with the venue outside the report form, such as the acceptance of the invitation or a request for a later deadline.
+    type: array
+    minItems: 1
+    items:
+      title: Message
+      type: object
+      additionalProperties: false
+      required: [location]
+      properties:
+        location:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Location
+          description: The link or the file that holds the message or its thread.
+        subject:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Subject
+          description: What the message settles, in one line.
   requests:
     title: Requests
     description: The points that the venue asks this reviewer to examine.
@@ -116,21 +135,31 @@ properties:
           title: Role
           description: The weight of the change in the advice of the evaluator. The role fixes the severity of the findings cited.
           oneOf:
-            - {const: condition, description: 'The favorable advice of the evaluator depends on the change, so the defect is major.'}
-            - {const: correction, description: 'The authors must correct the text, but the advice does not depend on it, so the defect is minor.'}
+            - {const: blocking, description: 'The favorable advice of the evaluator depends on the change, so the defect is major.'}
+            - {const: non-blocking, description: 'The evaluator asks for the change, but the advice does not depend on it, so the defect is minor.'}
         target:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/$defs/target
         benefit:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
           title: Benefit
           description: The improvement that an optional addition would bring.
-  without_remedy:
-    title: Findings without remedy
-    description: The findings that no change within the approach of the work removes. These defects are decisive.
+        references:
+          title: References
+          description: The works that the change asks the authors to cite or to discuss. An optional addition with references suggests literature.
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+            title: Reference
+            description: The full citation of the work, or its citation key.
+  fatal_flaws:
+    title: Fatal flaws
+    description: The findings whose defect no revision within the approach of the work corrects. These defects are decisive.
     type: array
     minItems: 1
     items:
-      title: Finding without remedy
+      title: Fatal flaw
       type: object
       additionalProperties: false
       required: [finding, argument]
@@ -158,6 +187,37 @@ properties:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
           title: Reason
           description: The reason for the omission.
+  documents:
+    title: Documents
+    description: The documents of the report that answers upload as files, each with its sections in the order of the document.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Document
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, title, sections]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Identifier
+          description: A descriptive name of the document.
+        title:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Title
+          description: The title printed on the document.
+        sections:
+          title: Sections
+          description: The sections of the document, in their order. Each section selects its content and groups it on its own.
+          type: array
+          minItems: 1
+          x-rules:
+            - {check: unique-by, key: id}
+          items:
+            $ref: '#/$defs/section'
   answers:
     title: Answers
     description: The answers to the fields of the report form of the venue.
@@ -174,8 +234,9 @@ properties:
         - required: [option]
         - required: [text]
         - required: [comments]
+        - required: [files]
       if: {required: [option]}
-      then: {properties: {text: false, comments: false}}
+      then: {properties: {text: false, comments: false, files: false}}
       properties:
         field:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
@@ -189,6 +250,26 @@ properties:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
           title: Text
           description: The text that answers the field, or that precedes the comments.
+        files:
+          title: Files
+          description: The files uploaded in the field, for a field that receives files.
+          type: array
+          minItems: 1
+          items:
+            title: File
+            type: object
+            additionalProperties: false
+            required: [location]
+            properties:
+              location:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Location
+                description: The file uploaded, or the link to it.
+              document:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+                title: Document
+                description: The document of this round that the file holds.
+                x-units: [documents]
         comments:
           title: Comments
           description: The comments, ordered by the rank that the evaluator gives to them.
@@ -262,6 +343,113 @@ properties:
         title: Receipt
         description: The link or the file of the confirmation.
 $defs:
+  section:
+    title: Section
+    description: A section of a document of the report, with the content that it selects and the grouping of that content.
+    type: object
+    x-identifier: id
+    additionalProperties: false
+    required: [id, content]
+    allOf:
+      - if: {properties: {content: {const: findings}}}
+        then:
+          not: {required: [severities, findings]}
+        else:
+          properties: {severities: false, findings: false, grouping: false, themes: false}
+      - if: {required: [grouping], properties: {grouping: {const: themes}}}
+        then: {required: [themes]}
+        else: {properties: {themes: false}}
+      - if: {properties: {content: {const: argument}}}
+        then: {required: [argument]}
+        else: {properties: {argument: false}}
+      - if: {properties: {content: {const: text}}}
+        then: {required: [text]}
+    properties:
+      id:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+        title: Identifier
+        description: A descriptive name of the section.
+      title:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        title: Title
+        description: The heading of the section. Absent for a section without heading.
+      content:
+        title: Content
+        description: What the section presents.
+        oneOf:
+          - {const: text, description: The text of this section alone.}
+          - {const: overview, description: 'The overview of the appraisal, one entry per main claim or for the whole work.'}
+          - {const: findings, description: 'Findings of the appraisal, each with the changes that cite it.'}
+          - {const: additions, description: The optional additions without references.}
+          - {const: literature, description: The changes that cite references.}
+          - {const: argument, description: 'The argument of a Logismos record, under the labels that the other sections cite.'}
+      text:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Text
+        description: A text written for the section, printed before its content.
+      severities:
+        title: Severities
+        description: The severities of the open findings selected. Absent, with no list of findings, when the section selects every open finding that the round does not omit. A finding that satisfies its criterion, such as a strength, is selected by name only.
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          oneOf:
+            - {const: decisive, description: Findings listed under fatal_flaws.}
+            - {const: major, description: Findings cited by a change with the role blocking.}
+            - {const: minor, description: Findings cited only by changes with the role non-blocking.}
+            - {const: none, description: 'Open findings that no change and no argument concern, at a venue that requests no changes.'}
+      findings:
+        title: Findings
+        description: The findings selected, in their order, in place of a selection by severity.
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          $ref: '#/$defs/unit_of_an_appraisal'
+      grouping:
+        title: Grouping
+        description: How the section groups the findings that it selects. Absent, the findings follow the order of the appraisal.
+        oneOf:
+          - {const: themes, description: The findings follow the themes named under themes.}
+          - {const: concern, description: 'The findings are grouped by the claim that they weaken, and the findings that weaken no claim by the kind of part that their target names, such as a term or a symbol.'}
+      themes:
+        title: Themes
+        description: The groups of findings, in their order, each with its title.
+        type: array
+        minItems: 1
+        x-rules:
+          - {check: unique-by, key: id}
+        items:
+          title: Theme
+          type: object
+          x-identifier: id
+          additionalProperties: false
+          required: [id, title, findings]
+          properties:
+            id:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+              title: Identifier
+              description: A descriptive name of the theme.
+            title:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+              title: Title
+              description: The heading of the theme.
+            findings:
+              title: Findings
+              description: The findings of the theme, in their order.
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items:
+                $ref: '#/$defs/unit_of_an_appraisal'
+      argument:
+        $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+        required: [id]
+        properties: {unit: false}
+        title: Argument
+        description: The Logismos record whose argument the section presents.
+        x-target-contract: ['logismos:argument', 'logismos:argument-graph']
   unit_of_an_appraisal:
     $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
     required: [id, unit]

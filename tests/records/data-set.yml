@@ -90,10 +90,10 @@ id: round.data-set
 assignment: {id: assignment.data-set}
 appraisal: {id: appraisal.data-set}
 changes:
-  - {id: replace-clipped-recordings, role: condition, change: "Replace the clipped recordings, or remove them.", findings: [{id: appraisal.data-set, unit: half-of-traces-clipped}]}
-  - {id: complete-protocol, role: condition, change: "Give the electrodes and the filters.", findings: [{id: appraisal.data-set.methods, unit: protocol-cannot-be-followed}]}
-  - {id: correct-date, role: correction, change: "Correct the date.", findings: [{id: appraisal.data-set, unit: wrong-date-in-caption}]}
-  - {id: add-error-bars, role: correction, change: "Show the variability of the last replicate.", findings: [{id: appraisal.data-set.methods, unit: no-error-bars-in-replicate-panel}]}
+  - {id: replace-clipped-recordings, role: blocking, change: "Replace the clipped recordings, or remove them.", findings: [{id: appraisal.data-set, unit: half-of-traces-clipped}]}
+  - {id: complete-protocol, role: blocking, change: "Give the electrodes and the filters.", findings: [{id: appraisal.data-set.methods, unit: protocol-cannot-be-followed}]}
+  - {id: correct-date, role: non-blocking, change: "Correct the date.", findings: [{id: appraisal.data-set, unit: wrong-date-in-caption}]}
+  - {id: add-error-bars, role: non-blocking, change: "Show the variability of the last replicate.", findings: [{id: appraisal.data-set.methods, unit: no-error-bars-in-replicate-panel}]}
 omitted: [{point: {id: appraisal.data-set, unit: drift-of-electrodes}, reason: "The files do not allow a check of the drift."}]
 answers:
   - field: report

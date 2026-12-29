@@ -33,12 +33,14 @@ def test_usage_error_exits_two(arguments: list[str]) -> None:
 def test_check_displays_outcome_option_and_severities() -> None:
     result = runner.invoke(app, ["check", str(JOURNAL_EXAMPLE), str(RECORDS / "journal.yml")])
     assert result.exit_code == 0, result.output
-    second = result.stdout[result.stdout.index("appraisal.pooling.revised\n") :]
-    assert "Outcome: The evaluator advises publication only after the comparison" in second
-    assert "Recommendation: Major revision" in second
-    lines = [line.split() for line in second.splitlines()]
-    assert lines.index(["major", "earlier-results-on-pooling"]) < lines.index(
-        ["minor", "abstract-keeps-the-general-claim"]
+    index = result.stdout.index("appraisal.pooling.revised\n")
+    first, second = result.stdout[:index], result.stdout[index:]
+    assert "Outcome: The evaluator advises publication after the correction" in second
+    assert "Recommendation: Minor revision" in second
+    assert ["minor", "earlier-results-on-pooling"] in [line.split() for line in second.splitlines()]
+    lines = [line.split() for line in first.splitlines()]
+    assert lines.index(["major", "lower-bound-on-variance"]) < lines.index(
+        ["minor", "earlier-results-on-pooling"]
     )
     assert result.stdout.endswith("No defects found.\n")
 

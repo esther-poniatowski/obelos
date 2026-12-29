@@ -59,6 +59,16 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda r: r["report_form"][0]["readers"][0].update(reader="everyone"),
         "$.report_form[0].readers[0].reader",
     ),
+    "unknown-identity-transparency": (
+        "venue",
+        lambda r: r.update(identity_transparency="open"),
+        "$.identity_transparency",
+    ),
+    "misconduct-without-actions": (
+        "venue",
+        lambda r: r["misconduct"].pop("actions"),
+        "$.misconduct",
+    ),
     "interests-not-stated": ("assignment", lambda r: r.pop("competing_interests"), "$"),
     "interest-without-relation": (
         "assignment",
@@ -70,7 +80,7 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "unknown-role": ("round", _change("restrict-claim", role="required"), "$.changes[0].role"),
     "addition-with-role": (
         "round",
-        _change("show-larger-populations", role="correction"),
+        _change("show-larger-populations", role="non-blocking"),
         "$.changes[4]",
     ),
     "omission-without-reason": (

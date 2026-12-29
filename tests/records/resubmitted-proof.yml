@@ -135,7 +135,7 @@ appraisal:
 materials:
 - type: earlier-report
   location: Invented system
-without_remedy:
+fatal_flaws:
 - finding:
     id: appraisal.proof
     unit: unjustified-exchange

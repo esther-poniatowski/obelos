@@ -234,6 +234,11 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda r: r["criteria"][1]["object"].update(support_types=["numerical"]),
         "$.criteria[1].object",
     ),
+    "prior-work-requirement-as-text": (
+        "criteria-set",
+        lambda r: r["criteria"][1].update(cites_prior_work="yes"),
+        "$.criteria[1].cites_prior_work",
+    ),
     "scale-of-one-grade": (
         "criteria-set",
         lambda r: r["criteria"][1].update(scale=SCALE[:1]),

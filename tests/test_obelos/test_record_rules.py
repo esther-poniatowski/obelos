@@ -147,6 +147,14 @@ def test_claim_criteria_follow_the_recorded_support(contract: str) -> None:
     assert not check(situation.values()).defects
 
 
+def test_only_a_criterion_on_earlier_work_requires_another_work() -> None:
+    situation = deepcopy(SITUATIONS["journal"])
+    _finding(situation, FIRST, "earlier-results-on-pooling")["reasons"].pop()
+    criterion = _item(situation["criteria.theory-with-simulations"]["criteria"], "new-main-result")
+    del criterion["cites_prior_work"]
+    assert not any(d.rule == "prior-work" for d in check(situation.values()).defects)
+
+
 def test_severities_are_the_expected_ones() -> None:
     found = {key: value for s in SITUATIONS.values() for key, value in severities(s).items()}
     assert found == EXPECTED
@@ -171,8 +179,19 @@ def test_notes_name_the_doubtful_points() -> None:
         name: [note.text for note in check(situation.values()).notes]
         for name, situation in SITUATIONS.items()
     }
-    assert {name for name, messages in found.items() if messages} == {"data-set", "theorem"}
-    assert "no-error-bars-in-replicate-panel removes a support" in found["data-set"][0]
+    assert {name for name, messages in found.items() if messages} == {
+        "data-set",
+        "journal",
+        "theorem",
+    }
+    assert found["journal"] == 2 * [
+        "earlier-results-on-pooling removes a support, but is only minor"
+    ]
+    assert found["data-set"] == [
+        "half-of-traces-clipped is major, but weakens no claim",
+        "no-error-bars-in-replicate-panel removes a support, but is only minor",
+        "protocol-cannot-be-followed is major, but weakens no claim",
+    ]
     assert "wrong-sign-in-second-term weakens only claims dropped" in found["theorem"][0]
 
 
@@ -216,6 +235,15 @@ def _comments(situation: Situation, round_: str) -> Any:
     return next(a["comments"] for a in situation[round_]["answers"] if "comments" in a)
 
 
+def _answer(situation: Situation, round_: str, field: str) -> Any:
+    return next(a for a in situation[round_]["answers"] if a["field"] == field)
+
+
+def _section(situation: Situation, name: str) -> Any:
+    document = _item(situation[SECOND_ROUND]["documents"], "assessment")
+    return _item(document["sections"], name)
+
+
 def _add_copy(situation: Situation, original: str, name: str, **fields: Any) -> None:
     situation[name] = {**deepcopy(situation[original]), "id": name, **fields}
 
@@ -235,9 +263,14 @@ def _link_an_earlier_review(s: Situation) -> None:
     s["appraisal.grant"]["previous"] = {"id": "appraisal.grant.earlier"}
 
 
+def _name_hidden_authors(s: Situation, transparency: str = "double-anonymized") -> None:
+    s["venue.invented-journal"]["identity_transparency"] = transparency
+    s["source.pooling-of-correlated-noise.revised"]["authors"] = ["Invented Author"]
+
+
 def _request_a_change_from_applicants(s: Situation) -> None:
     finding = {"id": "appraisal.grant", "unit": "no-test-of-second-objective"}
-    change = {"id": "add-test", "change": "Add a test.", "role": "condition", "findings": [finding]}
+    change = {"id": "add-test", "change": "Add a test.", "role": "blocking", "findings": [finding]}
     s["round.grant"]["changes"] = [change]
     _comments(s, "round.grant")[0]["changes"] = ["add-test"]
 
@@ -253,8 +286,8 @@ def _drop_a_defect_of_the_part_file(s: Situation) -> None:
 
 
 def _hide_a_criticism(s: Situation) -> None:
-    comment = _comments(s, SECOND_ROUND).pop()
-    s[SECOND_ROUND]["answers"].append({"field": "comments-to-editor", "comments": [comment]})
+    comment = _comments(s, FIRST_ROUND).pop(0)
+    _answer(s, FIRST_ROUND, "comments-to-editor")["comments"].append(comment)
 
 
 def _show_a_defect_without_change(s: Situation) -> None:
@@ -331,10 +364,10 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "question-cited-as-a-finding": ("journal", _cite_a_question_as_a_finding, "type"),
     "finding-cited-as-a-question": ("journal", _cite_a_finding_as_a_question, "type"),
     "question-linked-to-a-result": ("journal", _link_a_question_to_a_result, "type"),
-    "concern-without-remedy": (
+    "concern-as-a-fatal-flaw": (
         "data-set",
         lambda s: s[DATA_ROUND].update(
-            without_remedy=[
+            fatal_flaws=[
                 {"finding": {"id": DATA, "unit": "drift-of-electrodes"}, "argument": "None exists."}
             ]
         ),
@@ -511,6 +544,12 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "second-round-without-link": ("journal", _lose_the_first_round, "rounds"),
     "earlier-review-for-an-agency-that-excludes-it": ("grant", _link_an_earlier_review, "terms"),
     "change-asked-from-applicants": ("grant", _request_a_change_from_applicants, "terms"),
+    "authors-named-at-an-anonymized-venue": ("journal", _name_hidden_authors, "terms"),
+    "novelty-denied-without-an-earlier-work": (
+        "journal",
+        lambda s: _finding(s, FIRST, "earlier-results-on-pooling")["reasons"].pop(),
+        "prior-work",
+    ),
     "unknown-option": (
         "journal",
         lambda s: s[FIRST_ROUND]["answers"][-1].update(option="Perhaps"),
@@ -564,11 +603,51 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         "report",
     ),
     "criticism-for-the-editor-alone": ("journal", _hide_a_criticism, "hidden"),
+    "document-not-uploaded": (
+        "journal",
+        lambda s: s[SECOND_ROUND]["answers"].remove(_answer(s, SECOND_ROUND, "attachments")),
+        "document",
+    ),
+    "file-of-an-unknown-document": (
+        "journal",
+        lambda s: _answer(s, SECOND_ROUND, "attachments")["files"][0].update(document="missing"),
+        "document",
+    ),
+    "finding-outside-every-theme": (
+        "journal",
+        lambda s: _section(s, "remaining-issues")["themes"].pop(),
+        "document",
+    ),
+    "theme-outside-the-selection": (
+        "journal",
+        lambda s: _section(s, "remaining-issues").update(severities=["major"]),
+        "document",
+    ),
+    "file-in-a-field-without-files": (
+        "journal",
+        lambda s: _answer(s, SECOND_ROUND, "comments-to-authors").update(
+            files=[{"location": "Invented file"}]
+        ),
+        "form",
+    ),
+    "addition-in-no-section": (
+        "journal",
+        lambda s: _item(s[SECOND_ROUND]["documents"], "assessment")["sections"].pop(),
+        "report",
+    ),
+    "overview-of-a-dropped-claim": (
+        "journal",
+        lambda s: _item(s[SECOND]["overview"], "restricted-claim")["target"]["element"].update(
+            id="synopsis.pooling-of-correlated-noise.submitted",
+            unit="variance-decreases-without-limit",
+        ),
+        "overview",
+    ),
     "defect-without-change": ("journal", _show_a_defect_without_change, "severity"),
     "change-and-argument-against-any-change": (
         "journal",
         lambda s: s[FIRST_ROUND].update(
-            without_remedy=[{"finding": BOUND, "argument": "None exists."}]
+            fatal_flaws=[{"finding": BOUND, "argument": "None exists."}]
         ),
         "contradiction",
     ),
@@ -629,16 +708,38 @@ def _swap_roles(round_: Record, role: str, other: str) -> None:
             change["role"] = other
 
 
-@pytest.mark.parametrize("role, other", [("condition", "correction"), ("correction", "condition")])
+@pytest.mark.parametrize(
+    "role, other", [("blocking", "non-blocking"), ("non-blocking", "blocking")]
+)
 def test_severity_follows_the_role_of_a_change(role: str, other: str) -> None:
     situation = deepcopy(SITUATIONS["journal"])
     _swap_roles(situation[FIRST_ROUND], role, other)
     assert severities(situation)[FIRST_ROUND] != EXPECTED[FIRST_ROUND]
 
 
+@pytest.mark.parametrize(
+    "transparency, reported",
+    [
+        ("all-identities-visible", False),
+        ("single-anonymized", False),
+        ("double-anonymized", True),
+        ("triple-anonymized", True),
+        ("unstated", False),
+    ],
+)
+def test_authors_are_hidden_only_at_double_and_triple_anonymized_venues(
+    transparency: str, reported: bool
+) -> None:
+    situation = deepcopy(SITUATIONS["journal"])
+    _name_hidden_authors(situation, transparency)
+    texts = [defect.text for defect in check(situation.values()).defects]
+    hidden = "the venue hides the authors, but the source names them"
+    assert (hidden in texts) == reported, texts
+
+
 def test_severity_follows_the_argument_against_any_change() -> None:
     situation = deepcopy(SITUATIONS["resubmitted-proof"])
-    del situation["round.proof"]["without_remedy"]
+    del situation["round.proof"]["fatal_flaws"]
     assert severities(situation)["round.proof"] == {"unjustified-exchange": "none"}
 
 

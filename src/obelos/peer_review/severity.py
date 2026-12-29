@@ -17,14 +17,14 @@ def severities(graph: RecordGraph, round_: Record) -> dict[Unit, str]:
     for change in round_.get("changes", []):
         for address in change.get("findings", []):
             roles.setdefault(unit_of(address), set()).add(change["role"])
-    decisive = {unit_of(entry["finding"]) for entry in round_.get("without_remedy", [])}
+    decisive = {unit_of(entry["finding"]) for entry in round_.get("fatal_flaws", [])}
     found = {}
     for point in graph.open_points(graph.get(round_["appraisal"])):
         if point.kind != "finding":
             continue
         if point.unit in decisive:
             severity = "decisive"
-        elif "condition" in roles.get(point.unit, set()):
+        elif "blocking" in roles.get(point.unit, set()):
             severity = "major"
         elif point.unit in roles:
             severity = "minor"

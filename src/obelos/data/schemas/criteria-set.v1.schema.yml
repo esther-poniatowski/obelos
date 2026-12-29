@@ -70,6 +70,10 @@ properties:
             properties: {unit: {const: work}}
           then:
             properties: {support_types: false}
+        cites_prior_work:
+          title: Cites prior work
+          description: Requires each finding that the target does not satisfy the criterion to cite another work among its reasons against the target. A criterion of novelty sets it, because only an earlier work shows that a result is not new.
+          type: boolean
         test:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
           title: Test

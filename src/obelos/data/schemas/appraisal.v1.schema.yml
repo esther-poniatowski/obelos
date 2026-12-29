@@ -16,6 +16,7 @@ then:
     coverage: false
     previous: false
     results: false
+    overview: false
     outcome: false
 else:
   required: [source, mandate, evaluator]
@@ -360,6 +361,43 @@ properties:
           then: {required: [reason]}
         - if: {required: [criterion_status], properties: {criterion_status: {enum: [not-assessed, not-applicable]}}}
           then: {properties: {grade: false, findings: false, linked_findings: false}}
+  overview:
+    title: Overview
+    description: The judgment of the evaluator on each main claim of the work, or on the whole work, with the findings on which it rests. Main file only.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Overview entry
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, target, statement]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Identifier
+          description: A descriptive name of the entry.
+        target:
+          $ref: '#/$defs/target'
+          description: The main claim or the contribution judged, as a part of the synopsis, or the whole work, such as its exposition.
+        statement:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Statement
+          description: What holds and what fails for the target, in the words of the evaluator.
+        findings:
+          $ref: '#/$defs/finding_list'
+          description: The key findings of this file for the target. Absent, a report cites the open findings that weaken the target.
+        linked_findings:
+          title: Linked findings
+          description: The key findings of part files and of earlier appraisals for the target. The record is the appraisal, and the unit is the finding.
+          type: array
+          minItems: 1
+          items:
+            $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+            required: [id, unit]
+            x-target-contract: ['obelos:appraisal@1']
   outcome:
     title: Outcome
     description: The conclusion of the evaluator for the decision of the mandate.

@@ -93,14 +93,14 @@ _schema: obelos:round@1
 id: round.theorem.first
 assignment: {id: assignment.theorem}
 appraisal: {id: appraisal.theorem.first}
-changes: [{id: correct-sign, role: condition, change: "Correct the sign and derive the bound again.", findings: [{id: appraisal.theorem.first, unit: wrong-sign-in-second-term}]}]
+changes: [{id: correct-sign, role: blocking, change: "Correct the sign and derive the bound again.", findings: [{id: appraisal.theorem.first, unit: wrong-sign-in-second-term}]}]
 answers: [{field: report, comments: [{id: sign, text: "The second term has the wrong sign. Does the constant depend on the dimension?", changes: [correct-sign], questions: [{id: appraisal.theorem.first, unit: value-of-constant}]}]}]
 ---
 _schema: obelos:round@1
 id: round.theorem.second
 assignment: {id: assignment.theorem}
 appraisal: {id: appraisal.theorem.second}
-changes: [{id: correct-sign, role: condition, change: "Correct the sign and derive the bound again.", findings: [{id: appraisal.theorem.first, unit: wrong-sign-in-second-term}]}]
+changes: [{id: correct-sign, role: blocking, change: "Correct the sign and derive the bound again.", findings: [{id: appraisal.theorem.first, unit: wrong-sign-in-second-term}]}]
 answers: [{field: report, comments: [{id: sign, text: "The second term has the wrong sign. Does the constant depend on the dimension?", changes: [correct-sign], questions: [{id: appraisal.theorem.first, unit: value-of-constant}]}]}]
 ---
 _schema: obelos:round@1
