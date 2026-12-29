@@ -1,0 +1,121 @@
+# Checks of a claim by the type of its supports. Every evaluation can cite this set, because
+# `obelos check` reads it beside the records given. The origin `obelos` marks a check that
+# refereeing practice supports without a cited guideline.
+_schema: obelos:criteria-set@1
+id: criteria.obelos.claim-checks
+title: Checks of a claim by the type of its supports
+criteria:
+  - id: wording-within-support
+    condition: The statements of the claim in the title, the abstract and the discussion stay within its support.
+    object: {unit: claim}
+    test: Compare each statement of the claim with the statement that the synopsis records for it.
+    origin: "[claims checklist](https://neurips.cc/public/guides/PaperChecklist), [accurate title and abstract](https://ericrowland.github.io/papers/How_to_referee_a_math_paper.pdf)"
+
+  - id: stated-assumptions
+    condition: The derivation states each assumption that it uses, and uses only the stated ones.
+    object: {unit: claim, support_types: [analytical]}
+    test: List the assumptions used at each step of the central derivation, and compare the list with the stated assumptions.
+    origin: "[assumptions of theoretical results](https://neurips.cc/public/guides/PaperChecklist), [results matching the stated assumptions](https://www.cs.princeton.edu/~jrex/teaching/spring2005/fft/reviewing.html)"
+  - id: assumptions-hold-in-the-system
+    condition: The assumptions hold in the system that the conclusion addresses.
+    object: {unit: claim, support_types: [analytical]}
+    test: Compare each assumption, such as an infinite size, independence or stationarity, with the known properties of that system.
+    origin: "[justified models and approximations](https://journals.aps.org/prb/referees/advice-referees-physical-review), [robustness to violated assumptions](https://neurips.cc/public/guides/PaperChecklist)"
+  - id: valid-derivation-steps
+    condition: Each step of the derivation of the central result follows from the earlier steps.
+    object: {unit: claim, support_types: [analytical]}
+    test: Derive again each step of the derivation of the central result, and read the other derivations for their idea.
+    origin: "[correctness of results and proofs](https://www.grid.ucy.ac.cy/assets/files/resources/guide4newReferees.pdf), [ideas behind proofs](https://ericrowland.github.io/papers/How_to_referee_a_math_paper.pdf)"
+  - id: controlled-approximations
+    condition: Each approximation names its small parameter, or simulations or exact results validate it across the claimed regime.
+    object: {unit: claim, support_types: [analytical]}
+    test: Identify the small parameter of each approximation, or the simulations and exact results that validate it, and compare their range with the claimed regime.
+    origin: "[justified models and approximations](https://journals.aps.org/prb/referees/advice-referees-physical-review)"
+  - id: known-limiting-cases
+    condition: The result takes the value known without computation in its limiting cases.
+    object: {unit: claim, support_types: [analytical]}
+    test: Evaluate the result in at least one limit that the work leaves unchecked, such as zero coupling, zero noise or a linear regime.
+    origin: "[own examples as a test](https://ericrowland.github.io/papers/How_to_referee_a_math_paper.pdf)"
+  - id: consistent-units
+    condition: Both sides of each central equation have the same units.
+    object: {unit: claim, support_types: [analytical]}
+    test: Check the units of both sides of each central equation.
+    origin: obelos
+  - id: known-results-as-special-cases
+    condition: The result reproduces each known result as a special case.
+    object: {unit: claim, support_types: [analytical]}
+    test: Compare the result with the prior results that the work cites for its contribution.
+    origin: obelos
+
+  - id: specified-simulations
+    condition: The work specifies the model, every parameter and the numerical method.
+    object: {unit: claim, support_types: [numerical]}
+    test: Look up the model, the numerical method and the parameters of each figure in the text or the supplements.
+    origin: "[experimental details](https://neurips.cc/public/guides/PaperChecklist), [reproducible methods](https://journals.plos.org/ploscompbiol/s/reviewer-guidelines)"
+  - id: controlled-numerical-errors
+    condition: The result converges in each numerical parameter outside the claim.
+    object: {unit: claim, support_types: [numerical]}
+    test: Check the convergence of the result in each numerical parameter outside the claim, such as the step size or the simulation length.
+    origin: obelos
+  - id: simulations-cover-the-regime
+    condition: The simulations cover the regime claimed by the theory, its boundaries and finite sizes.
+    object: {unit: claim, support_types: [numerical]}
+    test: Compare the simulated parameters with the boundaries of the regime claimed by the theory, and with the sizes simulated.
+    origin: obelos
+  - id: result-beyond-the-parameters-shown
+    condition: The initial conditions and the parameters outside the theory explored match the generality claimed.
+    object: {unit: claim, support_types: [numerical]}
+    test: Compare the range of parameters and initial conditions explored with the generality claimed.
+    origin: obelos
+  - id: reported-variability
+    condition: The work reports the number of runs and defines each error bar.
+    object: {unit: claim, support_types: [numerical]}
+    test: Check the number of runs or seeds, and the definition of each error bar.
+    origin: "[error bars](https://neurips.cc/public/guides/PaperChecklist)"
+  - id: mechanism-causes-the-effect
+    condition: The work reports a control that removes the mechanism named in the claim, and the control abolishes the effect.
+    object: {unit: claim, support_types: [numerical]}
+    test: Look for a control that removes the mechanism, and compare its result with the effect.
+    origin: obelos
+  - id: equal-tuning-of-compared-methods
+    condition: The compared methods receive the same tuning.
+    object: {unit: claim, support_types: [numerical]}
+    test: Compare the procedures that choose the hyperparameters of the compared methods.
+    origin: "[choice of hyperparameters](https://neurips.cc/public/guides/PaperChecklist)"
+
+  - id: measured-quantity-of-the-claim
+    condition: The study measures the quantity that the claim names.
+    object: {unit: claim, support_types: [empirical]}
+    test: Compare the operational definition of the measured quantity with the quantity of the claim.
+    origin: "[criteria for empirical research](https://journals.plos.org/plosone/s/criteria-for-publication)"
+  - id: conclusion-within-the-uncertainty
+    condition: The analysis supports the conclusion, given its uncertainty.
+    object: {unit: claim, support_types: [empirical]}
+    test: Check the statistical test, the sample size and the definition of each error bar.
+    origin: "[criteria for empirical research](https://journals.plos.org/plosone/s/criteria-for-publication), [error bars](https://neurips.cc/public/guides/PaperChecklist)"
+  - id: alternatives-excluded
+    condition: The evidence excludes the plausible alternative explanations.
+    object: {unit: claim, support_types: [empirical]}
+    test: List the alternatives, and check that a control or an analysis excludes each one.
+    origin: "[criteria for empirical research](https://journals.plos.org/plosone/s/criteria-for-publication)"
+
+  - id: model-distinguished-from-alternatives
+    condition: The data distinguish the model from its plausible alternatives.
+    object: {unit: claim, support_types: [explanatory]}
+    test: Check that the model comparison includes the plausible alternatives, and that model recovery on simulated data succeeds.
+    origin: "[model recovery](https://doi.org/10.7554/eLife.49547)"
+  - id: identifiable-parameters
+    condition: The fitting procedure recovers known parameters from data simulated by the model.
+    object: {unit: claim, support_types: [explanatory]}
+    test: Fit the model to data simulated with known parameters, or look for this test in the work, and compare the recovered parameters with the known ones.
+    origin: "[parameter recovery](https://doi.org/10.7554/eLife.49547)"
+  - id: accounts-for-held-out-data
+    condition: The model accounts for data not used to fit it.
+    object: {unit: claim, support_types: [explanatory]}
+    test: Look for held-out data or a cross-validation, and compare the predictions of the model with those data.
+    origin: "[model comparison](https://doi.org/10.7554/eLife.49547)"
+  - id: fitted-model-reproduces-the-effects
+    condition: Simulations with the fitted parameters reproduce each effect analysed in the data.
+    object: {unit: claim, support_types: [explanatory]}
+    test: Compare the simulations run with the fitted parameters with each effect analysed in the data.
+    origin: "[model validation](https://doi.org/10.7554/eLife.49547)"

@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Documents of a report in the round, with their sections, the files that answers upload and the messages outside the form; references of a change; overview of an appraisal; a note for a major finding that weakens no claim.
 - Identity transparency of a venue, with a check that the source names no author at a double- or triple-anonymized venue; actions required of a reviewer who suspects misconduct.
 - Criteria on prior work, with a check that a finding of an unmet criterion of this kind cites another work.
+- Guide of a peer review, from the invitation to the submitted report, with its rules of judgment.
+- Shipped criteria sets, the checks of a claim by the type of its supports and the scales of support and significance, which `obelos check` reads beside the records given.
 
 ### Changed
 

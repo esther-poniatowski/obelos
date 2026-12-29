@@ -66,9 +66,10 @@ The **criteria set** defines each criterion with these fields:
 - **Object:** the unit to which the condition applies, either the whole work or each claim. For a claim, the field can name the types of support concerned, such as analytical or empirical.
 - **Prior work** (optional): the key `cites_prior_work: true` requires each finding that the criterion is not met to cite another work among its reasons against the target. A criterion of novelty sets it, because only an earlier work shows that a result is not new.
 - **Test:** the examination that establishes whether the condition holds, such as the comparison of a result with a known limit.
-- **Origin:** the guideline or the venue page that states the criterion, or the evaluator who wrote it.
+- **Origin:** the guideline or the venue page that states the criterion, the evaluator who wrote it, or `obelos` for a criterion that Obelos states from refereeing practice without a cited guideline.
 - **Scale** (optional): the ordered grades of a criterion that admits degrees, each with its definition, the label given by the origin of the criterion, or both.
 
+Obelos ships two criteria sets that every mandate can cite: the [checks of a claim by the type of its supports](../../src/obelos/data/criteria/claim-checks.yml) and the [scales of support and significance](../../src/obelos/data/criteria/assessment-scales.yml). [ADR 0007](../adr/0007-review-guide-and-shipped-criteria.md) states how `obelos check` reads them.
 
 The **mandate** selects criteria and states their role in the decision:
 

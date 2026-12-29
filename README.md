@@ -71,6 +71,7 @@ The [usage guide](docs/guide/usage.md) explains the report.
 | ----- | ------- |
 | [Installation](docs/guide/installation.md) | Setup from a local checkout |
 | [Usage](docs/guide/usage.md) | Operations available in the current version |
+| [Peer review](docs/guide/peer-review/index.md) | Method of a review, from the invitation to the submitted report |
 | [CLI Reference](docs/guide/cli-reference.md) | Commands and options |
 | [Configuration](docs/guide/configuration.md) | Settings of the package and of the development tools |
 | [Record model](docs/internals/record-model.md) | Records of an evaluation, with a short example |

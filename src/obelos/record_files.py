@@ -2,11 +2,15 @@
 
 A file can hold several records, as separate YAML documents. A document is a record when its key
 `_schema` names a contract of Obelos or of Logismos. Every other document is left out.
+
+Obelos also ships criteria sets that every evaluation can cite. The function `with_shipped` adds
+them to the records read from the files of an evaluation.
 """
 
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -109,4 +113,35 @@ def read_records(paths: Iterable[Path]) -> RecordSet:
             else:
                 text = f"the record at position {position} has no identifier"
                 result.defects.append(Defect("file", str(path), text))
+    return result
+
+
+def shipped_folder() -> Path:
+    """Return the folder of the criteria sets that Obelos ships."""
+    return Path(str(files(__package__) / "data" / "criteria"))
+
+
+def with_shipped(found: RecordSet, folder: Path | None = None) -> RecordSet:
+    """Return the records read, with the shipped criteria sets that no file read already holds.
+
+    A file can hold a copy of a shipped set, such as the copy of a materialized package. An equal
+    copy replaces the shipped set. A different copy stays beside it, so that the rule `unique`
+    reports the two versions.
+
+    Parameters
+    ----------
+    found : RecordSet
+        The records read from the files of an evaluation.
+    folder : Path, optional
+        The folder of the shipped sets, by default the folder of the installed package.
+    """
+    read = {record["id"]: record for record in found.records}
+    result = RecordSet(list(found.records), defaultdict(list, found.places), list(found.defects))
+    shipped = read_records([folder or shipped_folder()])
+    result.defects.extend(shipped.defects)
+    for record in shipped.records:
+        if read.get(record["id"]) == record:
+            continue
+        result.records.append(record)
+        result.places[record["id"]].extend(shipped.places[record["id"]])
     return result

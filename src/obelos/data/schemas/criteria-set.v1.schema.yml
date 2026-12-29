@@ -81,7 +81,7 @@ properties:
         origin:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
           title: Origin
-          description: The link to the guideline or the venue page that states the criterion, or the word evaluator when the evaluator wrote it.
+          description: The link to the guideline or the venue page that states the criterion, or the word evaluator when the evaluator wrote it, or the word obelos when Obelos ships the criterion from refereeing practice without a cited guideline.
         scale:
           title: Scale
           description: The grades of a criterion that admits degrees, from the lowest to the highest.

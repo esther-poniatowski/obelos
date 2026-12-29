@@ -20,7 +20,7 @@ import typer
 
 from . import __version__, info
 from .check import check
-from .record_files import read_records
+from .record_files import read_records, with_shipped
 from .report import report
 
 app = typer.Typer(add_completion=False, no_args_is_help=True)
@@ -34,11 +34,13 @@ def cli_check(
 ) -> None:
     """Validate the records of an evaluation, and display the severity of its findings.
 
+    The criteria sets that Obelos ships are read beside the records given, so a mandate can cite them.
     Exit with status 1 when a rule is violated, and with status 2 when no path holds a record.
     """
     found = read_records(paths)
     if not found.records and not found.defects:
         raise typer.BadParameter("no YAML file holds a record of Obelos", param_hint="PATHS")
+    found = with_shipped(found)
     examination = check(found.records, unread=found.defects)
     for line in report(examination, found.places):
         typer.echo(line)

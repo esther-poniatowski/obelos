@@ -8,5 +8,6 @@ The decisions that bind later changes of Obelos, each with the alternatives comp
 - [Effects, passages and later versions](0004-appraisal-across-versions.md): fixes how the shared records follow a work from one version to the next
 - [Approach and nomenclature](0005-approach-and-nomenclature.md): fixes the fields that describe the approach, the terms and the symbols of a work
 - [Report documents and overview](0006-report-documents-and-overview.md): fixes how a round describes the documents of a report and their delivery, and where the summary of the judgment by claim belongs
+- [Review guide and shipped criteria](0007-review-guide-and-shipped-criteria.md): places the method of a review in the guide of Obelos, and lets every mandate cite the criteria sets that Obelos ships
 
 A new record starts from the [template](adr-template.md).

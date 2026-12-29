@@ -6,6 +6,7 @@ Records the evaluation of scholarly works, from located findings to a decision.
 
 - [Installation](guide/installation.md)
 - [Usage](guide/usage.md)
+- [Peer review](guide/peer-review/index.md)
 - [CLI Reference](guide/cli-reference.md)
 - [Configuration](guide/configuration.md)
 
