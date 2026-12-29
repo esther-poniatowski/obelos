@@ -1,0 +1,17 @@
+# Configuration of Anagraphe for Obelos: the record registry of the criteria sets that Obelos
+# ships, so that a repository that cites them as `{repository: obelos, id: ...}` can resolve them.
+# The examples, the tests and the documentation hold records too, but no other repository cites
+# them, so the walk reads the package alone.
+
+_schema: anagraphe:configuration@4
+
+exclude:
+  paths:
+    - "/*"
+    - "!/src/"
+
+targets:
+  records:
+    registry: specs/schema-registry.yml
+
+records: {}

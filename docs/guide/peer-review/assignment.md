@@ -31,7 +31,7 @@ The venue record holds the data that every review for the venue shares. The reco
 7. Record under `report_form` each field of the report form. Give each field its label and its readers, the options of a menu, the limits of the field under `constraints`, such as a field that displays no mathematics, and whether the field is mandatory or receives files. A field filled by a grade names its criterion under `criterion` ([PLOS reviewer guidelines](https://journals.plos.org/plosone/s/reviewer-guidelines)).
 
 > [!IMPORTANT] Shipped criteria sets
-> Obelos ships two criteria sets that every mandate can cite without a copy: the [checks of a claim by the type of its supports](../../../src/obelos/data/criteria/claim-checks.yml) and the [scales of support and significance](../../../src/obelos/data/criteria/assessment-scales.yml). The command `obelos check` reads both sets beside the records given.
+> Obelos ships two criteria sets that every mandate can cite without a copy: the [checks of a claim by the type of its supports](../../../src/obelos/data/criteria/claim-checks.yml) and the [scales of support and significance](../../../src/obelos/data/criteria/assessment-scales.yml). The command `obelos check` reads both sets beside the records given. A mandate kept outside the repository of Obelos names that repository in each citation, such as `{repository: obelos, id: criteria.obelos.claim-checks, unit: stated-assumptions}`, so that Anagraphe resolves the citation through the record registry of Obelos.
 
 ## Assignment
 

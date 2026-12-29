@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from obelos.check import check
@@ -14,13 +15,14 @@ runner = CliRunner()
 CLAIM_CHECKS = "criteria.obelos.claim-checks"
 
 
-def _example_citing(tmp_path: Path, unit: str) -> Path:
+def _example_citing(tmp_path: Path, unit: str, repository: str = "") -> Path:
     """Copy the published example, whose mandate also selects one shipped criterion."""
     for file in JOURNAL_EXAMPLE.glob("*.yml"):
         text = file.read_text(encoding="utf-8")
         if file.name == "mandate.yml":
             text += (
-                f"  - criterion: {{id: {CLAIM_CHECKS}, unit: {unit}}}\n    weight: contributory\n"
+                f"  - criterion: {{{repository}id: {CLAIM_CHECKS}, unit: {unit}}}\n"
+                "    weight: contributory\n"
             )
         (tmp_path / file.name).write_text(text, encoding="utf-8")
     return tmp_path
@@ -36,8 +38,10 @@ def test_shipped_sets_satisfy_every_rule() -> None:
     assert not check(found.records).defects
 
 
-def test_mandate_cites_a_shipped_criterion(tmp_path: Path) -> None:
-    result = runner.invoke(app, ["check", str(_example_citing(tmp_path, "stated-assumptions"))])
+@pytest.mark.parametrize("repository", ["", "repository: obelos, "])
+def test_mandate_cites_a_shipped_criterion(tmp_path: Path, repository: str) -> None:
+    folder = _example_citing(tmp_path, "stated-assumptions", repository)
+    result = runner.invoke(app, ["check", str(folder)])
     assert result.exit_code == 0, result.output
 
 

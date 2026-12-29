@@ -86,7 +86,7 @@ The records of Obelos fix the content of a review, but not the method behind eac
 ### Final Answers
 
 1. The method of a review belongs to the [peer-review guide](../guide/peer-review/index.md) of Obelos. Its [judgment rules](../guide/peer-review/judgment-rules.md) state each rule once.
-2. The command `obelos check` reads the sets of `src/obelos/data/criteria/` beside the records given. A mandate cites a shipped criterion by the identifier of its set, such as `criteria.obelos.claim-checks`.
+2. The command `obelos check` reads the sets of `src/obelos/data/criteria/` beside the records given. A mandate cites a shipped criterion by the identifier of its set, such as `criteria.obelos.claim-checks`. A mandate kept in another repository also names the repository `obelos`, whose record registry lets Anagraphe resolve the citation at the commit that the repository pins.
 
 ---
 
@@ -95,7 +95,8 @@ The records of Obelos fix the content of a review, but not the method behind eac
 - **Shipped sets**: the [checks of a claim by the type of its supports](../../src/obelos/data/criteria/claim-checks.yml) and the [scales of support and significance](../../src/obelos/data/criteria/assessment-scales.yml).
 - **Origin `obelos`**: a criterion stated by Obelos from refereeing practice, without a cited guideline, takes the origin `obelos`.
 - **Identifiers**: a mandate selects each criterion identifier once, so a shipped check whose identifier a set of the user already uses is selected from one set only.
-- **Forms**: a form that lists the sets of a workspace does not list the shipped sets until it reads the package.
+- **Record registry**: `config/anagraphe.yml` restricts the walk of Anagraphe to the package, and `.record-registry.yml` names the two shipped sets under the repository `obelos`.
+- **Forms**: a form that lists the records of a workspace does not list the shipped sets until it reads the records of another repository.
 
 ---
 

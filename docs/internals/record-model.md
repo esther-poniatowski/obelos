@@ -69,7 +69,7 @@ The **criteria set** defines each criterion with these fields:
 - **Origin:** the guideline or the venue page that states the criterion, the evaluator who wrote it, or `obelos` for a criterion that Obelos states from refereeing practice without a cited guideline.
 - **Scale** (optional): the ordered grades of a criterion that admits degrees, each with its definition, the label given by the origin of the criterion, or both.
 
-Obelos ships two criteria sets that every mandate can cite: the [checks of a claim by the type of its supports](../../src/obelos/data/criteria/claim-checks.yml) and the [scales of support and significance](../../src/obelos/data/criteria/assessment-scales.yml). [ADR 0007](../adr/0007-review-guide-and-shipped-criteria.md) states how `obelos check` reads them.
+Obelos ships two criteria sets that every mandate can cite: the [checks of a claim by the type of its supports](../../src/obelos/data/criteria/claim-checks.yml) and the [scales of support and significance](../../src/obelos/data/criteria/assessment-scales.yml). [ADR 0007](../adr/0007-review-guide-and-shipped-criteria.md) states how `obelos check` reads them, and how another repository cites them under `repository: obelos`.
 
 The **mandate** selects criteria and states their role in the decision:
 

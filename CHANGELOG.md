@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Criteria on prior work, with a check that a finding of an unmet criterion of this kind cites another work.
 - Guide of a peer review, from the invitation to the submitted report, with its rules of judgment.
 - Shipped criteria sets, the checks of a claim by the type of its supports and the scales of support and significance, which `obelos check` reads beside the records given.
+- Record registry of the shipped sets, so that a record of another repository cites them under `repository: obelos`.
 
 ### Changed
 
