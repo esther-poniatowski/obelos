@@ -96,6 +96,6 @@ An optional addition with references suggests literature. A role for optional ch
 
 ## Implications
 
-- **Writing the documents**: no command yet writes a document from the records. [Metaplasmos](https://github.com/esther-poniatowski/metaplasmos), the converter that typesets them, writes LaTeX and Markdown from a shared document model, but reads no structured record. The owner of the records must project them into Markdown or into that model.
+- **Writing the documents**: no command yet writes a document from the records. [Metaplasmos](https://github.com/esther-poniatowski/metaplasmos), the converter that typesets them, writes LaTeX and Markdown from a shared document model, but reads no structured record. The owner of the records must turn them into Markdown or into that model.
 - **Grouping by concern**: the grouping is defined, but no command computes it before the documents are written.
 - **Argument section**: a section presents a record `logismos:argument`. The format that holds a reconstructed argument, `argument` or `argument-graph`, awaits the answer of Logismos.
