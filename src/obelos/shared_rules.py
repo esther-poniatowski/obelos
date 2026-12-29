@@ -26,7 +26,7 @@ RULES = {
     "criterion": "A criterion belongs to the mandate and applies to the target, and a grade belongs to its scale.",
     "prior-work": "A finding that a criterion on earlier work is not met cites another work.",
     "weakened": "A weakened part of a statement is a main claim or a contribution.",
-    "result": "The result of a criterion cites each open finding under this criterion.",
+    "result": "The result of a criterion cites each open finding under it, and a partial result cites a finding met and a finding not met.",
     "follow-up": "Each point left open by the previous appraisal has a status.",
     "status": "The status of a point agrees with the findings that justify it.",
     "overview": "An overview entry judges a part of the statement of its version, or the work.",
@@ -41,7 +41,7 @@ def relation_defects(graph: RecordGraph) -> Defects:
     yield from _versions(graph)
     yield from _statements(graph)
     for mandate in graph.of("mandate"):
-        yield from _minimum_grades(graph, mandate)
+        yield from _thresholds(graph, mandate)
     for appraisal in graph.of("appraisal"):
         yield from _file(graph, appraisal)
         if "part_of" not in appraisal:
@@ -190,7 +190,7 @@ def type_defects(
 def linked_finding_defects(graph: RecordGraph) -> Defects:
     """Yield the results and the overview entries that cite under `linked_findings` another unit."""
     for appraisal in graph.of("appraisal"):
-        for entry in [*appraisal.get("results", []), *appraisal.get("overview", [])]:
+        for entry in [*appraisal.get("criterion_results", []), *appraisal.get("overview", [])]:
             yield from type_defects(graph, appraisal, entry.get("linked_findings", []), "finding")
 
 
@@ -327,7 +327,7 @@ def _file(graph: RecordGraph, file: Record) -> Defects:
     main = graph.main_file(file)
     selected = _selected_criteria(graph, graph.get(main["mandate"]))
     stated = graph.statement(graph.get(main["source"]), "synopsis")
-    for section in ("concerns", "questions", "results", "overview", "follow_up"):
+    for section in ("concerns", "questions", "criterion_results", "overview", "follow_up"):
         for item in file.get(section, []):
             for name in set(item.get("findings", [])) - set(findings):
                 yield Defect("finding", file["id"], f"{name} is not a finding of this file")
@@ -392,11 +392,11 @@ def _status(
     point = graph.point(entry)
     name = point.name if point else "the comment"
     some_open = any(is_open(finding) for finding in cited)
-    if entry["status"] in ("partly-resolved", "unresolved") and not some_open:
+    if entry["status"] in ("partly-addressed", "not-addressed") and not some_open:
         yield Defect("status", file["id"], f"{name} stays open, but no cited finding is open")
     # An answer or a check can settle a question or a concern by establishing a defect.
     closes_a_judgment = point is None or point.kind == "finding"
-    if entry["status"] in ("resolved", "withdrawn") and closes_a_judgment and some_open:
+    if entry["status"] in ("addressed", "withdrawn") and closes_a_judgment and some_open:
         yield Defect("status", file["id"], f"{name} is closed, but a cited finding is open")
 
 
@@ -415,12 +415,12 @@ def _grades(criterion: Record) -> set[str]:
     return {step["grade"] for step in criterion.get("scale", [])}
 
 
-def _minimum_grades(graph: RecordGraph, mandate: Record) -> Defects:
-    """Yield the minimum grades absent from the scale of their criterion."""
+def _thresholds(graph: RecordGraph, mandate: Record) -> Defects:
+    """Yield the thresholds absent from the scale of their criterion."""
     selected = _selected_criteria(graph, mandate)
     for entry in mandate["criteria"]:
         name = entry["criterion"]["unit"]
-        grade = entry.get("minimum_grade")
+        grade = entry.get("threshold")
         if grade is not None and name in selected and grade not in _grades(selected[name]):
             yield Defect("criterion", mandate["id"], f"{name} has no grade {grade}")
 
@@ -460,16 +460,33 @@ def _overview(graph: RecordGraph, appraisal: Record) -> Defects:
             yield Defect("overview", appraisal["id"], text)
 
 
+def _cited_statuses(graph: RecordGraph, appraisal: Record, result: Record) -> set[str]:
+    """Return the statuses of the findings that a criterion result cites, in every file."""
+    units = {Unit(appraisal["id"], name) for name in result.get("findings", [])}
+    units |= {unit_of(address) for address in result.get("linked_findings", [])}
+    return {
+        finding["criterion_status"]
+        for unit in units
+        for finding in graph.records.get(unit.record, {}).get("findings", [])
+        if finding["id"] == unit.name
+    }
+
+
 def _results(graph: RecordGraph, appraisal: Record) -> Defects:
     """Yield the results outside the mandate, and the open findings that no result cites."""
     selected = _selected_criteria(graph, graph.get(appraisal["mandate"]))
-    results = {result["criterion"]: result for result in appraisal.get("results", [])}
+    results = {result["criterion"]: result for result in appraisal.get("criterion_results", [])}
     for name, result in results.items():
         if name not in selected:
             yield Defect("criterion", appraisal["id"], f"the mandate does not select {name}")
             continue
         if "grade" in result and result["grade"] not in _grades(selected[name]):
             yield Defect("criterion", appraisal["id"], f"{name} has no grade {result["grade"]}")
+        if result.get("criterion_status") == "partly-met" and not {"met", "not-met"} <= (
+            _cited_statuses(graph, appraisal, result)
+        ):
+            text = f"{name} is partly met, but its findings are not both met and not met"
+            yield Defect("result", appraisal["id"], text)
     for point, finding in graph.open_points(appraisal).items():
         if point.kind != "finding":
             continue

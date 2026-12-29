@@ -222,7 +222,7 @@ properties:
                 description: The persons who receive the answer.
                 oneOf:
                   - {const: authors, description: The authors of the work.}
-                  - {const: organizers, description: 'The persons who decide, such as an editor, an area chair or a programme officer.'}
+                  - {const: editors, description: 'The persons who decide for the venue, such as the editor of a journal, an area chair or a programme officer.'}
                   - {const: reviewers, description: The other reviewers of the work.}
                   - {const: public, description: Every reader.}
               condition:

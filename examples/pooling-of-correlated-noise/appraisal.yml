@@ -179,7 +179,7 @@ findings:
       statement: A reader cannot find the number of trials or the definition of the uncertainty in the code.
       weakened: []
 
-results:
+criterion_results:
   - criterion: controlled-approximations
     criterion_status: not-met
     findings: [neglected-covariances-at-large-size]

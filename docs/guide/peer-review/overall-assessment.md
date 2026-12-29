@@ -15,20 +15,20 @@ The reviewer judges the contribution after the claim tests, because significance
 2. Search the literature for the closest prior work on each part of the claimed contribution, beyond the references of the work ([related and previous work](https://www.cs.princeton.edu/~jrex/teaching/spring2005/fft/reviewing.html)).
 3. If the criteria of the venue include novelty, record a finding `not-met` under the criterion of novelty for each part of the claimed contribution already published. Cite the prior work as evidence ([novelty of claims](https://journals.plos.org/ploscompbiol/s/reviewer-guidelines)). The command `obelos check` reports such a finding when its criterion sets `cites_prior_work` and no reason against the target cites another work.
 4. Record a defect for each closest prior work omitted or misrepresented by the work, under the criterion of the venue on references, or under a criterion of the evaluator when the venue states none. Add a change that names the work under `references` ([distinctions from previous work](https://www.cs.princeton.edu/~jrex/teaching/spring2005/fft/reviewing.html), [adequate references](https://journals.aps.org/prb/referees/advice-referees-physical-review)).
-5. If the mandate selects `significance-of-the-contribution`, record the grade of the contribution under `grade` of its result, by the rule *Grades of support and significance*. Name the question answered, the method enabled or the prediction made ([significance for the discipline](https://journals.plos.org/ploscompbiol/s/reviewer-guidelines), [use by other researchers](https://neurips.cc/Conferences/2024/ReviewerGuidelines)).
+5. If the mandate selects `significance-of-findings`, record the grade of the contribution under `grade` of its result, by the rule *Grades of support and significance*. Name the question answered, the method enabled or the prediction made ([significance for the discipline](https://journals.plos.org/ploscompbiol/s/reviewer-guidelines), [use by other researchers](https://neurips.cc/Conferences/2024/ReviewerGuidelines)).
 6. Judge, for each other criterion of the venue, whether the contribution satisfies it, compared with the usual works of the venue. Record a finding `met` for each criterion satisfied, and a finding `not-met` for each criterion failed ([comparison with the average article of the venue](https://www.cs.princeton.edu/~jrex/teaching/spring2005/fft/reviewing.html)).
 
 ## Roles and outcome
 
 The reviewer proceeds from the changes to the outcome, by the [judgment rules](judgment-rules.md):
 
-1. At a venue that requests changes, record for each defect a change within the approach that removes it. List under `fatal_flaws` of the round, with the argument, each defect that no such change removes.
+1. At a venue that requests changes, record for each defect a change within the approach that removes it. List under `critical_flaws` of the round, with the argument, each defect that no such change removes.
 2. Give each change the role `blocking` or `non-blocking`, by the table *Severity and role of a change*.
 3. **Revision round:** list under `omitted` of the round, with the reason, each new defect that the rule *Earlier points* leaves out of the report.
 4. Order the findings of the appraisal as *Order of findings* states.
-5. Record under `results` the status of each criterion of the mandate, with the findings that justify it. If the mandate selects `support-of-the-main-claims`, record its grade under `grade` of its result, by the rule *Grades of support and significance*.
+5. Record under `criterion_results` the status of each criterion of the mandate, with the findings that justify it. If the mandate selects `strength-of-support`, record its grade under `grade` of its result, by the rule *Grades of support and significance*.
 6. Record under `overview` one entry for each main claim and one for the whole work, each citing the findings that support its statement. The entries that cite findings `met` state the strengths of the work.
-7. **Revision round:** cite under `linked_findings` of the results and of the overview entries the earlier findings `met` that remain valid for the claims left unchanged by the revision.
+7. **Revision round:** cite under `linked_findings` of the criterion results and of the overview entries the earlier findings `met` that remain valid for the claims left unchanged by the revision.
 8. State the outcome of the round, its conclusion and its reason.
 
 In the invented example, the first round asks for the restriction of the claim as a blocking change, because the main claim loses its derivation in large populations:

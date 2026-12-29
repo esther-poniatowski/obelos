@@ -27,7 +27,7 @@ def address_defects(graph: RecordGraph) -> Defects:
     """Yield the changes, the arguments and the comments that cite a unit of another type."""
     for round_ in graph.of("round"):
         comments = [c for answer in round_.get("answers", []) for c in answer.get("comments", [])]
-        findings = [entry["finding"] for entry in round_.get("fatal_flaws", [])]
+        findings = [entry["finding"] for entry in round_.get("critical_flaws", [])]
         for item in [*round_.get("changes", []), *comments, *_sections(round_)]:
             findings += item.get("findings", [])
         for section in _sections(round_):
@@ -94,7 +94,7 @@ def _form(graph: RecordGraph, round_: Record) -> Defects:
     """Yield the disagreements between the answers and the report form."""
     form = {field["id"]: field for field in _venue(graph, round_)["report_form"]}
     answers = {answer["field"]: answer for answer in round_.get("answers", [])}
-    results = graph.get(round_["appraisal"]).get("results", [])
+    results = graph.get(round_["appraisal"]).get("criterion_results", [])
     graded = {result["criterion"] for result in results if "grade" in result}
     for name, answer in answers.items():
         field = form.get(name)
@@ -139,6 +139,14 @@ def _selected(graph: RecordGraph, round_: Record, section: Record) -> set[Unit]:
                 *(Unit(appraisal["id"], name) for name in entry.get("findings", [])),
                 *(unit_of(address) for address in entry.get("linked_findings", [])),
             ]
+        }
+    if section["content"] == "strengths":
+        appraisal = graph.get(round_["appraisal"])
+        return {
+            Unit(file["id"], finding["id"])
+            for file in graph.files(appraisal)
+            for finding in file.get("findings", [])
+            if finding["criterion_status"] == "met"
         }
     if section["content"] != "findings":
         return set()
@@ -185,6 +193,8 @@ def _shown(graph: RecordGraph, round_: Record) -> tuple[set[Point], set[Point]]:
         for name in _shown_changes(graph, round_, document):
             units |= {unit_of(address) for address in changes[name].get("findings", [])}
         shown |= {Point("finding", *unit) for unit in units}
+        if any(section["content"] == "questions" for section in document["sections"]):
+            shown |= _questions_to_the_authors(graph, graph.get(round_["appraisal"]))
     for answer in round_.get("answers", []):
         readers = {reader["reader"] for reader in form.get(answer["field"], {}).get("readers", [])}
         shown = to_authors if "authors" in readers else to_others
@@ -281,7 +291,7 @@ def _changes(
     where = round_["id"]
     requests_changes = _venue(graph, round_)["requests_changes"]
     changed = {unit_of(a) for c in round_.get("changes", []) for a in c.get("findings", [])}
-    fixed = {unit_of(entry["finding"]) for entry in round_.get("fatal_flaws", [])}
+    fixed = {unit_of(entry["finding"]) for entry in round_.get("critical_flaws", [])}
     if not requests_changes and ("changes" in round_ or fixed):
         yield Defect("terms", where, "the venue requests no changes")
     for unit in changed & fixed:

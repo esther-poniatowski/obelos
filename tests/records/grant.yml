@@ -100,14 +100,14 @@ report_form:
   criterion: feasible-project
   readers:
   - reader: reviewers
-  - reader: organizers
+  - reader: editors
 - id: investigator
   label: Principal investigator
   mandatory: true
   criterion: capable-investigator
   readers:
   - reader: reviewers
-  - reader: organizers
+  - reader: editors
 ---
 _schema: obelos:assignment@1
 id: assignment.grant
@@ -149,7 +149,7 @@ findings:
     statement: Two earlier models use the same methods.
     evidence:
     - passage: track-record
-results:
+criterion_results:
 - criterion: feasible-project
   grade: very-good
   findings:

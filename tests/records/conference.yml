@@ -84,7 +84,7 @@ report_form:
   - '4'
   - '5'
   readers:
-  - reader: organizers
+  - reader: editors
 ---
 _schema: obelos:assignment@1
 id: assignment.conference
@@ -123,7 +123,7 @@ findings:
     - passage: claim-of-higher-accuracy
   questions:
   - tuning-budget
-results:
+criterion_results:
 - criterion: soundness
   criterion_status: undecided
   grade: poor
@@ -169,10 +169,10 @@ follow_up:
 - point:
     id: appraisal.conference.first
     unit: unknown-tuning-budget
-  status: partly-resolved
+  status: partly-addressed
   findings:
   - article-omits-tuning-budget
-results:
+criterion_results:
 - criterion: soundness
   criterion_status: met
   grade: acceptable
@@ -201,7 +201,7 @@ assignment:
 appraisal:
   id: appraisal.conference.after-reply
 materials:
-- type: author-response
+- type: author-comment
   location: Invented forum
 answers:
 - field: weaknesses

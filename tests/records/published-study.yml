@@ -71,7 +71,7 @@ findings:
   consequence:
     statement: The result does not cover the networks of the project.
     weakened: []
-results:
+criterion_results:
 - criterion: regime-covers-project
   criterion_status: not-met
   findings:
@@ -104,10 +104,10 @@ follow_up:
 - point:
     id: appraisal.study.preprint
     unit: infinite-width-only
-  status: resolved
+  status: addressed
   findings:
   - finite-width-bound
-results:
+criterion_results:
 - criterion: regime-covers-project
   criterion_status: met
   findings:

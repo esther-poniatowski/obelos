@@ -60,15 +60,15 @@ def test_references_resolve(example: Path) -> None:
     assert appraisal["mandate"]["id"] == mandate["id"]
     assert {entry["criterion"]["id"] for entry in selected.values()} == {criteria_set["id"]}
     assert set(selected) <= set(criteria)
-    assert [result["criterion"] for result in appraisal["results"]] == list(selected)
+    assert [result["criterion"] for result in appraisal["criterion_results"]] == list(selected)
     assert {finding["criterion"] for finding in appraisal["findings"]} <= set(selected)
     grades = {
         name: {step["grade"] for step in criterion.get("scale", [])}
         for name, criterion in criteria.items()
     }
     for name, entry in selected.items():
-        assert {entry.get("minimum_grade")} - {None} <= grades[name]
-    for result in appraisal["results"]:
+        assert {entry.get("threshold")} - {None} <= grades[name]
+    for result in appraisal["criterion_results"]:
         assert {result.get("grade")} - {None} <= grades[result["criterion"]]
 
 
@@ -89,7 +89,7 @@ def test_units_resolve_and_are_cited(example: Path) -> None:
     assert passages == set(units["passages"])
     items = appraisal["concerns"] + appraisal["questions"]
     assert {name for item in items for name in item.get("findings", [])} <= set(units["findings"])
-    results = {name for result in appraisal["results"] for name in result.get("findings", [])}
+    results = {name for result in appraisal["criterion_results"] for name in result.get("findings", [])}
     assert results == set(units["findings"])
 
 

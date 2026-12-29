@@ -15,7 +15,7 @@ then:
     evaluator: false
     coverage: false
     previous: false
-    results: false
+    criterion_results: false
     overview: false
     outcome: false
 else:
@@ -127,17 +127,17 @@ properties:
           title: Status
           description: The state of the point in the present version.
           oneOf:
-            - {const: resolved, description: 'The defect is removed, or the question or the concern is settled.'}
-            - {const: partly-resolved, description: A new finding states the part that remains.}
-            - {const: unresolved, description: The point remains whole.}
+            - {const: addressed, description: 'The revision or the reply addresses the point: the defect is removed, or the question or the concern is settled.'}
+            - {const: partly-addressed, description: 'The revision addresses part of the point, and a new finding states the part that remains.'}
+            - {const: not-addressed, description: The point remains whole.}
             - {const: withdrawn, description: The point was mistaken.}
         findings: {$ref: '#/$defs/finding_list', description: The findings of this file that justify the status.}
         reason: {$ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs, title: Reason, description: The justification when no finding of this file gives it.}
       anyOf: [{required: [findings]}, {required: [reason]}]
       allOf:
-        - if: {required: [status], properties: {status: {const: partly-resolved}}}
+        - if: {required: [status], properties: {status: {const: partly-addressed}}}
           then: {required: [findings]}
-        - if: {required: [comment, status], properties: {status: {const: unresolved}}}
+        - if: {required: [comment, status], properties: {status: {const: not-addressed}}}
           then: {required: [findings]}
         - if: {required: [findings]}
           then: {properties: {reason: false}}
@@ -310,8 +310,8 @@ properties:
                 allOf: [{$ref: '#/$defs/holds_reason_for'}, {$ref: '#/$defs/holds_reason_against'}]
           then: {required: [weighing]}
           else: {properties: {weighing: false}}
-  results:
-    title: Results
+  criterion_results:
+    title: Criterion results
     description: The result of each criterion of the mandate for the whole work.
     type: array
     x-rules:
@@ -333,6 +333,7 @@ properties:
           oneOf:
             - {const: met, description: The work satisfies the criterion.}
             - {const: not-met, description: The work does not satisfy the criterion.}
+            - {const: partly-met, description: 'Some targets satisfy the criterion and others do not, so the work satisfies it in part.'}
             - {const: undecided, description: 'The evaluator examined the work, but the evidence does not settle the criterion.'}
             - {const: not-assessed, description: The evaluator has not examined the criterion.}
             - {const: not-applicable, description: The criterion does not concern this work.}

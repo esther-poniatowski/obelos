@@ -198,6 +198,6 @@ class RecordGraph:
         kept = {}
         for point, content in self.open_points(self.get(appraisal["previous"])).items():
             entry = entries.get(point)
-            if entry is None or (entry["status"] == "unresolved" and "findings" not in entry):
+            if entry is None or (entry["status"] == "not-addressed" and "findings" not in entry):
                 kept[point] = content
         return {**kept, **self.new_points(appraisal)}

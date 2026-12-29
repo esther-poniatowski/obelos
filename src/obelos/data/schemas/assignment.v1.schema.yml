@@ -30,6 +30,11 @@ properties:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
     title: Submission number
     description: The number that the venue gives to the submission, copied exactly.
+  role:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+    title: Role
+    description: The role of the reviewer in this assignment, in the terms of the venue, such as a primary or a secondary reviewer at a funding agency, or an area chair at a conference.
+    examples: [reviewer, primary-reviewer, secondary-reviewer, area-chair, editor]
   expertise:
     title: Expertise
     description: The competence of the reviewer in each area of the work.
@@ -50,8 +55,8 @@ properties:
           description: The knowledge of the reviewer in this area.
           oneOf:
             - {const: expert, description: The reviewer publishes in this area.}
-            - {const: working-knowledge, description: The reviewer uses the results or the methods of this area.}
-            - {const: background-knowledge, description: The reviewer follows an exposition of this area.}
+            - {const: knowledgeable, description: The reviewer uses the results or the methods of this area.}
+            - {const: passing-knowledge, description: The reviewer follows an exposition of this area.}
   competing_interests:
     title: Competing interests
     description: The interests of the reviewer. An empty list states that the reviewer has none.

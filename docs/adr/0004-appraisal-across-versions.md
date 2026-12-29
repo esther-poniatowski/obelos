@@ -1,6 +1,6 @@
 # ADR 0004: Effects, Passages and Later Versions in the Shared Records
 
-**Status**: Accepted by the researcher and implemented on 2026-12-19, after the [second review](../audits/peer-review-schemas/second-review.md), the [third review](../audits/peer-review-schemas/third-review.md) and a [trial](../audits/peer-review-schemas/trial.md). The schemas keep their version 1, because no consumer had used them.
+**Status**: Accepted by the researcher and implemented on 2026-12-19, after the [second review](../audits/peer-review-schemas/second-review.md), the [third review](../audits/peer-review-schemas/third-review.md) and a [trial](../audits/peer-review-schemas/trial.md). The schemas keep their version 1, because no consumer had used them. On 2026-12-29, after the comparison with the [vocabulary of peer review](../references/peer-review-vocabulary.md), the statuses of a point became `addressed`, `partly-addressed`, `not-addressed` and `withdrawn`, the results became `criterion_results`, and a criterion result admits `partly-met`.
 
 ---
 
@@ -59,10 +59,10 @@ Both uses of Obelos compare versions of a work: a submission with its revision, 
 
    | Status | Point afterwards | Findings cited |
    | --- | --- | --- |
-   | `resolved`, `withdrawn` | closed | none that is open, for a finding or a comment |
-   | `partly-resolved` | replaced by the new findings | at least one that is open |
-   | `unresolved`, with findings | replaced by the new findings | at least one that is open |
-   | `unresolved`, with a reason | open, and cited by its earlier address | none |
+   | `addressed`, `withdrawn` | closed | none that is open, for a finding or a comment |
+   | `partly-addressed` | replaced by the new findings | at least one that is open |
+   | `not-addressed`, with findings | replaced by the new findings | at least one that is open |
+   | `not-addressed`, with a reason | open, and cited by its earlier address | none |
 
    A point therefore remains open over any number of versions until an entry closes or replaces it. The result of its criterion must cite each open finding, so a criterion cannot be recorded as met while a defect is forgotten. An answer received after the submission of a report is recorded in the next appraisal, so the submitted one does not change.
 

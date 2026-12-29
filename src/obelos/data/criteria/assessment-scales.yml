@@ -1,30 +1,30 @@
-# Two graded criteria on a whole work, from the assessment vocabulary of eLife: the support of
-# the main claims and the significance of the contribution. Every evaluation can cite this set,
+# Two graded criteria on a whole work, from the assessment vocabulary of eLife: the strength of
+# support of the main claims and the significance of the findings. Every evaluation can cite this set,
 # because `obelos check` reads it beside the records given.
 _schema: obelos:criteria-set@1
 id: criteria.obelos.assessment-scales
-title: Support of the claims and significance of the contribution
+title: Strength of support and significance of findings
 criteria:
-  - id: support-of-the-main-claims
+  - id: strength-of-support
     condition: The methods, the data and the analyses support the main claims.
     object: {unit: work}
     test: Compare the methods, the data and the analyses with the current state of the art, after the claim tests.
     origin: "[eLife assessment vocabulary](https://elifesciences.org/inside-elife/db24dd46/elife-s-new-model-what-is-an-elife-assessment)"
     scale:
-      - {grade: inadequate, definition: "The methods, the data and the analyses do not support the primary claims."}
-      - {grade: incomplete, definition: "The main claims are only partially supported."}
-      - {grade: solid, definition: "The methods, the data and the analyses support the claims, with only minor weaknesses."}
-      - {grade: convincing, definition: "The methods are appropriate and validated, in line with the current state of the art."}
-      - {grade: compelling, definition: "The methods, the data and the analyses are more rigorous than the current state of the art."}
-      - {grade: exceptional, definition: "The work uses existing approaches in an exemplary way and sets new standards for a field."}
-  - id: significance-of-the-contribution
+      - {grade: inadequate, source_label: Inadequate, definition: "The methods, the data and the analyses do not support the primary claims."}
+      - {grade: incomplete, source_label: Incomplete, definition: "The main claims are only partially supported."}
+      - {grade: solid, source_label: Solid, definition: "The methods, the data and the analyses broadly support the claims, with only minor weaknesses."}
+      - {grade: convincing, source_label: Convincing, definition: "The methods are appropriate and validated, in line with the current state of the art."}
+      - {grade: compelling, source_label: Compelling, definition: "The methods, the data and the analyses are more rigorous than the current state of the art."}
+      - {grade: exceptional, source_label: Exceptional, definition: "The work uses existing approaches in an exemplary way and sets new standards for a field."}
+  - id: significance-of-findings
     condition: The contribution answers a question, enables a method or makes a prediction that its field uses, if the main claims hold.
     object: {unit: work}
     test: Name the question answered, the method enabled or the prediction made, and compare its reach with the fields that use it.
     origin: "[eLife assessment vocabulary](https://elifesciences.org/inside-elife/db24dd46/elife-s-new-model-what-is-an-elife-assessment)"
     scale:
-      - {grade: useful, definition: "The contribution has a focused importance and scope."}
-      - {grade: valuable, definition: "The contribution has theoretical or practical implications for a subfield."}
-      - {grade: important, definition: "The contribution has theoretical or practical implications beyond a single subfield."}
-      - {grade: fundamental, definition: "The contribution substantially advances major research questions."}
-      - {grade: landmark, definition: "The contribution has profound implications and is expected to have a widespread influence."}
+      - {grade: useful, source_label: Useful, definition: "The contribution has a focused importance and scope."}
+      - {grade: valuable, source_label: Valuable, definition: "The contribution has theoretical or practical implications for a subfield."}
+      - {grade: important, source_label: Important, definition: "The contribution has theoretical or practical implications beyond a single subfield."}
+      - {grade: fundamental, source_label: Fundamental, definition: "The contribution substantially advances major research questions."}
+      - {grade: landmark, source_label: Landmark, definition: "The contribution has profound implications and is expected to have a widespread influence."}

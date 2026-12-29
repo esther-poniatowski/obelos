@@ -26,7 +26,7 @@ The reconstruction proceeds from the question to the contribution and the claims
 8. State under `main_claims` each main claim in the terms of the authors, with its stated conditions in its `statement`, and its passage.
 9. Record each main claim as a claim of the argument graph, and each of its supports as a reasoning of the graph, such as a theorem, a simulation or a figure. Give each reasoning its `method`, as the note *Claim type* above defines it. Link the main claim of the synopsis to its claim under `claim`.
 10. Record under `concerns` of the appraisal each doubt not yet checked against the work, with the passage that raises it and the status `open`.
-11. Record under `coverage` of the appraisal each part of the work left outside the agreed scope, with the extent `not-examined`, for the report to the organizers.
+11. Record under `coverage` of the appraisal each part of the work left outside the agreed scope, with the extent `not-examined`, for the report to the editors.
 
 In the invented example, the synopsis states the main claim that the variance of an average falls without limit, and cites the passage that asserts it:
 

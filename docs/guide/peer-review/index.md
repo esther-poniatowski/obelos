@@ -2,14 +2,14 @@
 
 This guide prepares a review for a journal, a conference or a funding agency, so that each comment of the report traces back to a located finding. Each phase states what the reviewer decides, and which record and field receive the result. The [record model](../../internals/record-model.md) defines the records, and [ADR 0003](../../adr/0003-peer-review-records.md) defines the records of a peer review.
 
-> [!IMPORTANT] Venue and organizers
-> The *venue* is the journal, the conference or the funding agency that requests the review. The *organizers* are the persons who decide for the venue: the editor of a journal, the chairs of a conference or the panel of an agency.
+> [!IMPORTANT] Venue and editors
+> The *venue* is the journal, the conference or the funding agency that requests the review. The *editors* are the persons who decide for the venue: the editor of a journal, the chairs of a conference or the panel of an agency.
 
 > [!IMPORTANT] Reports and comments
-> The *report to the authors* gathers the answers of the fields of the report form that the authors read. The *report to the organizers* gathers the answers that only the organizers read. A *comment* is one numbered part of an answer: it presents an issue to its readers, whereas a finding records the judgment of the reviewer.
+> The *report to the authors* gathers the answers of the fields of the report form that the authors read. The *report to the editors* gathers the answers that only the editors read. A *comment* is one numbered part of an answer: it presents an issue to its readers, whereas a finding records the judgment of the reviewer.
 
 > [!IMPORTANT] Review rounds
-> A round covers one submission of the work, or one reply of the authors, from the request of the organizers to the submitted report. A revision round follows the same phases as the first round, and adds the steps labelled **Revision round**.
+> A round covers one submission of the work, or one reply of the authors, from the request of the editors to the submitted report. A revision round follows the same phases as the first round, and adds the steps labelled **Revision round**.
 
 ## Phases
 

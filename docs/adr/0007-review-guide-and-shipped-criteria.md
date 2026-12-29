@@ -92,7 +92,7 @@ The records of Obelos fix the content of a review, but not the method behind eac
 
 ## Implications
 
-- **Shipped sets**: the [checks of a claim by the type of its supports](../../src/obelos/data/criteria/claim-checks.yml) and the [scales of support and significance](../../src/obelos/data/criteria/assessment-scales.yml).
+- **Shipped sets**: the [checks of a claim by the type of its supports](../../src/obelos/data/criteria/claim-checks.yml) and the [scales of strength of support and significance of findings](../../src/obelos/data/criteria/assessment-scales.yml).
 - **Origin `obelos`**: a criterion stated by Obelos from refereeing practice, without a cited guideline, takes the origin `obelos`.
 - **Identifiers**: a mandate selects each criterion identifier once, so a shipped check whose identifier a set of the user already uses is selected from one set only.
 - **Record registry**: `config/anagraphe.yml` restricts the walk of Anagraphe to the package, and `.record-registry.yml` names the two shipped sets under the repository `obelos`.

@@ -6,7 +6,7 @@ round.pooling.second: {abstract-keeps-the-general-claim: minor, earlier-results-
 round.conference.first: {unknown-tuning-budget: major}
 round.conference.after-reply: {article-omits-tuning-budget: minor}
 round.grant: {no-test-of-second-objective: none}
-round.proof: {unjustified-exchange: decisive}
+round.proof: {unjustified-exchange: critical}
 round.data-set: {half-of-traces-clipped: major, protocol-cannot-be-followed: major, wrong-date-in-caption: minor, no-error-bars-in-replicate-panel: minor}
 round.theorem.first: {wrong-sign-in-second-term: major}
 round.theorem.second: {wrong-sign-in-second-term: major}

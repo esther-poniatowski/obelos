@@ -1,6 +1,6 @@
 # ADR 0003: Peer-Review Records
 
-**Status**: Accepted by the researcher and implemented on 2026-12-19. The [second review](../audits/peer-review-schemas/second-review.md) rejected a separate record for the grading, and the [third review](../audits/peer-review-schemas/third-review.md) rejected a severity derived from the effect of a defect. The [trial](../audits/peer-review-schemas/trial.md) covers the present rules. On 2026-12-28, the researcher renamed the roles of a change `blocking` and `non-blocking`, and admitted the identity transparency of a venue and its actions on suspected misconduct. On 2026-12-29, the researcher renamed the list of decisive findings `fatal_flaws`. Reviewer guides use this term for a flaw that persists in every revised version. [ADR 0006](0006-report-documents-and-overview.md) extends the round with the documents of the report, and keeps the severity.
+**Status**: Accepted by the researcher and implemented on 2026-12-19. The [second review](../audits/peer-review-schemas/second-review.md) rejected a separate record for the grading, and the [third review](../audits/peer-review-schemas/third-review.md) rejected a severity derived from the effect of a defect. The [trial](../audits/peer-review-schemas/trial.md) covers the present rules. On 2026-12-28, the researcher renamed the roles of a change `blocking` and `non-blocking`, and admitted the identity transparency of a venue and its actions on suspected misconduct. On 2026-12-29, after a comparison of the fields with the [vocabulary of peer review](../references/peer-review-vocabulary.md), the researcher renamed the list of decisive findings `critical_flaws` and the severity `decisive` `critical`, after the *critical flaws* of reviewer guides; the reader `organizers` became `editors`, the expertise levels became `expert`, `knowledgeable` and `passing-knowledge`, the minimum grade became `threshold`, and the assignment gained a `role`. [ADR 0006](0006-report-documents-and-overview.md) extends the round with the documents of the report, and keeps the severity.
 
 ---
 
@@ -82,10 +82,10 @@ A grading record would be the better option if one set of changes served several
 | `assignment`, `appraisal` | the submission, and the evaluation of this round |
 | `deadline`, `materials`, `requests` | the contents supplied by the venue |
 | `changes` | named changes, each with its description, the findings that it removes and its `role`; an optional addition names a target and a benefit instead |
-| `fatal_flaws` | the findings that no change within the approach removes, each with the argument |
+| `critical_flaws` | the findings that no change within the approach removes, each with the argument |
 | `omitted` | the open findings, questions and concerns left out of the report, each with its address under `point` and the reason |
 | `answers` | for each field of the form, the text, the option selected, or a list of comments |
-| `submission` | the date and the receipt |
+| `completion` | the date and the receipt |
 
 The appraisal names the source and the mandate, so neither the assignment nor the round repeats them. The round and its appraisal are created on acceptance, and the fields of the report are completed later. A reply without a new version opens a round with the same source.
 
@@ -104,7 +104,7 @@ The severity of a finding follows from these entries, and no field repeats it:
 
 | Severity | Condition |
 | --- | --- |
-| decisive | listed under `fatal_flaws` |
+| critical | listed under `critical_flaws` |
 | major | cited by at least one change with the role `blocking` |
 | minor | cited only by changes with the role `non-blocking` |
 
@@ -114,9 +114,9 @@ A venue that requests no changes, such as a funding agency, receives no severity
 
 A command reports each of the following cases before the evaluator sends the report. A round in preparation may lack these entries.
 
-- **Omission**: an open finding, question or concern is neither cited by a comment nor listed under `omitted`, or no comment answers a request of the venue. A finding `not-met` also needs a change or an entry under `fatal_flaws`, unless it is omitted or the venue requests no changes.
+- **Omission**: an open finding, question or concern is neither cited by a comment nor listed under `omitted`, or no comment answers a request of the venue. A finding `not-met` also needs a change or an entry under `critical_flaws`, unless it is omitted or the venue requests no changes.
 - **Contradiction**: a finding has both a change and an argument against any change, or is both shown and omitted.
-- **Visibility**: a finding or a question reaches the organizers but not the authors.
+- **Visibility**: a finding or a question reaches the editors but not the authors.
 - **Type**: a change, an argument against any change or a comment cites a question or a concern as a finding, or another unit as a question.
 - **Succession**: the appraisals of two rounds of one assignment are not linked by `previous`. If the venue excludes earlier reviews, the link and the follow-up are excluded instead.
 - **Form**: a mandatory field has no answer, or an option does not belong to the form.

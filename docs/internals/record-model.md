@@ -3,6 +3,9 @@
 > [!IMPORTANT]
 > The [schemas](../../src/obelos/data/schemas/) implement every record below. The command [`obelos check`](../guide/usage.md) applies the schemas and the rules between records.
 
+> [!IMPORTANT] Names of the fields
+> The names of the peer-review records follow the terms of the sources that the [vocabulary of peer review](../references/peer-review-vocabulary.md) cites. A new or renamed field starts from that record, and the record keeps each source read, with its date.
+
 Obelos owns the records that evaluate a work by another author against stated criteria, for a decision. A record belongs to Obelos when its content refers to an evaluated work, or defines the criteria of such evaluations.
 
 | Record | Content |
@@ -69,13 +72,13 @@ The **criteria set** defines each criterion with these fields:
 - **Origin:** the guideline or the venue page that states the criterion, the evaluator who wrote it, or `obelos` for a criterion that Obelos states from refereeing practice without a cited guideline.
 - **Scale** (optional): the ordered grades of a criterion that admits degrees, each with its definition, the label given by the origin of the criterion, or both.
 
-Obelos ships two criteria sets that every mandate can cite: the [checks of a claim by the type of its supports](../../src/obelos/data/criteria/claim-checks.yml) and the [scales of support and significance](../../src/obelos/data/criteria/assessment-scales.yml). [ADR 0007](../adr/0007-review-guide-and-shipped-criteria.md) states how `obelos check` reads them, and how another repository cites them under `repository: obelos`.
+Obelos ships two criteria sets that every mandate can cite: the [checks of a claim by the type of its supports](../../src/obelos/data/criteria/claim-checks.yml) and the [scales of strength of support and significance of findings](../../src/obelos/data/criteria/assessment-scales.yml). [ADR 0007](../adr/0007-review-guide-and-shipped-criteria.md) states how `obelos check` reads them, and how another repository cites them under `repository: obelos`.
 
 The **mandate** selects criteria and states their role in the decision:
 
 - **Criterion:** the criteria set and the criterion in this set. The appraisal then names the criterion by its identifier alone. Therefore, a mandate cannot select two criteria with the same identifier, even from different sets.
 - **Weight:** `required` when a failure is sufficient for a negative outcome, and `contributory` when the criterion is weighed with the others.
-- **Minimum grade:** for a criterion with a scale, the lowest grade that satisfies the condition. When the decision sets no minimum, the appraisal records the grade alone.
+- **Threshold:** for a criterion with a scale, the lowest grade that satisfies the condition. When the decision sets no threshold, the appraisal records the grade alone.
 
 ### Criterion status
 
@@ -247,7 +250,7 @@ findings:
       weakened:
         - element: {id: argument.capacity, unit: capacity-at-every-size}
 
-results:
+criterion_results:
   - criterion: controlled-approximations
     criterion_status: not-met
     findings: [uncontrolled-error-at-small-size]

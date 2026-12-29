@@ -1,6 +1,6 @@
 # ADR 0006: Report Documents and Overview
 
-**Status**: Accepted by the researcher on 2026-12-24, and implemented within version 1 of the formats, which no consumer holds a record of. The decision extends [ADR 0003](0003-peer-review-records.md) and keeps its severity.
+**Status**: Accepted by the researcher on 2026-12-24, and implemented within version 1 of the formats, which no consumer holds a record of. The decision extends [ADR 0003](0003-peer-review-records.md) and keeps its severity. On 2026-12-29, after the comparison with the [vocabulary of peer review](../references/peer-review-vocabulary.md), the sending of the report became `completion`, the sections gained the contents `strengths` and `questions`, and the documents of the venue take the types of Crossref and JATS4R.
 
 ---
 

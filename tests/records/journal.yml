@@ -34,16 +34,16 @@ report_form:
   mandatory: true
   readers:
   - reader: authors
-  - reader: organizers
+  - reader: editors
 - id: comments-to-editor
   label: Confidential comments
   readers:
-  - reader: organizers
+  - reader: editors
 - id: recommendation
   label: Recommendation
   mandatory: true
   readers:
-  - reader: organizers
+  - reader: editors
   options:
   - Accept
   - Minor revision
@@ -55,7 +55,7 @@ report_form:
   constraints: PDF files only. The field of the comments displays no mathematics.
   readers:
   - reader: authors
-  - reader: organizers
+  - reader: editors
 ---
 _schema: obelos:assignment@1
 id: assignment.pooling
@@ -63,6 +63,7 @@ venue:
   id: venue.invented-journal
 contact: Invented editor
 submission_number: INV-12
+role: reviewer
 expertise:
 - area: Population coding
   level: expert
@@ -147,7 +148,7 @@ answers:
     - check-the-supplement
 - field: recommendation
   option: Reject
-submission:
+completion:
   date: '2027-01-10'
 ---
 _schema: obelos:source@1
@@ -215,31 +216,31 @@ follow_up:
 - point:
     id: appraisal.pooling-of-correlated-noise
     unit: neglected-covariances-at-large-size
-  status: resolved
+  status: addressed
   findings:
   - claim-restricted-to-small-populations
 - point:
     id: appraisal.pooling-of-correlated-noise
     unit: lower-bound-on-variance
-  status: partly-resolved
+  status: partly-addressed
   findings:
   - abstract-keeps-the-general-claim
 - point:
     id: appraisal.pooling-of-correlated-noise
     unit: undefined-sampling-error
-  status: resolved
+  status: addressed
   reason: The caption defines a standard error over 5000 trials.
 - point:
     id: appraisal.pooling-of-correlated-noise
     unit: earlier-results-on-pooling
-  status: unresolved
+  status: not-addressed
   reason: The sentence on novelty is unchanged.
 - point:
     id: appraisal.pooling-of-correlated-noise
     unit: code-on-request-only
   status: withdrawn
   reason: The submission system already held a public link.
-results:
+criterion_results:
 - criterion: controlled-approximations
   criterion_status: met
   findings:
@@ -295,7 +296,7 @@ assignment:
 appraisal:
   id: appraisal.pooling.revised
 materials:
-- type: author-response
+- type: author-comment
   location: Invented reply
 correspondence:
 - location: Invented message of 2027-03-02

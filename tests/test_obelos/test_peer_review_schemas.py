@@ -101,8 +101,8 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     ),
     "invalid-date-of-submission": (
         "round",
-        lambda r: r["submission"].update(date="January"),
-        "$.submission.date",
+        lambda r: r["completion"].update(date="January"),
+        "$.completion.date",
     ),
 }
 

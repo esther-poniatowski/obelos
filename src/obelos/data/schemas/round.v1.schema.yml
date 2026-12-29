@@ -48,7 +48,7 @@ properties:
         type:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
           title: Type
-          description: The kind of document, such as author-response or earlier-report.
+          description: 'The kind of document, in the terms of the peer-review metadata of Crossref and JATS4R where they apply: author-comment for a reply of the authors, editor-report for a decision letter, reviewer-report for an earlier report.'
         location:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
           title: Location
@@ -153,13 +153,13 @@ properties:
             $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
             title: Reference
             description: The full citation of the work, or its citation key.
-  fatal_flaws:
-    title: Fatal flaws
-    description: The findings whose defect no revision within the approach of the work corrects. These defects are decisive.
+  critical_flaws:
+    title: Critical flaws
+    description: The findings whose defect no revision within the approach of the work corrects. These defects are critical.
     type: array
     minItems: 1
     items:
-      title: Fatal flaw
+      title: Critical flaw
       type: object
       additionalProperties: false
       required: [finding, argument]
@@ -326,9 +326,9 @@ properties:
                 x-units: [requests]
                 items:
                   $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
-  submission:
-    title: Submission
-    description: The sending of the report. Absent while the round is in preparation.
+  completion:
+    title: Completion
+    description: The completion of the review, when the venue receives the report. Absent while the round is in preparation.
     type: object
     additionalProperties: false
     required: [date]
@@ -379,6 +379,8 @@ $defs:
         oneOf:
           - {const: text, description: The text of this section alone.}
           - {const: overview, description: 'The overview of the appraisal, one entry per main claim or for the whole work.'}
+          - {const: strengths, description: 'The findings met of the appraisal, which state the strengths of the work.'}
+          - {const: questions, description: 'The open questions of the appraisal addressed to the authors.'}
           - {const: findings, description: 'Findings of the appraisal, each with the changes that cite it.'}
           - {const: additions, description: The optional additions without references.}
           - {const: literature, description: The changes that cite references.}
@@ -395,7 +397,7 @@ $defs:
         uniqueItems: true
         items:
           oneOf:
-            - {const: decisive, description: Findings listed under fatal_flaws.}
+            - {const: critical, description: Findings listed under critical_flaws.}
             - {const: major, description: Findings cited by a change with the role blocking.}
             - {const: minor, description: Findings cited only by changes with the role non-blocking.}
             - {const: none, description: 'Open findings that no change and no argument concern, at a venue that requests no changes.'}

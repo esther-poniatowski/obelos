@@ -111,16 +111,16 @@ follow_up:
     document: First report of another reviewer
     source_label: W2
     quotation: The exchange of limits is not justified.
-  status: unresolved
+  status: not-addressed
   findings:
   - unjustified-exchange
 - comment:
     document: First report of another reviewer
     source_label: W3
     quotation: The notation is undefined.
-  status: resolved
+  status: addressed
   reason: The new version defines it.
-results:
+criterion_results:
 - criterion: valid-steps
   criterion_status: not-met
   findings:
@@ -133,9 +133,9 @@ assignment:
 appraisal:
   id: appraisal.proof
 materials:
-- type: earlier-report
+- type: reviewer-report
   location: Invented system
-fatal_flaws:
+critical_flaws:
 - finding:
     id: appraisal.proof
     unit: unjustified-exchange

@@ -65,7 +65,7 @@ findings:
     criterion_status: not-met
     reasons: [{stance: against, statement: "The second term has the opposite sign.", evidence: [{check: "A direct expansion gives a negative term."}]}]
     consequence: {statement: "The bound does not follow.", weakened: [{element: {id: synopsis.theorem.first, unit: fast-rate-for-every-noise}}]}
-results: [{criterion: valid-proof, criterion_status: not-met, findings: [wrong-sign-in-second-term]}]
+criterion_results: [{criterion: valid-proof, criterion_status: not-met, findings: [wrong-sign-in-second-term]}]
 ---
 _schema: obelos:appraisal@1
 id: appraisal.theorem.second
@@ -74,9 +74,9 @@ mandate: {id: mandate.theorem}
 previous: {id: appraisal.theorem.first}
 evaluator: Invented evaluator
 follow_up:
-  - {point: {id: appraisal.theorem.first, unit: wrong-sign-in-second-term}, status: unresolved, reason: "The expansion is unchanged, and the Gaussian case uses it."}
-  - {point: {id: appraisal.theorem.first, unit: value-of-constant}, status: unresolved, reason: "The reply does not mention the constant."}
-results: [{criterion: valid-proof, criterion_status: not-met, linked_findings: [{id: appraisal.theorem.first, unit: wrong-sign-in-second-term}]}]
+  - {point: {id: appraisal.theorem.first, unit: wrong-sign-in-second-term}, status: not-addressed, reason: "The expansion is unchanged, and the Gaussian case uses it."}
+  - {point: {id: appraisal.theorem.first, unit: value-of-constant}, status: not-addressed, reason: "The reply does not mention the constant."}
+criterion_results: [{criterion: valid-proof, criterion_status: not-met, linked_findings: [{id: appraisal.theorem.first, unit: wrong-sign-in-second-term}]}]
 ---
 _schema: obelos:appraisal@1
 id: appraisal.theorem.third
@@ -85,9 +85,9 @@ mandate: {id: mandate.theorem}
 previous: {id: appraisal.theorem.second}
 evaluator: Invented evaluator
 follow_up:
-  - {point: {id: appraisal.theorem.first, unit: wrong-sign-in-second-term}, status: resolved, reason: "The sign is corrected, and the new bound follows."}
-  - {point: {id: appraisal.theorem.first, unit: value-of-constant}, status: resolved, reason: "The theorem now states the constant."}
-results: [{criterion: valid-proof, criterion_status: met, reason: "Each step was derived again."}]
+  - {point: {id: appraisal.theorem.first, unit: wrong-sign-in-second-term}, status: addressed, reason: "The sign is corrected, and the new bound follows."}
+  - {point: {id: appraisal.theorem.first, unit: value-of-constant}, status: addressed, reason: "The theorem now states the constant."}
+criterion_results: [{criterion: valid-proof, criterion_status: met, reason: "Each step was derived again."}]
 ---
 _schema: obelos:round@1
 id: round.theorem.first

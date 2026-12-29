@@ -160,13 +160,13 @@ VALID: dict[str, tuple[str, Edit]] = {
     ),
     "grade-without-status": (
         "appraisal",
-        lambda r: r["results"].__setitem__(
+        lambda r: r["criterion_results"].__setitem__(
             1, {"criterion": "code-availability", "grade": "partial", "reason": "One script."}
         ),
     ),
     "finding-of-another-file": (
         "appraisal",
-        lambda r: r["results"][0].update(
+        lambda r: r["criterion_results"][0].update(
             linked_findings=[{"id": "appraisal.invented-work.supplement", "unit": "wrong-sign"}]
         ),
     ),
@@ -187,12 +187,12 @@ VALID: dict[str, tuple[str, Edit]] = {
             coverage=[{"target": {"whole_work": True}, "extent": "partly-examined", "note": "No."}]
         ),
     ),
-    "follow-up-of-a-point": ("appraisal", _follow_up(point=EARLIER, status="resolved")),
+    "follow-up-of-a-point": ("appraisal", _follow_up(point=EARLIER, status="addressed")),
     "follow-up-of-a-foreign-comment": (
         "appraisal",
         _follow_up(comment=COMMENT, status="withdrawn"),
     ),
-    "minimum-grade": ("mandate", lambda r: r["criteria"][1].update(minimum_grade="complete")),
+    "minimum-grade": ("mandate", lambda r: r["criteria"][1].update(threshold="complete")),
 }
 
 
@@ -352,26 +352,26 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda r: r.update(coverage=[{"extent": "examined"}]),
         "$.coverage[0]",
     ),
-    "follow-up-without-point": ("appraisal", _follow_up(status="resolved"), "$.follow_up[0]"),
+    "follow-up-without-point": ("appraisal", _follow_up(status="addressed"), "$.follow_up[0]"),
     "follow-up-of-a-point-and-a-comment": (
         "appraisal",
-        _follow_up(point=EARLIER, comment=COMMENT, status="resolved"),
+        _follow_up(point=EARLIER, comment=COMMENT, status="addressed"),
         "$.follow_up[0]",
     ),
-    "partly-resolved-without-finding": (
+    "partly-addressed-without-finding": (
         "appraisal",
-        _follow_up(point=EARLIER, status="partly-resolved"),
+        _follow_up(point=EARLIER, status="partly-addressed"),
         "$.follow_up[0]",
     ),
     "foreign-comment-left-open-without-finding": (
         "appraisal",
-        _follow_up(comment=COMMENT, status="unresolved"),
+        _follow_up(comment=COMMENT, status="not-addressed"),
         "$.follow_up[0]",
     ),
     "part-file-with-previous": (
         "appraisal",
         lambda r: (
-            [r.pop(key) for key in ("source", "mandate", "evaluator", "results")],
+            [r.pop(key) for key in ("source", "mandate", "evaluator", "criterion_results")],
             r.update(part_of={"id": "appraisal.main"}, previous={"id": "appraisal.earlier"}),
         ),
         "$",
@@ -409,18 +409,18 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     ),
     "result-without-status-or-grade": (
         "appraisal",
-        lambda r: r["results"][0].pop("criterion_status"),
-        "$.results[0]",
+        lambda r: r["criterion_results"][0].pop("criterion_status"),
+        "$.criterion_results[0]",
     ),
     "result-without-finding-or-reason": (
         "appraisal",
-        lambda r: r["results"][1].pop("reason"),
-        "$.results[1]",
+        lambda r: r["criterion_results"][1].pop("reason"),
+        "$.criterion_results[1]",
     ),
     "unassessed-result-with-finding": (
         "appraisal",
-        lambda r: r["results"][1].update(findings=["uncontrolled-error-at-small-size"]),
-        "$.results[1]",
+        lambda r: r["criterion_results"][1].update(findings=["uncontrolled-error-at-small-size"]),
+        "$.criterion_results[1]",
     ),
     "outcome-without-reason": (
         "appraisal",
@@ -428,7 +428,7 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         "$.outcome",
     ),
     "main-file-without-mandate": ("appraisal", lambda r: r.pop("mandate"), "$"),
-    "part-file-with-results": (
+    "part-file-with-criterion-results": (
         "appraisal",
         lambda r: (
             [r.pop(key) for key in ("source", "mandate", "evaluator")],

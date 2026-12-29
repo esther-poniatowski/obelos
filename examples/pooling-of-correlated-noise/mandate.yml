@@ -15,6 +15,6 @@ criteria:
     weight: contributory
   - criterion: {id: criteria.theory-with-simulations, unit: code-availability}
     weight: contributory
-    minimum_grade: public
+    threshold: public
   - criterion: {id: criteria.theory-with-simulations, unit: recoverable-parameters}
     weight: required

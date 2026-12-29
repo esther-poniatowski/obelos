@@ -4,14 +4,14 @@ No step of this phase requires reading the work. The decision on the invitation 
 
 ## Invitation
 
-The decision on the invitation ends in a reply to the organizers ([Committee on Publication Ethics guidelines for peer reviewers](https://members.publicationethics.org/sites/default/files/cope-ethical-guidelines-peer-reviewers-v2_0.pdf)):
+The decision on the invitation ends in a reply to the editors ([Committee on Publication Ethics guidelines for peer reviewers](https://members.publicationethics.org/sites/default/files/cope-ethical-guidelines-peer-reviewers-v2_0.pdf)):
 
 1. Read the terms of the venue on the handling of works by reviewers, such as the sharing of the work, the use of tools and the competing interests.
 2. Judge from the abstract or the summary whether the expertise of the reviewer covers the central methods and claims.
 3. Check for competing interests with the authors or the work.
 4. Check that the review can be completed by the deadline.
-5. If the expertise of the reviewer covers only part of the claims, propose to the organizers a scope limited to that part.
-6. Disclose each competing interest to the organizers.
+5. If the expertise of the reviewer covers only part of the claims, propose to the editors a scope limited to that part.
+6. Disclose each competing interest to the editors.
 7. Accept the invitation with the agreed scope and deadline, or decline it.
 
 ## Venue record
@@ -31,28 +31,28 @@ The venue record holds the data that every review for the venue shares. The reco
 7. Record under `report_form` each field of the report form. Give each field its label and its readers, the options of a menu, the limits of the field under `constraints`, such as a field that displays no mathematics, and whether the field is mandatory or receives files. A field filled by a grade names its criterion under `criterion` ([PLOS reviewer guidelines](https://journals.plos.org/plosone/s/reviewer-guidelines)).
 
 > [!IMPORTANT] Shipped criteria sets
-> Obelos ships two criteria sets that every mandate can cite without a copy: the [checks of a claim by the type of its supports](../../../src/obelos/data/criteria/claim-checks.yml) and the [scales of support and significance](../../../src/obelos/data/criteria/assessment-scales.yml). The command `obelos check` reads both sets beside the records given. A mandate kept outside the repository of Obelos names that repository in each citation, such as `{repository: obelos, id: criteria.obelos.claim-checks, unit: stated-assumptions}`, so that Anagraphe resolves the citation through the record registry of Obelos.
+> Obelos ships two criteria sets that every mandate can cite without a copy: the [checks of a claim by the type of its supports](../../../src/obelos/data/criteria/claim-checks.yml) and the [scales of strength of support and significance of findings](../../../src/obelos/data/criteria/assessment-scales.yml). The command `obelos check` reads both sets beside the records given. A mandate kept outside the repository of Obelos names that repository in each citation, such as `{repository: obelos, id: criteria.obelos.claim-checks, unit: stated-assumptions}`, so that Anagraphe resolves the citation through the record registry of Obelos.
 
 ## Assignment
 
 The assignment holds the facts shared by every round of one review. The reviewer fills it once, after acceptance:
 
-1. Link the venue record under `venue`, and name under `contact` the person who requests the review.
+1. Link the venue record under `venue`, name under `contact` the person who requests the review, and record under `role` the role of the reviewer in the terms of the venue, such as a primary reviewer or an area chair.
 2. Record under `submission_number` the number given by the venue to the first submission.
 3. Record under `expertise` each area that bears on the central methods and claims of the work. Give each area the level of the reviewer, as judged at step 2 of *Invitation*:
    - `expert`: the reviewer publishes in this area;
-   - `working-knowledge`: the reviewer uses the results or the methods of this area;
-   - `background-knowledge`: the reviewer follows an exposition of this area.
-4. Record under `competing_interests` each competing interest disclosed to the organizers, with the party concerned, the relation and the date of disclosure. An empty list states that the reviewer has none.
+   - `knowledgeable`: the reviewer uses the results or the methods of this area;
+   - `passing-knowledge`: the reviewer follows an exposition of this area.
+4. Record under `competing_interests` each competing interest disclosed to the editors, with the party concerned, the relation and the date of disclosure. An empty list states that the reviewer has none.
 
 ## Source and mandate
 
 The source identifies the version under review, and the mandate states what the review decides:
 
 1. Write a source with the title of the work and its version: a label, a date and the location of the files. At a double- or triple-anonymized venue, the source names no author, and `obelos check` reports a round whose source names authors.
-2. Write a mandate whose `decision` states what the organizers decide, and whose `scope` states the scope agreed at step 5 of *Invitation*.
-3. Select under `criteria` each criterion of the venue, with the weight `required` when a failure is sufficient for a negative outcome, and `contributory` when the organizers weigh the criterion with the others. The [claim assessment](claim-assessment.md) adds the checks of each claim.
-4. When the venue grades the support of the claims or the significance of the work, select the matching criterion of the [scales of support and significance](../../../src/obelos/data/criteria/assessment-scales.yml), with the weight that the venue gives it.
+2. Write a mandate whose `decision` states what the editors decide, and whose `scope` states the scope agreed at step 5 of *Invitation*.
+3. Select under `criteria` each criterion of the venue, with the weight `required` when a failure is sufficient for a negative outcome, and `contributory` when the editors weigh the criterion with the others. The [claim assessment](claim-assessment.md) adds the checks of each claim.
+4. When the venue grades the support of the claims or the significance of the work, select the matching criterion of the [scales of strength of support and significance of findings](../../../src/obelos/data/criteria/assessment-scales.yml), with the weight that the venue gives it.
 
 ## Round preparation
 
@@ -64,7 +64,7 @@ Each round starts from its materials, supplied by the venue. The round record ho
 4. Restrict access to these materials to the reviewer and to the tools admitted under `practices`.
 5. Store local copies in the folder of the review only when `practices` permits `keep-copies`.
 6. Record under `correspondence` each message exchanged with the venue outside the report form, such as the acceptance of the invitation.
-7. Record under `requests` each request of the organizers to the reviewer, such as a check of the supplement or, in a revision round, an assessment of the response to another reviewer. The [report drafting](report-drafting.md) answers each request.
-8. **Revision round:** record under `materials` the decision of the organizers, such as a decision letter or a meta-review, and the response of the authors.
+7. Record under `requests` each request of the editors to the reviewer, such as a check of the supplement or, in a revision round, an assessment of the response to another reviewer. The [report drafting](report-drafting.md) answers each request.
+8. **Revision round:** record under `materials` the decision of the editors, such as a decision letter or a meta-review, and the response of the authors.
 9. **Revision round:** when the venue supplies a new version, write a new source that names the earlier one under `previous`. After a reply of the authors alone, keep the source.
 10. **Revision round:** write a new appraisal that names the earlier one under `previous`. The command `obelos check` reports two rounds of one assignment whose appraisals no chain of `previous` links. At a venue whose `earlier_reviews` is `ignore`, the new appraisal omits both the link and the follow-up.

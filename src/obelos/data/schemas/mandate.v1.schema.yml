@@ -48,7 +48,7 @@ properties:
           oneOf:
             - {const: required, description: A failure is sufficient for a negative outcome.}
             - {const: contributory, description: The criterion is weighed with the others.}
-        minimum_grade:
+        threshold:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
-          title: Minimum grade
-          description: The lowest grade that satisfies the condition, for a criterion with a scale. Absent when the decision sets no minimum.
+          title: Threshold
+          description: The lowest grade that satisfies the condition, for a criterion with a scale. Absent when the decision sets no threshold.

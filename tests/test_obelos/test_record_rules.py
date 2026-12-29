@@ -155,6 +155,31 @@ def test_only_a_criterion_on_earlier_work_requires_another_work() -> None:
     assert not any(d.rule == "prior-work" for d in check(situation.values()).defects)
 
 
+def test_partly_met_result_cites_a_met_and_an_unmet_finding() -> None:
+    situation = deepcopy(SITUATIONS["journal"])
+    result = _result(situation, SECOND, "correct-claims")
+    result.update(criterion_status="partly-met")
+    result["findings"].append("claim-restricted-to-small-populations")
+    assert not [d for d in check(situation.values()).defects if d.rule == "result"]
+
+
+def test_sections_present_strengths_and_questions_to_the_authors() -> None:
+    situation = deepcopy(SITUATIONS["journal"])
+    for comment in _comments(situation, FIRST_ROUND):
+        comment.pop("questions", None)
+    defects = check(situation.values()).defects
+    assert any(d.rule == "report" and "definition-of-table-uncertainty" in d.text for d in defects)
+    sections = [
+        {"id": "strengths", "title": "Strengths", "content": "strengths"},
+        {"id": "questions", "title": "Questions", "content": "questions"},
+    ]
+    document = {"id": "assessment", "title": "Assessment", "sections": sections}
+    situation[FIRST_ROUND]["documents"] = [document]
+    upload = {"location": "assessment.pdf", "document": "assessment"}
+    situation[FIRST_ROUND]["answers"].append({"field": "attachments", "files": [upload]})
+    assert not check(situation.values()).defects
+
+
 def test_severities_are_the_expected_ones() -> None:
     found = {key: value for s in SITUATIONS.values() for key, value in severities(s).items()}
     assert found == EXPECTED
@@ -162,7 +187,7 @@ def test_severities_are_the_expected_ones() -> None:
 
 def test_expected_severities_cover_every_value() -> None:
     values = {value for findings in EXPECTED.values() for value in findings.values()}
-    assert values == {"decisive", "major", "minor", "none"}
+    assert values == {"critical", "major", "minor", "none"}
 
 
 def test_inherited_parts_keep_the_synopsis_that_states_them() -> None:
@@ -228,7 +253,7 @@ def _remove_entry(situation: Situation, appraisal: str, name: str) -> None:
 
 
 def _result(situation: Situation, appraisal: str, criterion: str) -> Any:
-    return next(r for r in situation[appraisal]["results"] if r["criterion"] == criterion)
+    return next(r for r in situation[appraisal]["criterion_results"] if r["criterion"] == criterion)
 
 
 def _comments(situation: Situation, round_: str) -> Any:
@@ -259,7 +284,7 @@ def _forget_a_concern(s: Situation) -> None:
 
 
 def _link_an_earlier_review(s: Situation) -> None:
-    _add_copy(s, "appraisal.grant", "appraisal.grant.earlier", findings=[], results=[])
+    _add_copy(s, "appraisal.grant", "appraisal.grant.earlier", findings=[], criterion_results=[])
     s["appraisal.grant"]["previous"] = {"id": "appraisal.grant.earlier"}
 
 
@@ -364,10 +389,10 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "question-cited-as-a-finding": ("journal", _cite_a_question_as_a_finding, "type"),
     "finding-cited-as-a-question": ("journal", _cite_a_finding_as_a_question, "type"),
     "question-linked-to-a-result": ("journal", _link_a_question_to_a_result, "type"),
-    "concern-as-a-fatal-flaw": (
+    "concern-as-a-critical-flaw": (
         "data-set",
         lambda s: s[DATA_ROUND].update(
-            fatal_flaws=[
+            critical_flaws=[
                 {"finding": {"id": DATA, "unit": "drift-of-electrodes"}, "argument": "None exists."}
             ]
         ),
@@ -409,7 +434,7 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "unknown-minimum-grade": (
         "journal",
         lambda s: s["mandate.pooling-of-correlated-noise"]["criteria"][-1].update(
-            minimum_grade="superb"
+            threshold="superb"
         ),
         "criterion",
     ),
@@ -468,7 +493,7 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "dropped-component-still-used": ("journal", _revise_the_approach, "component"),
     "unknown-finding-of-a-result": (
         "journal",
-        lambda s: s[SECOND]["results"][0].update(findings=["missing"]),
+        lambda s: s[SECOND]["criterion_results"][0].update(findings=["missing"]),
         "finding",
     ),
     "criterion-outside-the-mandate": (
@@ -478,7 +503,7 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     ),
     "unknown-grade": (
         "conference",
-        lambda s: s["appraisal.conference.first"]["results"][0].update(grade="superb"),
+        lambda s: s["appraisal.conference.first"]["criterion_results"][0].update(grade="superb"),
         "criterion",
     ),
     "weakened-element-of-the-approach": (
@@ -503,7 +528,7 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     ),
     "result-of-a-defective-criterion-missing": (
         "journal",
-        lambda s: s[SECOND]["results"].remove(_result(s, SECOND, "correct-claims")),
+        lambda s: s[SECOND]["criterion_results"].remove(_result(s, SECOND, "correct-claims")),
         "result",
     ),
     "criterion-met-against-a-defect": (
@@ -527,14 +552,14 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         "follow-up",
     ),
     "concern-lost-in-a-later-appraisal": ("data-set", _forget_a_concern, "follow-up"),
-    "partly-resolved-by-a-satisfied-criterion": (
+    "partly-addressed-by-a-satisfied-criterion": (
         "journal",
         lambda s: _entry(s, SECOND, "lower-bound-on-variance").update(
             findings=["claim-restricted-to-small-populations"]
         ),
         "status",
     ),
-    "resolved-by-a-defect": (
+    "addressed-by-a-defect": (
         "journal",
         lambda s: _entry(s, SECOND, "neglected-covariances-at-large-size").update(
             findings=["abstract-keeps-the-general-claim"]
@@ -545,6 +570,11 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "earlier-review-for-an-agency-that-excludes-it": ("grant", _link_an_earlier_review, "terms"),
     "change-asked-from-applicants": ("grant", _request_a_change_from_applicants, "terms"),
     "authors-named-at-an-anonymized-venue": ("journal", _name_hidden_authors, "terms"),
+    "partly-met-without-a-met-finding": (
+        "journal",
+        lambda s: _result(s, SECOND, "correct-claims").update(criterion_status="partly-met"),
+        "result",
+    ),
     "novelty-denied-without-an-earlier-work": (
         "journal",
         lambda s: _finding(s, FIRST, "earlier-results-on-pooling")["reasons"].pop(),
@@ -597,7 +627,7 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "open-concern-not-mentioned": ("data-set", lambda s: s[DATA_ROUND].pop("omitted"), "report"),
     "undecided-finding-not-shown": ("conference", _drop_an_undecided_finding, "report"),
     "defect-of-a-part-file-not-shown": ("data-set", _drop_a_defect_of_the_part_file, "report"),
-    "resolved-defect-in-a-change": (
+    "addressed-defect-in-a-change": (
         "journal",
         lambda s: s[SECOND_ROUND]["changes"][0]["findings"].append(BOUND),
         "report",
@@ -647,7 +677,7 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "change-and-argument-against-any-change": (
         "journal",
         lambda s: s[FIRST_ROUND].update(
-            fatal_flaws=[{"finding": BOUND, "argument": "None exists."}]
+            critical_flaws=[{"finding": BOUND, "argument": "None exists."}]
         ),
         "contradiction",
     ),
@@ -739,7 +769,7 @@ def test_authors_are_hidden_only_at_double_and_triple_anonymized_venues(
 
 def test_severity_follows_the_argument_against_any_change() -> None:
     situation = deepcopy(SITUATIONS["resubmitted-proof"])
-    del situation["round.proof"]["fatal_flaws"]
+    del situation["round.proof"]["critical_flaws"]
     assert severities(situation)["round.proof"] == {"unjustified-exchange": "none"}
 
 

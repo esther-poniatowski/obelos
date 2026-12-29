@@ -12,7 +12,7 @@ id: mandate.data-set
 decision: "The editor decides whether to publish the data set."
 scope: "The article and the files."
 criteria:
-  - {criterion: {id: criteria.data-set, unit: usable-signals}, weight: required, minimum_grade: good}
+  - {criterion: {id: criteria.data-set, unit: usable-signals}, weight: required, threshold: good}
   - {criterion: {id: criteria.data-set, unit: accurate-text}, weight: required}
   - {criterion: {id: criteria.data-set, unit: repeatable-protocol}, weight: contributory}
 ---
@@ -62,7 +62,7 @@ findings:
     criterion_status: not-met
     reasons: [{stance: against, statement: "The caption gives 2023, and the files give 2024.", evidence: [{passage: caption-of-sessions}]}]
     consequence: {statement: "The caption misstates the date.", weakened: []}
-results:
+criterion_results:
   - {criterion: usable-signals, grade: poor, findings: [half-of-traces-clipped]}
   - {criterion: accurate-text, criterion_status: not-met, findings: [wrong-date-in-caption], linked_findings: [{id: appraisal.data-set.methods, unit: no-error-bars-in-replicate-panel}]}
   - {criterion: repeatable-protocol, criterion_status: not-met, linked_findings: [{id: appraisal.data-set.methods, unit: protocol-cannot-be-followed}]}

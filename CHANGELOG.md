@@ -18,10 +18,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Identity transparency of a venue, with a check that the source names no author at a double- or triple-anonymized venue; actions required of a reviewer who suspects misconduct.
 - Criteria on prior work, with a check that a finding of an unmet criterion of this kind cites another work.
 - Guide of a peer review, from the invitation to the submitted report, with its rules of judgment.
-- Shipped criteria sets, the checks of a claim by the type of its supports and the scales of support and significance, which `obelos check` reads beside the records given.
+- Shipped criteria sets, the checks of a claim by the type of its supports and the eLife scales of strength of support and significance of findings, which `obelos check` reads beside the records given.
 - Record registry of the shipped sets, so that a record of another repository cites them under `repository: obelos`.
+- Role of the reviewer in an assignment; sections that present the strengths of the work or the questions to the authors; the criterion status `partly-met`; the vocabulary of peer review, which ties each name of the peer-review records to its source.
 
 ### Changed
 
 - The roles of a change are `blocking` and `non-blocking`, in place of `condition` and `correction`.
-- The decisive findings of a round are listed under `fatal_flaws`, in place of `without_remedy`.
+- The critical findings of a round are listed under `critical_flaws`, in place of `without_remedy`, and their severity is `critical`, in place of `decisive`.
+- The names of the peer-review records follow the terms of the sources of peer review: the reader `editors`, the levels `knowledgeable` and `passing-knowledge`, the `threshold` of a criterion, the `completion` of a round, the follow-up statuses `addressed`, `partly-addressed` and `not-addressed`, the `criterion_results` of an appraisal, and the material types of Crossref and JATS4R.
