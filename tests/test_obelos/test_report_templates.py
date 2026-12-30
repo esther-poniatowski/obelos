@@ -101,6 +101,18 @@ def test_critical_finding_states_why_no_change_helps(tmp_path: Path) -> None:
     assert "*Requested change:* Restrict" not in markdown
 
 
+def test_non_blocking_change_is_suggested_without_consequence(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    minor = _first_finding(document, "minor-issues")
+    minor["consequence"] = {"statement": "The equations of Section 3 read ambiguously."}
+    markdown = _convert(document, tmp_path)
+    assert "*Suggested change:* Name the noise by another symbol." in markdown
+    assert "*Requested change:* Name the noise" not in markdown
+    assert "read ambiguously" not in markdown
+    # A blocking change keeps the consequence of its finding.
+    assert "The main claim holds only for equal correlations." in markdown
+
+
 def test_passage_without_source_label_prints_the_evaluator_label(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     del _first_finding(document, "major-issues")["target"]["passage"]["source_label"]

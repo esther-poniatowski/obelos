@@ -64,15 +64,24 @@ point on the whole work prints no location. -#}
 {%- endfor -%}
 {%- endmacro -%}
 
+{#- A change prints as requested when it is blocking, and as suggested otherwise. -#}
+{%- macro change_label(c) -%}
+*{{ "Requested" if c.role == "blocking" else "Suggested" }} change:*
+{%- endmacro -%}
+
+{#- An open finding prints its label, the reasons against it, the weighing, the consequence, then
+each change. The consequence is omitted when every change of the finding is non-blocking, as the
+comment form of the guide states. -#}
 {%- macro open_finding(f) -%}
+{%- set blocking = f.changes | selectattr("role", "equalto", "blocking") | list -%}
 {{ label(f, f.reference) }}. {{ issue(f, "against") }}
 {%- if "weighing" in f %} {{ f.weighing | trim }}{% endif -%}
-{%- if "consequence" in f %} {{ f.consequence.statement | trim }}{% endif %}
+{%- if "consequence" in f and (blocking or not f.changes) %} {{ f.consequence.statement | trim }}{% endif %}
 {% if "no_change_reason" in f %}
 *No change removes the defect:* {{ f.no_change_reason | trim }}
 {% endif -%}
 {% for change in f.changes %}
-*Requested change:* {{ change.change | trim }}
+{{ change_label(change) }} {{ change.change | trim }}
 {% endfor -%}
 {%- endmacro -%}
 
