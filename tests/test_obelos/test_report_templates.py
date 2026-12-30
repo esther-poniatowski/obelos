@@ -101,6 +101,40 @@ def test_critical_finding_states_why_no_change_helps(tmp_path: Path) -> None:
     assert "*Requested change:* Restrict" not in markdown
 
 
+def _numbered_major_group(document: dict[str, Any]) -> dict[str, Any]:
+    """Number the major group, with a second finding that cites the same change."""
+    group = _section(document, "major-issues")["groups"][0]
+    first = group["findings"][0]
+    group.update(reference=first.pop("reference"), severity=first["severity"])
+    second = deepcopy(first)
+    second.update(title="Bound beyond equal off-diagonal terms")
+    second["point"]["unit"] = "bound-unsupported"
+    group["findings"].append(second)
+    return group
+
+
+def test_numbered_group_carries_the_reference_in_its_heading(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    _numbered_major_group(document)
+    markdown = _convert(document, tmp_path)
+    assert "\n### M1. Pooling saturates under correlated noise\n" in markdown
+    assert "\n**General claim beyond equal correlations** (Theorem 2 in Section 3). The" in markdown
+    assert "**M1. General claim" not in markdown
+
+
+def test_change_shared_in_a_numbered_group_prints_once(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    _numbered_major_group(document)
+    markdown = _convert(document, tmp_path)
+    assert markdown.count("*Requested change:* Restrict the claim") == 1
+    position = markdown.index
+    assert (
+        position("**General claim beyond")
+        < position("*Requested change:* Restrict")
+        < position("**Bound beyond")
+    )
+
+
 def test_non_blocking_change_is_suggested_without_consequence(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     minor = _first_finding(document, "minor-issues")

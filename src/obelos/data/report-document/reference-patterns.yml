@@ -1,5 +1,6 @@
-# Default pattern of the printed reference of an open finding in a report document, by severity.
-# {n} stands for the rank of the finding among the findings of that severity in the document.
+# Default pattern of the printed reference of a comment in a report document, by severity. A
+# comment is an open finding, or a group of findings in a section numbered by groups. {n} stands
+# for the rank of the comment among the comments of that severity in the document.
 # A document of a round overrides each pattern under reference_patterns.
 critical: C{n}
 major: M{n}

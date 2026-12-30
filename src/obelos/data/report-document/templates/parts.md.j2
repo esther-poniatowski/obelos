@@ -70,17 +70,18 @@ point on the whole work prints no location. -#}
 {%- endmacro -%}
 
 {#- An open finding prints its label, the reasons against it, the weighing, the consequence, then
-each change. The consequence is omitted when every change of the finding is non-blocking, as the
-comment form of the guide states. -#}
-{%- macro open_finding(f) -%}
+each change that the comment has not printed yet, whose identifiers `printed` lists. The consequence
+is omitted when every change of the finding is non-blocking, as the comment form of the guide
+states. -#}
+{%- macro open_finding(f, printed=[]) -%}
 {%- set blocking = f.changes | selectattr("role", "equalto", "blocking") | list -%}
-{{ label(f, f.reference) }}. {{ issue(f, "against") }}
+{{ label(f, f.reference if "reference" in f else "") }}. {{ issue(f, "against") }}
 {%- if "weighing" in f %} {{ f.weighing | trim }}{% endif -%}
 {%- if "consequence" in f and (blocking or not f.changes) %} {{ f.consequence.statement | trim }}{% endif %}
 {% if "no_change_reason" in f %}
 *No change removes the defect:* {{ f.no_change_reason | trim }}
 {% endif -%}
-{% for change in f.changes %}
+{% for change in f.changes if change.id not in printed %}
 {{ change_label(change) }} {{ change.change | trim }}
 {% endfor -%}
 {%- endmacro -%}
@@ -89,16 +90,18 @@ comment form of the guide states. -#}
 {{ label(f) }}. {{ issue(f, "for") }}
 {%- endmacro -%}
 
-{%- macro finding(f) -%}
+{%- macro finding(f, printed=[]) -%}
 {%- if f.criterion_status == "met" -%}
 {{ strength(f) }}
 {%- else -%}
-{{ open_finding(f) }}
+{{ open_finding(f, printed) }}
 {%- endif -%}
 {%- endmacro -%}
 
+{#- An entry prints its target, then the statement and the references of the comments that
+present its findings, each once. -#}
 {%- macro entry(e) -%}
-{%- set cited = e.findings | selectattr("reference", "defined") | map(attribute="reference") | list -%}
+{%- set cited = e.findings | selectattr("reference", "defined") | map(attribute="reference") | unique | list -%}
 **{{ location(e.target) }}.** {{ e.statement | trim }}
 {%- if cited %} See {{ cited | join(", ") }}.{% endif -%}
 {%- endmacro -%}
@@ -117,7 +120,9 @@ comment form of the guide states. -#}
 {%- endif -%}
 {%- endmacro -%}
 
+{#- A group title prints the reference of a numbered group, then the basis of the group. -#}
 {%- macro group_title(g) -%}
+{{ g.reference ~ ". " if "reference" in g else "" }}
 {%- if "theme" in g -%}
 {{ g.theme }}
 {%- elif "claim" in g and "element" in g.claim -%}

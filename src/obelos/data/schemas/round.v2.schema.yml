@@ -145,7 +145,7 @@ properties:
           description: The title printed on the document.
         reference_patterns:
           title: Reference patterns
-          description: The pattern of the printed reference of each open finding, by severity, in which {n} stands for the rank of the finding among the findings of that severity in the document. A severity absent here keeps the pattern that Obelos ships in data/report-document/reference-patterns.yml.
+          description: The pattern of the printed reference of each comment, by severity, in which {n} stands for the rank of the comment among the comments of that severity in the document. A severity absent here keeps the pattern that Obelos ships in data/report-document/reference-patterns.yml.
           type: object
           additionalProperties: false
           minProperties: 1
@@ -276,7 +276,7 @@ properties:
 $defs:
   reference_pattern:
     title: Reference pattern
-    description: The printed reference of a finding, in which {n} stands for its rank, such as M{n}.
+    description: The printed reference of a comment, in which {n} stands for its rank, such as M{n}.
     type: string
     pattern: '\{n\}'
   section:
@@ -291,7 +291,9 @@ $defs:
         then:
           not: {required: [severities, findings]}
         else:
-          properties: {severities: false, findings: false, grouping: false, themes: false}
+          properties: {severities: false, findings: false, grouping: false, themes: false, numbering: false}
+      - if: {required: [numbering], properties: {numbering: {const: groups}}}
+        then: {required: [grouping]}
       - if: {required: [grouping], properties: {grouping: {const: themes}}}
         then: {required: [themes]}
         else: {properties: {themes: false}}
@@ -351,6 +353,12 @@ $defs:
         oneOf:
           - {const: themes, description: The findings follow the themes named under themes.}
           - {const: concern, description: 'The findings are grouped by the claim that they weaken, and the findings that weaken no claim by the kind of part that their target names, such as a term or a symbol.'}
+      numbering:
+        title: Numbering
+        description: The comments that receive the printed references of the section. Absent, each open finding is one comment.
+        oneOf:
+          - {const: groups, description: 'Each group of findings with a heading is one comment, whose reference follows the pattern of the highest severity among its open findings. Its findings print without a reference.'}
+          - {const: findings, description: Each open finding is one comment with its own reference.}
       themes:
         title: Themes
         description: The groups of findings, in their order, each with its title.

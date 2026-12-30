@@ -83,6 +83,40 @@ def test_titles_are_those_of_the_appraisals(situation: dict[str, Record]) -> Non
     assert len(set(f["title"] for f in issues)) == 2
 
 
+def _number_groups(situation: dict[str, Record]) -> Record:
+    """Return the section of remaining issues of the second round, numbered by groups."""
+    section = situation[ROUND]["documents"][0]["sections"][1]
+    section["numbering"] = "groups"
+    return section
+
+
+def test_numbered_groups_carry_the_references(situation: dict[str, Record]) -> None:
+    _number_groups(situation)
+    document = _documents(situation)[0]
+    assert not errors("report-document", document)
+    groups = _section(document, "remaining-issues")["groups"]
+    assert [(g["reference"], g["severity"]) for g in groups] == [("m1", "minor"), ("m2", "minor")]
+    assert not any("reference" in f for g in groups for f in g["findings"])
+    cited = [f for e in _section(document, "overview")["entries"] for f in e["findings"]]
+    assert [f.get("reference") for f in cited] == [None, "m2", "m1"]
+
+
+def test_numbered_group_takes_the_highest_severity(situation: dict[str, Record]) -> None:
+    section = _number_groups(situation)
+    section["severities"] = ["major", "minor"]
+    section["themes"][0]["findings"] += section["themes"].pop(1)["findings"]
+    next(c for c in situation[ROUND]["changes"] if c["id"] == "correct-abstract")[
+        "role"
+    ] = "blocking"
+    document = _documents(situation)[0]
+    assert not errors("report-document", document)
+    group = _section(document, "remaining-issues")["groups"][0]
+    assert (group["reference"], group["severity"]) == ("M1", "major")
+    assert [f["severity"] for f in group["findings"]] == ["minor", "major"]
+    cited = [f for e in _section(document, "overview")["entries"] for f in e["findings"]]
+    assert [f.get("reference") for f in cited] == [None, "M1", "M1"]
+
+
 def test_document_overrides_a_reference_pattern(situation: dict[str, Record]) -> None:
     situation[ROUND]["documents"][0]["reference_patterns"] = {"minor": "Minor issue {n}"}
     issues = _findings(_section(_documents(situation)[0], "remaining-issues"))

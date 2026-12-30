@@ -5,9 +5,11 @@ findings that each section selects, in their order and their groups, the severit
 reference of each open finding, and the labels of each passage. A template typesets the document
 from this record alone, under the contract `obelos:report-document@1`.
 
-The printed reference of an open finding follows the pattern of its severity, in which `{n}` stands
-for the rank of the finding among the findings of that severity in the document. Obelos ships one
-pattern per severity, and a document of the round overrides each of them under `reference_patterns`.
+The printed reference of a comment follows the pattern of its severity, in which `{n}` stands for
+the rank of the comment among the comments of that severity in the document. A comment is an open
+finding, or a group of findings with a basis in a section whose `numbering` is `groups`; the
+severity of such a group is the highest among its open findings. Obelos ships one pattern per
+severity, and a document of the round overrides each of them under `reference_patterns`.
 """
 
 import json
@@ -21,7 +23,7 @@ from ..record_graph import RecordGraph, Unit, unit_of
 from ..records import Defect, Record
 from ..shared_rules import mandate_criteria
 from .selection import questions_to_the_authors, readers, selected, uploaded
-from .severity import severities
+from .severity import SEVERITIES, severities
 
 CONTRACT = "obelos:report-document@1"
 PATTERNS = "data/report-document/reference-patterns.yml"
@@ -106,7 +108,10 @@ class _Resolver:
     # --- Points ---
 
     def finding(self, unit: Unit, reference: str | None) -> Record:
-        """Return the resolved finding that a unit names, with its printed reference."""
+        """Return the resolved finding that a unit names, with its printed reference.
+
+        The reference is None for a finding met, and for a finding of a numbered group.
+        """
         file = self.graph.records[unit.record]
         content = self.finding_content(unit)
         source = self.source_of(file)
@@ -115,7 +120,8 @@ class _Resolver:
             "title": content["title"],
         }
         if content["criterion_status"] != "met":
-            resolved["reference"] = reference
+            if reference is not None:
+                resolved["reference"] = reference
             resolved["severity"] = self.severities[unit]
             if unit in self.no_change:
                 resolved["no_change_reason"] = self.no_change[unit]
@@ -235,7 +241,12 @@ class _Resolver:
 
 
 class _DocumentBuilder:
-    """Sections of one document, with the printed reference of each open finding presented."""
+    """Sections of one document, with the printed reference of each comment presented.
+
+    `references` maps each open finding presented to the reference that cites it, its own or that
+    of its numbered group. `group_references` maps each numbered group, by its section and its
+    rank, to its reference and its severity.
+    """
 
     def __init__(self, resolver: _Resolver, document: Record, patterns: dict[str, str]) -> None:
         self.resolver = resolver
@@ -245,7 +256,14 @@ class _DocumentBuilder:
             for section in document["sections"]
             if section["content"] == "findings"
         }
-        self.references = self._references(patterns)
+        self.numbered = {
+            section["id"]
+            for section in document["sections"]
+            if section["content"] == "findings" and section.get("numbering") == "groups"
+        }
+        self.references: dict[Unit, str] = {}
+        self.group_references: dict[tuple[str, int], tuple[str, str]] = {}
+        self._number(patterns)
 
     def sections(self) -> list[Record]:
         """Return the resolved sections, in the order of the document."""
@@ -270,15 +288,17 @@ class _DocumentBuilder:
             points = questions_to_the_authors(resolver.graph, resolver.appraisal)
             resolved["questions"] = [resolver.question(point.unit) for point in points]
         elif content == "findings":
-            resolved["groups"] = [
-                {
-                    **basis,
-                    "findings": [
-                        resolver.finding(unit, self.references.get(unit)) for unit in units
-                    ],
-                }
-                for basis, units in self.groups[section["id"]]
-            ]
+            resolved["groups"] = []
+            for rank, (basis, units) in enumerate(self.groups[section["id"]]):
+                group: Record = dict(basis)
+                numbered = self.group_references.get((section["id"], rank))
+                if numbered is not None:
+                    group["reference"], group["severity"] = numbered
+                group["findings"] = [
+                    resolver.finding(unit, None if numbered else self.references.get(unit))
+                    for unit in units
+                ]
+                resolved["groups"].append(group)
         elif content in ("additions", "literature"):
             resolved["changes"] = [
                 resolver.change(change)
@@ -352,19 +372,32 @@ class _DocumentBuilder:
         unbased = groups.pop(json.dumps({}), None)
         return [*groups.values(), *([unbased] if unbased else [])]
 
-    def _references(self, patterns: dict[str, str]) -> dict[Unit, str]:
-        """Return the printed reference of each open finding, in the order of first appearance."""
+    def _number(self, patterns: dict[str, str]) -> None:
+        """Give each comment its printed reference, in the order of first appearance.
+
+        A numbered group takes one reference, and its open findings are cited by it. A finding
+        presented twice keeps the reference of its first appearance.
+        """
         ranks: dict[str, int] = {}
-        references: dict[Unit, str] = {}
-        for groups in self.groups.values():
-            for _, units in groups:
-                for unit in units:
-                    if unit in references or not self.resolver.is_open(unit):
-                        continue
-                    severity = self.resolver.severities[unit]
-                    ranks[severity] = ranks.get(severity, 0) + 1
-                    references[unit] = patterns[severity].replace("{n}", str(ranks[severity]))
-        return references
+
+        def reference(severity: str) -> str:
+            ranks[severity] = ranks.get(severity, 0) + 1
+            return patterns[severity].replace("{n}", str(ranks[severity]))
+
+        severities = self.resolver.severities
+        for section, groups in self.groups.items():
+            for rank, (basis, units) in enumerate(groups):
+                open_units = [unit for unit in units if self.resolver.is_open(unit)]
+                if section in self.numbered and basis and open_units:
+                    severity = min((severities[u] for u in open_units), key=SEVERITIES.index)
+                    printed = reference(severity)
+                    self.group_references[(section, rank)] = (printed, severity)
+                    for unit in open_units:
+                        self.references.setdefault(unit, printed)
+                    continue
+                for unit in open_units:
+                    if unit not in self.references:
+                        self.references[unit] = reference(severities[unit])
 
 
 def _presented(change: Record, content: str) -> bool:

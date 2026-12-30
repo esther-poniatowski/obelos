@@ -141,12 +141,42 @@ $defs:
         description: The Logismos record whose argument the section presents.
   group:
     title: Group
-    description: The findings that share one basis of grouping. At most one basis is present, and none in a section without grouping.
+    description: The findings that share one basis of grouping. At most one basis is present, and none in a section without grouping. In a section that numbers its groups, a group with a basis is one comment with its own reference, and its findings print without a reference.
     type: object
     additionalProperties: false
     required: [findings]
-    maxProperties: 2
+    not:
+      anyOf:
+        - required: [theme, claim]
+        - required: [theme, part_kind]
+        - required: [claim, part_kind]
+    dependentRequired:
+      reference: [severity]
+      severity: [reference]
+    if: {required: [reference]}
+    then:
+      anyOf:
+        - required: [theme]
+        - required: [claim]
+        - required: [part_kind]
+      properties:
+        findings:
+          items: {properties: {reference: false}}
+    else:
+      properties:
+        findings:
+          items:
+            if: {properties: {criterion_status: {not: {const: met}}}}
+            then: {required: [reference]}
     properties:
+      reference:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        title: Reference
+        description: The printed reference of the group, from the pattern of its severity, such as M2. Present in a section that numbers its groups, for a group with a basis and an open finding.
+      severity:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/round.v1.schema.yml#/$defs/section/properties/severities/items
+        title: Severity
+        description: The highest severity among the open findings of a numbered group.
       theme:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
         title: Theme
@@ -175,7 +205,7 @@ $defs:
     allOf:
       - if: {properties: {criterion_status: {const: met}}}
         then: {properties: {reference: false, severity: false, consequence: false}}
-        else: {required: [reference, severity]}
+        else: {required: [severity]}
       - if: {required: [severity], properties: {severity: {const: critical}}}
         then: {required: [no_change_reason]}
         else: {properties: {no_change_reason: false}}
@@ -187,7 +217,7 @@ $defs:
       reference:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
         title: Reference
-        description: The printed reference of the finding in the document, from the pattern of its severity, such as M2. Absent for a finding met.
+        description: The printed reference of the finding in the document, from the pattern of its severity, such as M2. Absent for a finding met, and for a finding of a numbered group, which the reference of its group cites.
       severity:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/round.v1.schema.yml#/$defs/section/properties/severities/items
         title: Severity
@@ -269,7 +299,7 @@ $defs:
         description: What holds and what fails for the target, in the words of the evaluator.
       findings:
         title: Findings
-        description: The key findings for the target, each with its reference in this document. A finding that no section of the document presents has no reference.
+        description: The key findings for the target, each with the reference of the comment that presents it in this document. A finding that no section of the document presents has no reference.
         type: array
         items:
           title: Cited finding
@@ -282,7 +312,7 @@ $defs:
             reference:
               $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
               title: Reference
-              description: The printed reference of the finding in this document.
+              description: The printed reference of the finding in this document, or of its group in a section that numbers its groups.
   question:
     title: Question
     description: An open question of the appraisal addressed to the authors.

@@ -37,7 +37,7 @@ Write one resolved record per document of the report of a round. A template type
 obelos report-documents ROUND PATHS... --output FOLDER
 ```
 
-The argument `ROUND` names the round by its identifier, and the command reads the paths as the command `check` reads them. The command writes one file for each document uploaded by an answer of the round, and names the file after the identifier of the document. Each file holds a record of the contract `obelos:report-document@1`. That record holds the findings selected by each section, with their severity and their printed reference, and the labels of each passage cited. A document of the round can override the pattern of a printed reference under `reference_patterns`.
+The argument `ROUND` names the round by its identifier, and the command reads the paths as the command `check` reads them. The command writes one file for each document uploaded by an answer of the round, and names the file after the identifier of the document. Each file holds a record of the contract `obelos:report-document@1`. That record holds the findings selected by each section with their severity, the printed reference of each comment, and the labels of each passage cited. Each comment presents one open finding, or one group of findings in a section whose field `numbering` holds `groups`. A document of the round can override the pattern of a printed reference under `reference_patterns`.
 
 The command writes the files despite a violated rule. The command displays each violation as a warning, and each file lists the violations. Two rules stop the command before it writes any file: no point is both shown and omitted, and no point is hidden from the authors.
 
