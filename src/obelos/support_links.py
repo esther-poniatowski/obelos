@@ -33,6 +33,19 @@ def support_links(
     A part file uses the main appraisal's round. Set review_root to the absolute
     review folder or a collection path relative to an ancestor of the open file.
     """
+    return _finding_items(value, file, review_root, restrict_choices=False)
+
+
+def finding_context(
+    value: Record, *, file: str, review_root: str | Path | None = None, **_context: object
+) -> list[Record]:
+    """Supply claim choices and links from the same round, even before a claim is selected."""
+    return _finding_items(value, file, review_root, restrict_choices=True)
+
+
+def _finding_items(
+    value: Record, file: str, review_root: str | Path | None, *, restrict_choices: bool
+) -> list[Record]:
     if not value.get("id") or not value.get("findings"):
         return []
     folder = _review_folder(Path(file).resolve(), review_root)
@@ -49,19 +62,64 @@ def support_links(
             "path": "part_of", "severity": "error",
             "message": f"Missing main appraisal {main} in this review.",
         }]
-    missing = sorted(graph.round_arguments(value) - graph.records.keys())
+    arguments = graph.round_arguments(value)
+    missing = sorted(arguments - graph.records.keys())
+    claim_sets = sorted({
+        record["claim_set"]["id"]
+        for key in arguments
+        if (record := graph.records.get(key)) is not None
+        and contract_of(record) == "logismos:argument-graph@3"
+        and record.get("claim_set", {}).get("id")
+    })
     for index, finding in enumerate(value.get("findings", [])):
-        claim = finding.get("target", {}).get("element")
+        target = finding.get("target", {})
+        path = f"findings[{index}].target.element"
+        if restrict_choices and arguments and "element" in target:
+            contexts.append({
+                "kind": "context", "path": path, "label": "Claim sets",
+                "value": ", ".join(claim_sets),
+                "choice_scope": {"contracts": ["logismos:claims@1"], "records": claim_sets},
+            })
+            contexts.append({
+                "kind": "context", "path": path, "label": "Arguments",
+                "value": ", ".join(sorted(arguments)),
+                "choice_scope": {
+                    "contracts": ["logismos:argument-graph", "logismos:argument"],
+                    "records": sorted(arguments),
+                },
+            })
+            if missing:
+                contexts.append({
+                    "path": path, "severity": "error",
+                    "message": f"Missing argument graph selected by the round: {', '.join(missing)}.",
+                })
+                continue
+        claim = target.get("element")
         if not isinstance(claim, dict) or not claim.get("id") or not claim.get("unit"):
             continue
         source = graph.records.get(claim["id"])
-        if source is None or contract_of(source) != "logismos:claims@1":
+        if source is None:
+            continue
+        if (restrict_choices and arguments and contract_of(source).split("@")[0]
+                in {"logismos:argument-graph", "logismos:argument"} and claim["id"] not in arguments):
+            contexts.append({
+                "path": path, "severity": "error",
+                "message": f"The round does not select the argument {claim['id']}.",
+            })
+            continue
+        if contract_of(source) != "logismos:claims@1":
+            continue
+        if restrict_choices and arguments and claim["id"] not in claim_sets:
+            contexts.append({
+                "path": path, "severity": "error",
+                "message": f"The selected argument does not use the claim set {claim['id']}.",
+            })
             continue
         if not any(row.get("id") == claim["unit"] for row in source.get("claims", [])):
             continue
         if missing:
             contexts.append({
-                "path": f"findings[{index}].target.element", "severity": "error",
+                "path": path, "severity": "error",
                 "message": f"Missing argument graph selected by the round: {', '.join(missing)}.",
             })
             continue
@@ -71,7 +129,7 @@ def support_links(
                 label += " · " + reasoning["method"]
             contexts.append({
                 "kind": "context",
-                "path": f"findings[{index}].target.element",
+                "path": path,
                 "label": "Supporting reasonings",
                 "value": label,
                 "target": {"id": argument["id"], "unit": reasoning["id"]},
