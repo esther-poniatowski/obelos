@@ -1,0 +1,118 @@
+"""Tests of the default templates of a report document, converted by Metaplasmos.
+
+Only these tests depend on Metaplasmos. They are skipped when the installed Metaplasmos has no
+reader of YAML records.
+"""
+
+from copy import deepcopy
+from importlib.resources import files
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+pytest.importorskip("metaplasmos.conversion.records")
+
+# pylint: disable=wrong-import-position  # imported after the check that the reader exists
+from metaplasmos import convert_file  # noqa: E402
+
+CONTRACT = "obelos:report-document@1"
+TEMPLATES = "data/report-document/templates"
+DEFAULT = {"package": "obelos", "path": f"{TEMPLATES}/report-document.md.j2"}
+FIXTURE = Path(__file__).parents[1] / "report-documents" / "invented-assessment.yml"
+DOCUMENT: dict[str, Any] = yaml.safe_load(FIXTURE.read_text(encoding="utf-8"))
+
+
+def _convert(document: dict[str, Any], folder: Path, to: str = "markdown", template=None) -> str:
+    path = folder / "assessment.yml"
+    path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
+    config = {"read": {"records": {"templates": {CONTRACT: template or DEFAULT}}}}
+    return convert_file(path, config=config, base_dir=folder, to=to)
+
+
+def _section(document: dict[str, Any], name: str) -> dict[str, Any]:
+    return next(section for section in document["sections"] if section["id"] == name)
+
+
+def _first_finding(document: dict[str, Any], name: str) -> dict[str, Any]:
+    return _section(document, name)["groups"][0]["findings"][0]
+
+
+def test_each_template_declares_the_contract() -> None:
+    templates = [t for t in (files("obelos") / TEMPLATES).iterdir() if t.name.endswith(".j2")]
+    assert len(templates) == 2
+    for template in templates:
+        text = template.read_text(encoding="utf-8")
+        assert text.startswith("{# metaplasmos:record-template@1 #}"), template.name
+
+
+def test_open_finding_follows_the_comment_form(tmp_path: Path) -> None:
+    markdown = _convert(DOCUMENT, tmp_path)
+    assert "**M1. Theorem 2 in Section 3.** The proof assumes equal correlations." in markdown
+    assert "See invented2020, Theorem 1. The main claim holds only for equal correlations." in (
+        markdown
+    )
+    assert "*Requested change:* Restrict the claim to equal correlations" in markdown
+
+
+def test_headings_follow_the_document(tmp_path: Path) -> None:
+    markdown = _convert(DOCUMENT, tmp_path)
+    assert markdown.startswith("# Assessment\n")
+    assert "\n## Major issues\n" in markdown
+    # A group by concern is headed by the statement of the claim that its findings weaken.
+    assert "\n### Pooling saturates under correlated noise\n" in markdown
+
+
+def test_overview_cites_the_references(tmp_path: Path) -> None:
+    markdown = _convert(DOCUMENT, tmp_path)
+    assert "but the general claim does not follow. See M1." in markdown
+
+
+def test_strengths_print_the_reasons_for(tmp_path: Path) -> None:
+    assert "**Section 3.** Each step of the derivation checks." in _convert(DOCUMENT, tmp_path)
+
+
+def test_additions_are_marked_optional(tmp_path: Path) -> None:
+    markdown = _convert(DOCUMENT, tmp_path)
+    assert "- *Optional.* Show the capacity for larger populations." in markdown
+
+
+def test_critical_finding_states_why_no_change_helps(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    finding = _first_finding(document, "major-issues")
+    finding.update(severity="critical", reference="C1", changes=[])
+    finding["no_change_reason"] = "The approach cannot reach unequal correlations."
+    markdown = _convert(document, tmp_path)
+    assert "*No change removes the defect:* The approach cannot reach unequal" in markdown
+    assert "*Requested change:* Restrict" not in markdown
+
+
+def test_passage_without_source_label_prints_the_evaluator_label(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    del _first_finding(document, "major-issues")["target"]["passage"]["source_label"]
+    assert "**M1. Saturation theorem in Section 3.**" in _convert(document, tmp_path)
+
+
+def test_source_label_reads_as_literal_text(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    _first_finding(document, "major-issues")["target"]["passage"]["source_label"] = "2*a*"
+    latex = _convert(document, tmp_path, to="latex")
+    assert "Theorem 2*a* in Section 3" in latex
+    assert "\\textit{a}" not in latex
+
+
+def test_document_converts_to_latex(tmp_path: Path) -> None:
+    latex = _convert(DOCUMENT, tmp_path, to="latex")
+    assert latex.startswith("\\section{Assessment}")
+    assert "\\textbf{M1. Theorem 2 in Section 3.}" in latex
+    assert "$I_N$" in latex
+
+
+def test_template_of_the_consumer_replaces_the_default(tmp_path: Path) -> None:
+    own = tmp_path / "own.md.j2"
+    own.write_text(
+        "{# metaplasmos:record-template@1 #}\n{{ record.title | heading(1) }}\n", encoding="utf-8"
+    )
+    markdown = _convert(DOCUMENT, tmp_path, template="own.md.j2")
+    assert markdown.strip() == "# Assessment"

@@ -93,12 +93,12 @@ def test_grouping_by_concern(situation: dict[str, Record]) -> None:
     document = _documents(situation)[0]
     assert not errors("report-document", document)
     groups = _section(document, "remaining-issues")["groups"]
+    synopsis = situation["synopsis.pooling-of-correlated-noise.submitted"]
+    stated = next(part for part in synopsis["contributions"] if part["id"] == "effect-of-pooling")
     claim = {
         "element": {
-            "address": {
-                "id": "synopsis.pooling-of-correlated-noise.submitted",
-                "unit": "effect-of-pooling",
-            }
+            "address": {"id": synopsis["id"], "unit": "effect-of-pooling"},
+            "statement": stated["statement"],
         }
     }
     assert [{k: v for k, v in g.items() if k != "findings"} for g in groups] == [

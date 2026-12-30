@@ -53,6 +53,21 @@ The output folder must lie outside the paths given to the command `check`. A res
 | 1 | No file is written: a visibility rule is violated, a defect found before the rules of rounds stops the check, or a selected point cites an undeclared passage or criterion. |
 | 2 | A path does not exist, or the records read hold no round of that identifier. |
 
+The converter [Metaplasmos](https://github.com/esther-poniatowski/metaplasmos) typesets a resolved record in LaTeX or in Markdown through a template. Obelos ships a default template. That template prints each open finding in the comment form of the [report drafting](peer-review/report-drafting.md) guide. The optional dependencies `templates` of Obelos install Metaplasmos. The specification file below converts the document `assessment` with the default template:
+
+```yaml
+read:
+  records:
+    templates:
+      obelos:report-document@1:
+        package: obelos
+        path: data/report-document/templates/report-document.md.j2
+chapters:
+  - file: documents/assessment.yml
+```
+
+A template of the consumer replaces the default template: the specification file names the path of that template in place of the package entry.
+
 ### `info`
 
 Display the version of the package and the platform.

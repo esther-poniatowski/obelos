@@ -1,0 +1,43 @@
+{# metaplasmos:record-template@1 #}
+{#- Default template of a report document of Obelos, under the contract obelos:report-document@1.
+
+The document title is a heading of level 1, each section title a heading of level 2, and each group
+of findings a heading of level 3. Each open finding follows the comment form of the Obelos guide:
+its reference and location, the reasons against it, the weighing, the consequence, then each
+requested change or the reason for which no change removes the defect. -#}
+{%- import "parts.md.j2" as parts %}
+{{ record.title | heading(1) }}
+{% for section in record.sections %}
+{% if "title" in section %}
+{{ section.title | heading(2) }}
+{% endif %}
+{% if "text" in section %}
+{{ section.text | trim | shift_headings(2) }}
+{% endif %}
+{% if section.content == "overview" %}
+{% for e in section.entries %}
+{{ parts.entry(e) }}
+{% endfor %}
+{% elif section.content == "strengths" %}
+{% for f in section.findings %}
+{{ parts.strength(f) }}
+{% endfor %}
+{% elif section.content == "questions" %}
+{% for q in section.questions %}
+{{ parts.question(q) }}
+{% endfor %}
+{% elif section.content == "findings" %}
+{% for g in section.groups %}
+{% if g | length > 1 %}
+{{ parts.group_title(g) | heading(3) }}
+{% endif %}
+{% for f in g.findings %}
+{{ parts.finding(f) }}
+{% endfor %}
+{% endfor %}
+{% elif section.content in ["additions", "literature"] %}
+{% for c in section.changes %}
+{{ parts.change(c) }}
+{% endfor %}
+{% endif %}
+{% endfor %}

@@ -22,7 +22,7 @@ sections:
         target:
           element:
             address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
-            label: Pooling saturates under correlated noise
+            statement: Pooling saturates under correlated noise.
         statement: The saturation holds for equal correlations, but the general claim does not follow.
         findings:
           - point: {id: appraisal.pooling-of-correlated-noise, unit: general-claim-unsupported}
@@ -35,7 +35,7 @@ sections:
         criterion: {id: correct-derivation, condition: Each step of the derivation follows from the previous one.}
         criterion_status: met
         target:
-          passage: {id: capacity-derivation, type: section, source_label: Section 3}
+          passage: {id: capacity-derivation, type: section, source_label: '3'}
         reasons:
           - stance: for
             statement: Each step of the derivation checks.
@@ -56,6 +56,7 @@ sections:
       - claim:
           element:
             address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
+            statement: Pooling saturates under correlated noise.
         findings:
           - point: {id: appraisal.pooling-of-correlated-noise, unit: general-claim-unsupported}
             reference: M1
@@ -66,15 +67,15 @@ sections:
               passage:
                 id: saturation-theorem
                 type: theorem
-                source_label: Theorem 2
-                container: {id: capacity-derivation, type: section, source_label: Section 3}
+                source_label: '2'
+                container: {id: capacity-derivation, type: section, source_label: '3'}
               element:
                 address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
             reasons:
               - stance: against
                 statement: The proof assumes equal correlations.
                 evidence:
-                  - passage: {id: saturation-theorem, type: theorem, source_label: Theorem 2}
+                  - passage: {id: saturation-theorem, type: theorem, source_label: '2'}
                   - work: {citation: invented2020, location: Theorem 1}
                 reasoning: The bound uses the eigenvalues of a matrix with equal off-diagonal terms.
             consequence:
@@ -98,12 +99,12 @@ sections:
             criterion: {id: notation-consistent, condition: Each symbol has one meaning.}
             criterion_status: not-met
             target:
-              passage: {id: notation-table, type: table, source_label: Table 1}
+              passage: {id: notation-table, type: table, source_label: '1'}
             reasons:
               - stance: against
                 statement: The symbol $N$ names both the population size and the noise.
                 evidence:
-                  - passage: {id: notation-table, type: table, source_label: Table 1}
+                  - passage: {id: notation-table, type: table, source_label: '1'}
             changes:
               - id: rename-noise
                 change: Name the noise by another symbol.
@@ -118,12 +119,12 @@ sections:
             criterion: {id: figures-readable, condition: Each figure states its axes.}
             criterion_status: not-met
             target:
-              passage: {id: capacity-figure, type: figure, source_label: Fig. 2}
+              passage: {id: capacity-figure, type: figure, source_label: '2'}
             reasons:
               - stance: against
                 statement: The vertical axis has no label.
                 evidence:
-                  - passage: {id: capacity-figure, type: figure, source_label: Fig. 2}
+                  - passage: {id: capacity-figure, type: figure, source_label: '2'}
             changes: []
   - id: themes
     title: By theme
@@ -137,12 +138,12 @@ sections:
             criterion: {id: figures-readable, condition: Each figure states its axes.}
             criterion_status: not-met
             target:
-              passage: {id: capacity-figure, type: figure, source_label: Fig. 2}
+              passage: {id: capacity-figure, type: figure, source_label: '2'}
             reasons:
               - stance: against
                 statement: The vertical axis has no label.
                 evidence:
-                  - passage: {id: capacity-figure, type: figure, source_label: Fig. 2}
+                  - passage: {id: capacity-figure, type: figure, source_label: '2'}
             changes: []
   - id: additions
     title: Optional additions

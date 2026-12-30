@@ -43,6 +43,13 @@ dependencies = [
     "typer",
 ]
 
+[project.optional-dependencies]
+# The default templates of the report documents, and their tests, use the reader of YAML records
+# of Metaplasmos. No other code of the package depends on Metaplasmos.
+templates = [
+    "metaplasmos @ git+https://github.com/esther-poniatowski/metaplasmos.git@aeb52e93f04cf14294f07d9d835c7c107a46dd88",
+]
+
 
 # --- Package Source Code --------------------------------------------------------------------------
 
@@ -53,7 +60,12 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-obelos = ["data/schemas/*.yml", "data/criteria/*.yml", "data/report-document/*.yml"]
+obelos = [
+    "data/schemas/*.yml",
+    "data/criteria/*.yml",
+    "data/report-document/*.yml",
+    "data/report-document/templates/*.j2",
+]
 
 # --- CLI Entry Points -----------------------------------------------------------------------------
 

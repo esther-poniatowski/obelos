@@ -1,0 +1,114 @@
+{# metaplasmos:record-template@1 #}
+{#- Parts of a report document: locations, findings, questions and changes.
+
+Each text field of the record holds Markdown and is written as it is. The identifiers, the types and
+the labels copied from the source pass through escape_markdown, so they read as literal text. -#}
+
+{%- macro kind(name) -%}
+{{ name | replace("-", " ") | capitalize | escape_markdown }}
+{%- endmacro -%}
+
+{#- A passage prints its type and the label of the source, such as Equation 4. Without a label of
+the source, it prints the label of the evaluator, such as Statement of novelty. -#}
+{%- macro passage(p) -%}
+{%- if "source_label" in p -%}
+{{ kind(p.type) }} {{ p.source_label | escape_markdown }}
+{%- else -%}
+{{ kind(p.id) }}
+{%- endif -%}
+{%- if "container" in p %} in {{ passage(p.container) }}{% endif %}
+{%- endmacro -%}
+
+{%- macro unit(u) -%}
+{%- if "statement" in u -%}
+{{ u.statement | replace("\n", " ") | trim | trim(".") }}
+{%- else -%}
+{{ u.address.unit | escape_markdown }}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro location(target) -%}
+{%- if "whole_work" in target -%}
+Whole work
+{%- elif "passage" in target -%}
+{{ passage(target.passage) }}
+{%- else -%}
+{{ unit(target.element) }}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro evidence(reason) -%}
+{%- for item in reason.evidence -%}
+{%- if "check" in item %} {{ item.check }}{% endif -%}
+{%- if "work" in item %} See {{ item.work.citation }}
+{%- if "location" in item.work %}, {{ item.work.location }}{% endif %}.{% endif -%}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro reason(r) -%}
+{{ r.statement }}
+{%- if "reasoning" in r %} {{ r.reasoning | trim }}{% endif -%}
+{{ evidence(r) }}
+{%- endmacro -%}
+
+{%- macro issue(finding, stance) -%}
+{%- for r in finding.reasons if r.stance == stance -%}
+{{ " " if not loop.first }}{{ reason(r) }}
+{%- endfor -%}
+{%- endmacro -%}
+
+{%- macro open_finding(f) -%}
+**{{ f.reference }}. {{ location(f.target) }}.** {{ issue(f, "against") }}
+{%- if "weighing" in f %} {{ f.weighing | trim }}{% endif -%}
+{%- if "consequence" in f %} {{ f.consequence.statement | trim }}{% endif %}
+{% if "no_change_reason" in f %}
+*No change removes the defect:* {{ f.no_change_reason | trim }}
+{% endif -%}
+{% for change in f.changes %}
+*Requested change:* {{ change.change | trim }}
+{% endfor -%}
+{%- endmacro -%}
+
+{%- macro strength(f) -%}
+**{{ location(f.target) }}.** {{ issue(f, "for") }}
+{%- endmacro -%}
+
+{%- macro finding(f) -%}
+{%- if f.criterion_status == "met" -%}
+{{ strength(f) }}
+{%- else -%}
+{{ open_finding(f) }}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro entry(e) -%}
+{%- set cited = e.findings | selectattr("reference", "defined") | map(attribute="reference") | list -%}
+**{{ location(e.target) }}.** {{ e.statement | trim }}
+{%- if cited %} See {{ cited | join(", ") }}.{% endif -%}
+{%- endmacro -%}
+
+{%- macro question(q) -%}
+- **{{ location(q.target) }}.** {{ q.question | trim | indent(2) }}
+{%- endmacro -%}
+
+{%- macro change(c) -%}
+- {% if "role" not in c %}*Optional.* {% endif %}{{ c.change | trim | indent(2) }}
+{%- if "benefit" in c %} {{ c.benefit | trim | indent(2) }}{% endif %}
+{%- if "references" in c %}
+{%- for work in c.references %}
+  - {{ work }}
+{%- endfor %}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro group_title(g) -%}
+{%- if "theme" in g -%}
+{{ g.theme }}
+{%- elif "claim" in g and "element" in g.claim -%}
+{{ unit(g.claim.element) }}
+{%- elif "claim" in g -%}
+{{ location(g.claim) }}
+{%- else -%}
+{{ kind(g.part_kind) }}
+{%- endif -%}
+{%- endmacro -%}

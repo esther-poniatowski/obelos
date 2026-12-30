@@ -165,7 +165,15 @@ class _Resolver:
             resolved["passage"] = self.passage(source, target["passage"])
         for key in ("element", "premise"):
             if key in target:
-                resolved[key] = {"address": dict(target[key])}
+                resolved[key] = self.unit(target[key])
+        return resolved
+
+    def unit(self, address: Record) -> Record:
+        """Return a unit of another record with its address, and its statement when read."""
+        resolved: Record = {"address": dict(address)}
+        declared = _declaration(self.graph, address)
+        if declared is not None and isinstance(declared[1].get("statement"), str):
+            resolved["statement"] = declared[1]["statement"]
         return resolved
 
     def passage(self, source: Record, name: str, seen: frozenset[str] = frozenset()) -> Record:
@@ -206,7 +214,7 @@ class _Resolver:
         if "reasoning" in reason:
             resolved["reasoning"] = reason["reasoning"]
         if "argument" in reason:
-            resolved["argument"] = {"address": dict(reason["argument"])}
+            resolved["argument"] = self.unit(reason["argument"])
         return resolved
 
     def _criterion(self, file: Record, name: str) -> Record:
@@ -368,13 +376,24 @@ def _part_kind(resolver: _Resolver, source: Record, target: Record) -> str | Non
     if "passage" in target:
         return str(resolver.passage(source, target["passage"])["type"])
     if "element" in target:
-        record = resolver.graph.records.get(target["element"]["id"], {})
-        for key, value in record.items():
-            if isinstance(value, list) and any(
-                isinstance(item, dict) and item.get("id") == target["element"]["unit"]
-                for item in value
-            ):
-                return key
+        declared = _declaration(resolver.graph, target["element"])
+        if declared is not None:
+            return declared[0]
+    return None
+
+
+def _declaration(graph: RecordGraph, address: Record) -> tuple[str, Record] | None:
+    """Return the list of a record that declares the unit of an address, and the unit.
+
+    None when no record read declares the unit, or when the address names a whole record.
+    """
+    record = graph.records.get(address["id"], {})
+    for key, value in record.items():
+        if not isinstance(value, list):
+            continue
+        for item in value:
+            if isinstance(item, dict) and item.get("id") == address.get("unit"):
+                return key, item
     return None
 
 

@@ -443,7 +443,7 @@ $defs:
         description: The passage that encloses the element, when the source label does not locate it.
   unit:
     title: Unit
-    description: A unit of another record, such as a claim of the argument, with its printed label when the command reads that record.
+    description: A unit of another record, such as a claim of the argument, with its statement when the command reads that record.
     type: object
     additionalProperties: false
     required: [address]
@@ -452,10 +452,10 @@ $defs:
         $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
         title: Address
         description: The logical target of the unit.
-      label:
-        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
-        title: Label
-        description: The label that the record of the unit gives to it. Absent when the command cannot read that record.
+      statement:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Statement
+        description: The statement that the record of the unit gives to it, such as the statement of a claim. Absent when the command does not read that record, or when the record states nothing for the unit.
   point:
     $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
     required: [id, unit]

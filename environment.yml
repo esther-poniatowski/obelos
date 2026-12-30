@@ -39,5 +39,7 @@ dependencies:
       - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@f4782dd3f84ddcf3141740c26e97d160ce05fcf4#subdirectory=packages/read-python
       - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
       - merismos @ git+https://github.com/esther-poniatowski/merismos.git@74267731c172676ace9cee9ea224d74d118b1f32
+      # The tests of the default templates of the report documents convert them with Metaplasmos.
+      - metaplasmos @ git+https://github.com/esther-poniatowski/metaplasmos.git@aeb52e93f04cf14294f07d9d835c7c107a46dd88
       # Kleisis generates `specs/schema-registry.yml` (`kleisis materialize`).
       - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@0611fe0c97aecb136542d3800abe686d0c382d40

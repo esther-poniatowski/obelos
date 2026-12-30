@@ -85,7 +85,7 @@ DEFECTS: dict[str, tuple[Edit, str]] = {
     ),
     "unit-without-address": (
         lambda r: r["sections"][_index("major-issues")]["groups"][0].update(
-            claim={"element": {"label": "A claim"}}
+            claim={"element": {"statement": "A claim."}}
         ),
         f"{MAJOR}.groups[0].claim",
     ),
