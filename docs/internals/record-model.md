@@ -115,7 +115,7 @@ A **question** asks for information that the evaluator lacks, and supposes no de
 A **finding** is a checked judgment on one target under one criterion:
 
 - **Identifier.**
-- **Title:** the subject of the finding in words, such as *Uncontrolled error at small network sizes*. A report prints the title as the label of the finding, followed by the location. The identifier stays fixed when the title changes.
+- **Title:** the subject of the finding in words, such as *Uncontrolled error at small network sizes*. A report prints the title as the label of the finding, followed by the location. The reasons explain the defect that the title names, and do not restate it. The identifier stays fixed when the title changes.
 - **Target:** a passage, an element, or both. A control missing for one claim has no passage, so its target is the claim alone. The target is the whole work when neither applies, such as missing code.
 - **Element** (optional, inside the target): a named part of the synopsis, the approach or the nomenclature, or a claim, a reasoning, a support, a proof assumption or a step of the Logismos record that holds the argument of the authors. The link gives the record and the unit, such as `{id: argument.capacity, unit: support-mean-field}`.
 - **Premise** (optional, inside the target). When the element names a graph reasoning, this address selects a premise used in that reasoning. For example, `element: {id: argument.capacity, unit: bound}` and `premise: {id: argument.capacity, unit: independence}` locate the use of independence in the inference of the bound. A finding on independence itself cites that claim alone.

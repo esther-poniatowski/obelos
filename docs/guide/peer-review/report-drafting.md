@@ -11,7 +11,7 @@ The round holds one *answer* for each field of the report form of the venue that
 > | --- | --- | --- |
 > | title | the defect in words, from the title of the finding | The title follows the number of the comment, and names the defect rather than its place. |
 > | location | the section, equation, figure or line concerned | The location follows the title in parentheses. A comment on the whole work names no location. |
-> | issue | the statement of the passage, and the defect found in it | The basis of the defect fixes the statement. A demonstrated defect comes with its derivation or counterexample. A defect that cannot be verified comes as a question to the authors. A judged defect names the prior work or the criterion compared. |
+> | issue | the statement of the passage, and the defect found in it | The issue explains the defect that the title names, and does not restate the title. The basis of the defect fixes the statement. A demonstrated defect comes with its derivation or counterexample. A defect that cannot be verified comes as a question to the authors. A judged defect names the prior work or the criterion compared. |
 > | consequence | the main claim or the contribution left unsupported | A substantive comment names the claim or the contribution. |
 > | change | the change that removes the defect, and the evidence that could settle it; for a critical flaw, the argument that no change within the approach removes it | The comment requests a blocking change and suggests a non-blocking change. The comment leaves the means of the change to the authors. |
 >
