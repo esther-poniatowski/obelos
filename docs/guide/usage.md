@@ -66,3 +66,13 @@ The rules apply in four stages: the form of each record, the addresses, the hist
 A report without any defect can hold the section *Points to read again*. Its points violate no rule, but they deserve a check by the evaluator, such as a minor finding that removes the support of a claim, or a major finding that weakens no claim.
 
 A round in preparation has defects until each open finding is shown or omitted, and until each mandatory field has an answer. These lines list the work that remains before the submission.
+
+## Typeset the report documents
+
+The round writes the report as a document when a field of the venue cannot hold the report, such as a field that displays no mathematics. An answer of the round uploads that document. The command `report-documents` writes the resolved record of each document, and Metaplasmos converts that record into LaTeX or Markdown through a template. For the second round of the invented manuscript, the command writes the document `assessment` into the folder `documents`:
+
+```sh
+obelos report-documents round.pooling.second peer-reviews/first-submission venues --output documents
+```
+
+The [CLI reference](cli-reference.md#report-documents) states the constraint on the output folder and the defects that stop the command. The same section gives the specification file that converts a document with the default template of Obelos. The default template prints each open finding in the comment form of the [report drafting](peer-review/report-drafting.md) guide.
