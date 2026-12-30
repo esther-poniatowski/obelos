@@ -125,6 +125,10 @@ A **finding** is a checked judgment on one target under one criterion:
 
 A finding with the status `met` confirms its target, and a finding with the status `not-met` objects to it. No other field repeats this distinction. The target shows how far an objection extends. An objection to a step removes the support that depends on this step. An objection to a support states that this support does not establish its claim, whereas the other supports of the claim can still establish it. An objection to a claim states that the claim itself is false or too broad.
 
+For a claim in a separate Logismos claim set, `obelos.support_links.support_links` supplies links beside the finding's element. It follows the main appraisal to its round and lists the reasonings that support the claim in the graphs selected there. A missing graph produces a diagnostic at the element.
+
+Register the function as an instance checker for `obelos:appraisal@2`. By default it reads the folder of the open file. For a divided review, pass `review_root` as the absolute review folder or a collection path relative to an ancestor of the open file. For example, `peer-reviews` includes the graphs and parts under that folder.
+
 ### Reasons
 
 Each finding has at least one **reason**, with these fields:
