@@ -48,23 +48,40 @@ point on the whole work prints no location. -#}
 {%- if "whole_work" not in point.target %} ({{ location(point.target) }}){% endif -%}
 {%- endmacro -%}
 
-{%- macro evidence(reason) -%}
-{%- for item in reason.evidence -%}
-{%- if "check" in item %} {{ item.check }}{% endif -%}
-{%- if "work" in item %} See {{ item.work.citation }}
-{%- if "location" in item.work %}, {{ item.work.location }}{% endif %}.{% endif -%}
-{%- endfor -%}
+{#- A text opens with a block when its first line starts a list, a quotation, a displayed equation
+or a fence. The macro prints a mark for such a text, and nothing otherwise. -#}
+{%- macro opens_block(text) -%}
+{%- set word = text.split(" ")[0] -%}
+{%- if text[:2] in ["- ", "* ", "+ ", "> "] or text[:2] == "$$" or text[:3] == "```"
+   or (word[-1:] in [".", ")"] and word[:-1].isdigit()) -%}
+block
+{%- endif -%}
 {%- endmacro -%}
 
-{%- macro reason(r) -%}
-{{ r.statement }}
-{%- if "reasoning" in r %} {{ r.reasoning | trim }}{% endif -%}
-{{ evidence(r) }}
+{#- The parts of a comment run into one paragraph. A part starts a new paragraph when it opens with
+a block, or when it follows a part with a line break, such as a list, a quotation or a second
+paragraph, so that it does not continue the last block of that part. The macro add appends one part
+to the text of a namespace. -#}
+{%- macro add(ns, part) -%}
+{%- set part = part | trim -%}
+{%- if part -%}
+{%- set ns.text = ns.text ~ ("\n\n" if "\n" in ns.last or opens_block(part) else " ") ~ part -%}
+{%- set ns.last = part -%}
+{%- endif -%}
 {%- endmacro -%}
 
-{%- macro issue(finding, stance) -%}
+{#- Each reason adds its statement, its reasoning, then its evidence: the check of the evaluator, or
+the other work cited. -#}
+{%- macro add_reasons(ns, finding, stance) -%}
 {%- for r in finding.reasons if r.stance == stance -%}
-{{ " " if not loop.first }}{{ reason(r) }}
+{{ add(ns, r.statement) }}
+{%- if "reasoning" in r %}{{ add(ns, r.reasoning) }}{% endif -%}
+{%- for item in r.evidence -%}
+{%- if "check" in item %}{{ add(ns, item.check) }}{% endif -%}
+{%- if "work" in item -%}
+{{ add(ns, "See " ~ item.work.citation ~ (", " ~ item.work.location if "location" in item.work else "") ~ ".") }}
+{%- endif -%}
+{%- endfor -%}
 {%- endfor -%}
 {%- endmacro -%}
 
@@ -79,19 +96,23 @@ is omitted when every change of the finding is non-blocking, as the comment form
 states. -#}
 {%- macro open_finding(f, printed=[]) -%}
 {%- set blocking = f.changes | selectattr("role", "equalto", "blocking") | list -%}
-{{ label(f, f.reference if "reference" in f else "") }}. {{ issue(f, "against") }}
-{%- if "weighing" in f %} {{ f.weighing | trim }}{% endif -%}
-{%- if "consequence" in f and (blocking or not f.changes) %} {{ f.consequence.statement | trim }}{% endif %}
+{%- set ns = namespace(text=label(f, f.reference if "reference" in f else "") ~ ".", last="") -%}
+{{ add_reasons(ns, f, "against") }}
+{%- if "weighing" in f %}{{ add(ns, f.weighing) }}{% endif -%}
+{%- if "consequence" in f and (blocking or not f.changes) %}{{ add(ns, f.consequence.statement) }}{% endif -%}
+{{ ns.text }}
 {% if "no_change_reason" in f %}
 *No change removes the defect:* {{ f.no_change_reason | trim }}
 {% endif -%}
 {% for change in f.changes if change.id not in printed %}
-{{ change_label(change) }} {{ change.change | trim }}
+{{ change_label(change) }}{{ "\n\n" if opens_block(change.change | trim) else " " }}{{ change.change | trim }}
 {% endfor -%}
 {%- endmacro -%}
 
 {%- macro strength(f) -%}
-{{ label(f) }}. {{ issue(f, "for") }}
+{%- set ns = namespace(text=label(f) ~ ".", last="") -%}
+{{ add_reasons(ns, f, "for") }}
+{{- ns.text }}
 {%- endmacro -%}
 
 {%- macro finding(f, printed=[]) -%}

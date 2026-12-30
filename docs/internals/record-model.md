@@ -6,6 +6,9 @@
 > [!IMPORTANT] Names of the fields
 > The names of the peer-review records follow the terms of the sources that the [vocabulary of peer review](../references/peer-review-vocabulary.md) cites. A new or renamed field starts from that record, and the record keeps each source read, with its date.
 
+> [!IMPORTANT] Text of several paragraphs
+> A field of several paragraphs, such as a reasoning or a change, holds Markdown, with its lists, quotations and displayed equations. In YAML, such a text takes a literal block (`|`), because a folded block (`>-`) joins the lines of a list into one line. A field of one line, such as the statement of a reason, holds no block.
+
 Obelos owns the records that evaluate a work by another author against stated criteria, for a decision. A record belongs to Obelos when its content refers to an evaluated work, or defines the criteria of such evaluations.
 
 | Record | Content |

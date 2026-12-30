@@ -157,6 +157,39 @@ def test_overview_entry_prints_its_title(tmp_path: Path) -> None:
     assert "does not follow. See M1.\n" in markdown
 
 
+def test_part_after_a_block_starts_a_paragraph(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    finding = _first_finding(document, "major-issues")
+    finding["reasons"][0]["reasoning"] = (
+        "The proof reads:\n\n> All off-diagonal terms equal $\\rho$.\n\n"
+        "Two readings remain:\n\n- equal terms only;\n- a new bound."
+    )
+    finding["changes"][0]["change"] = "Either:\n\n- restrict the claim;\n- prove the general case."
+    markdown = _convert(document, tmp_path)
+    # The parts before the block still run into the paragraph of the label.
+    assert "(Theorem 2 in Section 3). The proof assumes equal correlations. The proof reads:\n" in (
+        markdown
+    )
+    assert "\n> All off-diagonal terms equal $\\rho$.\n" in markdown
+    # The evidence after the list opens a paragraph instead of continuing the last item.
+    assert "- a new bound.\n\nSee invented2020, Theorem 1. The main claim holds" in markdown
+    assert "*Requested change:* Either:\n\n- restrict the claim;\n- prove the general case." in (
+        markdown
+    )
+
+
+def test_part_opening_with_a_block_starts_a_paragraph(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    finding = _first_finding(document, "major-issues")
+    finding["reasons"][0]["reasoning"] = "1. the bound;\n2. the limit."
+    finding["changes"][0]["change"] = "- restrict the claim;\n- prove the general case."
+    markdown = _convert(document, tmp_path)
+    assert "The proof assumes equal correlations.\n\n1. the bound;\n2. the limit.\n\nSee" in (
+        markdown
+    )
+    assert "*Requested change:*\n\n- restrict the claim;" in markdown
+
+
 def test_passage_without_source_label_prints_the_evaluator_label(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     del _first_finding(document, "major-issues")["target"]["passage"]["source_label"]
