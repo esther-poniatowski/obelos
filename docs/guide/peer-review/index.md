@@ -9,7 +9,7 @@ This guide prepares a review for a journal, a conference or a funding agency, so
 > The *report to the authors* gathers the answers of the fields of the report form that the authors read. The *report to the editors* gathers the answers that only the editors read. A *comment* is one numbered part of an answer: it presents an issue to its readers, whereas a finding records the judgment of the reviewer.
 
 > [!IMPORTANT] Review rounds
-> A round covers one submission of the work, or one reply of the authors, from the request of the editors to the submitted report. A revision round follows the same phases as the first round, and adds the steps labelled **Revision round**.
+> A round covers one submission of the work, or one reply of the authors, from the request of the editors to the submitted report. A revision round follows the same phases as the first round, and adds the steps labeled **Revision round**.
 
 ## Phases
 

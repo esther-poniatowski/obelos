@@ -18,7 +18,7 @@ properties:
   name:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
     title: Name
-    description: The name of the journal, of the conference or of the funding programme.
+    description: The name of the journal, of the conference or of the funding program.
   organization:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
     title: Organization
@@ -222,7 +222,7 @@ properties:
                 description: The persons who receive the answer.
                 oneOf:
                   - {const: authors, description: The authors of the work.}
-                  - {const: editors, description: 'The persons who decide for the venue, such as the editor of a journal, an area chair or a programme officer.'}
+                  - {const: editors, description: 'The persons who decide for the venue, such as the editor of a journal, an area chair or a program officer.'}
                   - {const: reviewers, description: The other reviewers of the work.}
                   - {const: public, description: Every reader.}
               condition:

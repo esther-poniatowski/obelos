@@ -120,7 +120,7 @@ findings:
     evidence:
     - passage: comparison-of-methods
   consequence:
-    statement: The comparison may favour the new method.
+    statement: The comparison may favor the new method.
     weakened:
     - passage: claim-of-higher-accuracy
   questions:

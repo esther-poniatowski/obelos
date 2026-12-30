@@ -140,7 +140,7 @@ findings:
     - element:
         id: synopsis.grant
         unit: theory-of-rule-learning
-- id: demonstrated-modelling-skills
+- id: demonstrated-modeling-skills
   title: Modeling skills shown by earlier models
   target:
     passage: track-record
@@ -159,7 +159,7 @@ criterion_results:
 - criterion: capable-investigator
   grade: excellent
   findings:
-  - demonstrated-modelling-skills
+  - demonstrated-modeling-skills
 ---
 _schema: obelos:round@1
 id: round.grant
@@ -174,7 +174,7 @@ answers:
     text: The investigator has the required skills.
     findings:
     - id: appraisal.grant
-      unit: demonstrated-modelling-skills
+      unit: demonstrated-modeling-skills
   - id: weakness
     text: No experiment distinguishes the two hypotheses.
     findings:
