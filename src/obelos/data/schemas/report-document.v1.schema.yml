@@ -152,9 +152,9 @@ $defs:
         title: Theme
         description: The title of the theme that the round names, for a section grouped by themes.
       claim:
-        $ref: '#/$defs/unit'
+        $ref: '#/$defs/target'
         title: Claim
-        description: The claim that the findings weaken, for a section grouped by concern.
+        description: The claim or the contribution that the findings weaken, for a section grouped by concern.
       part_kind:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
         title: Part kind
@@ -172,9 +172,13 @@ $defs:
     type: object
     additionalProperties: false
     required: [point, criterion, criterion_status, target, reasons, changes]
-    if: {properties: {criterion_status: {const: met}}}
-    then: {properties: {reference: false, severity: false, consequence: false}}
-    else: {required: [reference, severity]}
+    allOf:
+      - if: {properties: {criterion_status: {const: met}}}
+        then: {properties: {reference: false, severity: false, consequence: false}}
+        else: {required: [reference, severity]}
+      - if: {required: [severity], properties: {severity: {const: critical}}}
+        then: {required: [no_change_reason]}
+        else: {properties: {no_change_reason: false}}
     properties:
       point:
         $ref: '#/$defs/point'
@@ -186,6 +190,10 @@ $defs:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/round.v1.schema.yml#/$defs/section/properties/severities/items
         title: Severity
         description: The severity of the finding, as the changes of the round and the critical flaws fix it. Absent for a finding met.
+      no_change_reason:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Reason against any change
+        description: The reason for which no change within the approach removes the defect, as the critical flaws of the round state it. Present for a critical finding alone.
       criterion:
         title: Criterion
         description: The criterion of the mandate that the finding applies.
@@ -233,7 +241,7 @@ $defs:
             type: array
             minItems: 1
             items:
-              $ref: '#/$defs/unit'
+              $ref: '#/$defs/target'
       changes:
         title: Changes
         description: The changes of the round that cite the finding, in the order of the round. Empty when no change cites it.

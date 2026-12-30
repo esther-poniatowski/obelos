@@ -85,9 +85,17 @@ DEFECTS: dict[str, tuple[Edit, str]] = {
     ),
     "unit-without-address": (
         lambda r: r["sections"][_index("major-issues")]["groups"][0].update(
-            claim={"label": "A claim"}
+            claim={"element": {"label": "A claim"}}
         ),
         f"{MAJOR}.groups[0].claim",
+    ),
+    "critical-finding-without-reason": (
+        lambda r: _first_finding(r, "major-issues").update(severity="critical"),
+        f"{MAJOR}.groups[0].findings[0]",
+    ),
+    "major-finding-with-reason-against-change": (
+        lambda r: _first_finding(r, "major-issues").update(no_change_reason="No change helps."),
+        f"{MAJOR}.groups[0].findings[0]",
     ),
 }
 

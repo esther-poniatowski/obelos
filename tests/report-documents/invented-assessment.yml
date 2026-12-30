@@ -54,7 +54,8 @@ sections:
     content: findings
     groups:
       - claim:
-          address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
+          element:
+            address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
         findings:
           - point: {id: appraisal.pooling-of-correlated-noise, unit: general-claim-unsupported}
             reference: M1
@@ -79,7 +80,8 @@ sections:
             consequence:
               statement: The main claim holds only for equal correlations.
               weakened:
-                - address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
+                - element:
+                    address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
             changes:
               - id: restrict-claim
                 change: Restrict the claim to equal correlations, or prove the general case.
