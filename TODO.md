@@ -20,6 +20,13 @@ tags: [tasks]
 - [x] Test an evaluation over several rounds: the findings of the first round keep their targets, and each one receives a status in the next round. 🆔 peer-review-rounds ⛔ peer-review-schemas
 - [ ] Test the forms that Ekphrasis generates from the new schemas. 🆔 peer-review-forms ⛔ peer-review-schemas
 
+## Report documents
+
+- [ ] Write the schema of the resolved record of a report. The record holds the documents of a round and their sections, as the [decision on report documents](docs/adr/0006-report-documents-and-overview.md) defines them. It also holds the selection of the findings, their grouping and their severity, already computed. 🆔 report-record ⛔ peer-review-schemas
+- [ ] Provide a command that writes the resolved record of a report from its records. 🆔 report-command ⛔ report-record
+- [ ] Ship default templates of the resolved record under the template contract `metaplasmos:record-template@1`, and test them with Metaplasmos. As answer 5 of the [decision of Metaplasmos on the reader of YAML records](https://github.com/esther-poniatowski/metaplasmos/blob/aeb52e9/docs/adr/0003-records-reader.md) states, only these templates and their tests depend on Metaplasmos. 🆔 report-templates ⛔ report-record
+- [ ] Revise the implication "Writing the documents" of the [decision on report documents](docs/adr/0006-report-documents-and-overview.md). It states that Metaplasmos reads no structured record, but Metaplasmos now reads a YAML record through a template. 🆔 report-converter-note
+
 ## Approach and nomenclature
 
 - [x] Write the schemas of the approach and of the nomenclature, as the [decision on both records](docs/adr/0005-approach-and-nomenclature.md) describes them, and test them on three [published studies](examples/published-studies/README.md). 🆔 approach-schemas ⛔ evaluation-schemas
