@@ -15,10 +15,11 @@ severity, and a document of the round overrides each of them under `reference_pa
 import json
 from collections.abc import Iterable
 from importlib.resources import files
-from typing import Any
+from typing import Any, NamedTuple
 
 import yaml
 
+from ..citations import CITATION, cited_finding, citations, substitute
 from ..record_graph import RecordGraph, Unit, unit_of
 from ..records import Defect, Record
 from ..shared_rules import mandate_criteria
@@ -35,6 +36,14 @@ STOP_RULES = ("contradiction", "hidden")
 
 class UnresolvedValue(Exception):
     """A value that a resolved document requires and that the records do not give."""
+
+
+class _Reference(NamedTuple):
+    """Printed reference of a comment, with the severity and the rank that give it."""
+
+    text: str
+    severity: str
+    rank: int
 
 
 def shipped_patterns() -> dict[str, str]:
@@ -86,7 +95,7 @@ def report_documents(
             "defects": listed,
             "sections": _DocumentBuilder(
                 resolver, document, {**patterns, **document.get("reference_patterns", {})}
-            ).sections(),
+            ).cited(),
         }
         for name, document in documents.items()
     ]
@@ -247,7 +256,7 @@ class _DocumentBuilder:
 
     `references` maps each open finding presented to the reference that cites it, its own or that
     of its numbered group. `group_references` maps each numbered group, by its section and its
-    rank, to its reference and its severity.
+    rank, to its reference.
     """
 
     def __init__(self, resolver: _Resolver, document: Record, patterns: dict[str, str]) -> None:
@@ -263,13 +272,45 @@ class _DocumentBuilder:
             for section in document["sections"]
             if section["content"] == "findings" and section.get("numbering") == "groups"
         }
-        self.references: dict[Unit, str] = {}
-        self.group_references: dict[tuple[str, int], tuple[str, str]] = {}
+        self.references: dict[Unit, _Reference] = {}
+        self.group_references: dict[tuple[str, int], _Reference] = {}
         self._number(patterns)
 
     def sections(self) -> list[Record]:
         """Return the resolved sections, in the order of the document."""
         return [self._section(section) for section in self.document["sections"]]
+
+    def cited(self) -> list[Record]:
+        """Return the resolved sections, each inline citation replaced by its reference.
+
+        Raises
+        ------
+        UnresolvedValue
+            When a citation names no finding, or a finding that the document presents under no
+            reference.
+        """
+        return _replace(self.sections(), lambda text: substitute(text, self._citation))
+
+    def _text_of(self, unit: Unit) -> str | None:
+        """Return the printed reference of a finding, None when the document gives it none."""
+        reference = self.references.get(unit)
+        return None if reference is None else reference.text
+
+    def _cited_unit(self, record: str, name: str) -> Unit:
+        """Return the finding that a citation names, which the document presents."""
+        found = cited_finding(self.resolver.graph, self.resolver.appraisal, record, name)
+        if isinstance(found, str):
+            raise UnresolvedValue(found)
+        if found not in self.references:
+            raise UnresolvedValue(
+                f"a text cites the finding {found.record}#{found.name}, which the document "
+                f"{self.document["id"]} presents under no reference"
+            )
+        return found
+
+    def _citation(self, record: str, name: str) -> str:
+        """Return the printed reference of the comment that presents a cited finding."""
+        return self.references[self._cited_unit(record, name)].text
 
     def _section(self, section: Record) -> Record:
         """Return one resolved section."""
@@ -295,9 +336,9 @@ class _DocumentBuilder:
                 group: Record = dict(basis)
                 numbered = self.group_references.get((section["id"], rank))
                 if numbered is not None:
-                    group["reference"], group["severity"] = numbered
+                    group["reference"], group["severity"] = numbered.text, numbered.severity
                 group["findings"] = [
-                    resolver.finding(unit, None if numbered else self.references.get(unit))
+                    resolver.finding(unit, None if numbered else self._text_of(unit))
                     for unit in units
                 ]
                 resolved["groups"].append(group)
@@ -316,11 +357,20 @@ class _DocumentBuilder:
         appraisal = self.resolver.appraisal
         units = [Unit(appraisal["id"], name) for name in entry.get("findings", [])]
         units += [unit_of(address) for address in entry.get("linked_findings", [])]
+        inline = {
+            self.references[self._cited_unit(record, name)].text
+            for record, name in citations(entry["statement"])
+        }
         findings = []
         for unit in dict.fromkeys(units):
             cited: Record = {"point": {"id": unit.record, "unit": unit.name}}
             if unit in self.references:
-                cited["reference"] = self.references[unit]
+                reference = self.references[unit]
+                cited.update(
+                    reference=reference.text, severity=reference.severity, rank=reference.rank
+                )
+                if reference.text in inline:
+                    cited["cited_inline"] = True
             findings.append(cited)
         resolved: Record = {"id": entry["id"]}
         if "title" in entry:
@@ -385,9 +435,10 @@ class _DocumentBuilder:
         """
         ranks: dict[str, int] = {}
 
-        def reference(severity: str) -> str:
+        def reference(severity: str) -> _Reference:
             ranks[severity] = ranks.get(severity, 0) + 1
-            return patterns[severity].replace("{n}", str(ranks[severity]))
+            rank = ranks[severity]
+            return _Reference(patterns[severity].replace("{n}", str(rank)), severity, rank)
 
         severities = self.resolver.severities
         for section, groups in self.groups.items():
@@ -396,13 +447,24 @@ class _DocumentBuilder:
                 if section in self.numbered and basis and open_units:
                     severity = min((severities[u] for u in open_units), key=SEVERITIES.index)
                     printed = reference(severity)
-                    self.group_references[(section, rank)] = (printed, severity)
+                    self.group_references[(section, rank)] = printed
                     for unit in open_units:
                         self.references.setdefault(unit, printed)
                     continue
                 for unit in open_units:
                     if unit not in self.references:
                         self.references[unit] = reference(severities[unit])
+
+
+def _replace(node: Any, change: Any) -> Any:
+    """Return a copy of a resolved value with each string that holds a citation changed."""
+    if isinstance(node, str):
+        return change(node) if CITATION.search(node) else node
+    if isinstance(node, dict):
+        return {key: _replace(value, change) for key, value in node.items()}
+    if isinstance(node, list):
+        return [_replace(value, change) for value in node]
+    return node
 
 
 def _presented(change: Record, content: str) -> bool:

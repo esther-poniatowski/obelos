@@ -123,12 +123,42 @@ states. -#}
 {%- endif -%}
 {%- endmacro -%}
 
-{#- An entry prints its title, else its target, then the statement and the references of the
-comments that present its findings, each once. -#}
+{#- A list of references prints each reference once, in its order, between parentheses. Three or
+more consecutive ranks of one severity print as a range, such as (m1–m3). -#}
+{%- macro references(cited) -%}
+{%- set ns = namespace(runs=[]) -%}
+{%- for c in cited | unique(case_sensitive=true, attribute="reference") -%}
+{%- set last = ns.runs[-1][-1] if ns.runs else none -%}
+{%- if last and last.severity == c.severity and last.rank + 1 == c.rank -%}
+{%- set ns.runs = ns.runs[:-1] + [ns.runs[-1] + [c]] -%}
+{%- else -%}
+{%- set ns.runs = ns.runs + [[c]] -%}
+{%- endif -%}
+{%- endfor -%}
+{%- set printed = namespace(items=[]) -%}
+{%- for run in ns.runs -%}
+{%- if run | length > 2 -%}
+{%- set printed.items = printed.items + [run[0].reference ~ "–" ~ run[-1].reference] -%}
+{%- else -%}
+{%- set printed.items = printed.items + (run | map(attribute="reference") | list) -%}
+{%- endif -%}
+{%- endfor -%}
+({{ printed.items | join(", ") }})
+{%- endmacro -%}
+
+{#- An entry prints its title, else its target, then its statement. The references that the
+statement does not cite inline follow it in parentheses, before its final period. -#}
 {%- macro entry(e) -%}
-{%- set cited = e.findings | selectattr("reference", "defined") | map(attribute="reference") | unique | list -%}
-**{{ e.title | trim | trim(".") if "title" in e else location(e.target) }}.** {{ e.statement | trim }}
-{%- if cited %} See {{ cited | join(", ") }}.{% endif -%}
+{%- set cited = e.findings | selectattr("reference", "defined") | rejectattr("cited_inline", "defined") | list -%}
+{%- set statement = e.statement | trim -%}
+**{{ e.title | trim | trim(".") if "title" in e else location(e.target) }}.**{{ " " }}
+{%- if not cited -%}
+{{ statement }}
+{%- elif statement.endswith(".") -%}
+{{ statement[:-1] }} {{ references(cited) }}.
+{%- else -%}
+{{ statement }} {{ references(cited) }}
+{%- endif -%}
 {%- endmacro -%}
 
 {%- macro question(q) -%}

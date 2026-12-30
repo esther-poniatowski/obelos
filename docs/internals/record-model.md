@@ -9,6 +9,9 @@
 > [!IMPORTANT] Text of several paragraphs
 > A field of several paragraphs, such as a reasoning or a change, holds Markdown, with its lists, quotations and displayed equations. In YAML, such a text takes a literal block (`|`), because a folded block (`>-`) joins the lines of a list into one line. A field of one line, such as the statement of a reason, holds no block.
 
+> [!IMPORTANT] Citations of findings
+> A text cites a finding with an empty link, such as `[](#unsupported-bridge)`. The target `#name` names a finding of the appraisal, in its main file or in a part file, and the target `record#name` names a finding of another appraisal file, such as an earlier appraisal. A report document replaces each citation by the printed reference of the comment that presents the finding, such as M1. When a YAML value opens with a citation, the value takes quotes or a block, because YAML reads a leading `[` as the start of a list.
+
 Obelos owns the records that evaluate a work by another author against stated criteria, for a decision. A record belongs to Obelos when its content refers to an evaluated work, or defines the criteria of such evaluations.
 
 | Record | Content |

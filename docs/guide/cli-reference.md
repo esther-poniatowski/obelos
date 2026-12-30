@@ -37,7 +37,7 @@ Write one resolved record per document of the report of a round. A template type
 obelos report-documents ROUND PATHS... --output FOLDER
 ```
 
-The argument `ROUND` names the round by its identifier, and the command reads the paths as the command `check` reads them. The command writes one file for each document uploaded by an answer of the round, and names the file after the identifier of the document. Each file holds a record of the contract `obelos:report-document@1`. That record holds the findings selected by each section with their severity, the printed reference of each comment, and the labels of each passage cited. Each comment presents one open finding, or one group of findings in a section whose field `numbering` holds `groups`. A document of the round can override the pattern of a printed reference under `reference_patterns`.
+The argument `ROUND` names the round by its identifier, and the command reads the paths as the command `check` reads them. The command writes one file for each document uploaded by an answer of the round, and names the file after the identifier of the document. Each file holds a record of the contract `obelos:report-document@1`. That record holds the findings selected by each section with their severity, the printed reference of each comment, and the labels of each passage cited. Each comment presents one open finding, or one group of findings in a section whose field `numbering` holds `groups`. The command replaces each citation of a finding in a text by the reference of the comment that presents it. A document of the round can override the pattern of a printed reference under `reference_patterns`.
 
 The command writes the files despite a violated rule. The command displays each violation as a warning, and each file lists the violations. Two rules stop the command before it writes any file: no point is both shown and omitted, and no point is hidden from the authors.
 
@@ -50,7 +50,7 @@ The output folder must lie outside the paths given to the command `check`. A res
 | Status | Meaning |
 | ------ | ------- |
 | 0 | The files are written. The output can hold warnings. |
-| 1 | No file is written: a visibility rule is violated, a defect found before the rules of rounds stops the check, or a selected point cites an undeclared passage or criterion. |
+| 1 | No file is written: a visibility rule is violated, a defect found before the rules of rounds stops the check, a selected point cites an undeclared passage or criterion, or a text cites a finding that the document presents under no reference. |
 | 2 | A path does not exist, or the records read hold no round of that identifier. |
 
 The converter [Metaplasmos](https://github.com/esther-poniatowski/metaplasmos) typesets a resolved record in LaTeX or in Markdown through a template. Obelos ships a default template. That template prints each open finding in the comment form of the [report drafting](peer-review/report-drafting.md) guide. The optional dependencies `templates` of Obelos install Metaplasmos. The specification file below converts the document `assessment` with the default template:

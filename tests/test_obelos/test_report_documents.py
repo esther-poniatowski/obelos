@@ -56,7 +56,8 @@ def test_report_resolves_each_claim_in_a_finding(situation: dict[str, Record]) -
     finding = next(f for f in appraisal["findings"] if f["id"] == point["unit"])
     addresses = [{"id": "claims.review", "unit": unit} for unit in ("first", "second")]
     situation["claims.review"] = {
-        "_schema": "logismos:claims@1", "id": "claims.review",
+        "_schema": "logismos:claims@1",
+        "id": "claims.review",
         "claims": [{"id": a["unit"], "statement": a["unit"]} for a in addresses],
     }
     finding["target"] = {"claims": [{"claim": a} for a in addresses]}
@@ -140,6 +141,30 @@ def test_overview_entry_keeps_its_title(situation: dict[str, Record]) -> None:
     assert not errors("report-document", document)
     entries = _section(document, "overview")["entries"]
     assert [e.get("title") for e in entries] == ["Restricted claim", None]
+
+
+def test_citations_print_the_references(situation: dict[str, Record]) -> None:
+    entry = situation["appraisal.pooling.revised"]["overview"][0]
+    entry["statement"] = "The abstract keeps the claim ([](#abstract-keeps-the-general-claim))."
+    situation[ROUND]["changes"][0][
+        "change"
+    ] = "Correct the abstract, as for [](appraisal.pooling-of-correlated-noise#earlier-results-on-pooling)."
+    document = _documents(situation)[0]
+    assert not errors("report-document", document)
+    resolved = _section(document, "overview")["entries"][0]
+    assert resolved["statement"] == "The abstract keeps the claim (m2)."
+    assert [f.get("cited_inline") for f in resolved["findings"]] == [None, True]
+    abstract = _findings(_section(document, "remaining-issues"))[1]
+    assert abstract["changes"][0]["change"] == "Correct the abstract, as for m1."
+
+
+def test_citation_of_a_finding_without_reference_is_reported(
+    situation: dict[str, Record],
+) -> None:
+    entry = situation["appraisal.pooling.revised"]["overview"][0]
+    entry["statement"] = "The claim holds ([](#claim-restricted-to-small-populations))."
+    with pytest.raises(UnresolvedValue, match="presents under no reference"):
+        _documents(situation)
 
 
 def test_document_overrides_a_reference_pattern(situation: dict[str, Record]) -> None:

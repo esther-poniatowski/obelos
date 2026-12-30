@@ -4,7 +4,7 @@ from collections.abc import Iterator
 
 from ..record_graph import Point, RecordGraph, Unit, unit_of
 from ..records import Defect, Record
-from ..shared_rules import type_defects, undeclared_passages
+from ..shared_rules import citation_defects, type_defects, undeclared_passages
 from .selection import (
     by_severity,
     questions_to_the_authors,
@@ -60,6 +60,7 @@ def relation_defects(graph: RecordGraph) -> Defects:
     for round_ in graph.of("round"):
         source = graph.get(graph.get(round_["appraisal"])["source"])
         yield from undeclared_passages(round_, source)
+        yield from citation_defects(graph, round_, graph.get(round_["appraisal"]))
         yield from _identities(graph, round_, source)
         yield from _succession(graph, round_)
         yield from _form(graph, round_)

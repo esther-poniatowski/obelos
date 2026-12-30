@@ -298,7 +298,7 @@ $defs:
       statement:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
         title: Statement
-        description: What holds and what fails for the target, in the words of the evaluator.
+        description: What holds and what fails for the target, in the words of the evaluator, each inline citation replaced by the reference that it names.
       findings:
         title: Findings
         description: The key findings for the target, each with the reference of the comment that presents it in this document. A finding that no section of the document presents has no reference.
@@ -308,6 +308,11 @@ $defs:
           type: object
           additionalProperties: false
           required: [point]
+          dependentRequired:
+            reference: [severity, rank]
+            severity: [reference]
+            rank: [reference]
+            cited_inline: [reference]
           properties:
             point:
               $ref: '#/$defs/point'
@@ -315,6 +320,19 @@ $defs:
               $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
               title: Reference
               description: The printed reference of the finding in this document, or of its group in a section that numbers its groups.
+            severity:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/round.v1.schema.yml#/$defs/section/properties/severities/items
+              title: Severity
+              description: The severity whose pattern gives the reference.
+            rank:
+              title: Rank
+              description: The rank that the reference gives in place of {n}, among the comments of its severity, so that a template can print consecutive references as a range.
+              type: integer
+              minimum: 1
+            cited_inline:
+              title: Cited inline
+              description: Confirms that the statement of the entry prints the reference through an inline citation, so that the reference is not printed again after the statement.
+              const: true
   question:
     title: Question
     description: An open question of the appraisal addressed to the authors.

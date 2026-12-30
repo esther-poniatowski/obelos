@@ -1083,6 +1083,20 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda s: s[FIRST_ROUND].update(omitted=[{"point": BOUND, "reason": "Minor."}]),
         "contradiction",
     ),
+    "citation-of-an-unknown-finding": (
+        "journal",
+        lambda s: _item(s[SECOND]["overview"], "restricted-claim").update(
+            statement="The claim holds ([](#missing-finding))."
+        ),
+        "citation",
+    ),
+    "citation-in-a-round-of-an-unknown-record": (
+        "journal",
+        lambda s: s[SECOND_ROUND]["changes"][0].update(
+            change="Correct the abstract ([](appraisal.missing#abstract-keeps-the-general-claim))."
+        ),
+        "citation",
+    ),
 }
 
 
@@ -1093,6 +1107,17 @@ def test_planted_defect_is_reported(case: str) -> None:
     edit(situation)
     defects = check(situation.values()).defects
     assert rule in {defect.rule for defect in defects}, defects
+
+
+def test_citations_of_existing_findings_are_accepted() -> None:
+    situation = deepcopy(SITUATIONS["journal"])
+    _item(situation[SECOND]["overview"], "restricted-claim")[
+        "statement"
+    ] = "The abstract keeps the general claim ([](#abstract-keeps-the-general-claim))."
+    situation[SECOND_ROUND]["changes"][0][
+        "change"
+    ] = "Correct the novelty ([](appraisal.pooling-of-correlated-noise#earlier-results-on-pooling))."
+    assert not check(situation.values()).defects
 
 
 def test_each_rule_has_a_planted_defect() -> None:

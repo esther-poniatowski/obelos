@@ -27,6 +27,8 @@ sections:
         findings:
           - point: {id: appraisal.pooling-of-correlated-noise, unit: general-claim-unsupported}
             reference: M1
+            severity: major
+            rank: 1
   - id: strengths
     title: Strengths
     content: strengths

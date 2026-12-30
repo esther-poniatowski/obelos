@@ -10,6 +10,7 @@ from typing import Any
 
 from anagraphe_read import Target
 
+from .citations import cited_finding, citations, texts
 from .record_graph import STATEMENTS, RecordGraph, Unit, is_open, unit_of
 from .records import Defect, Record, contract_of
 from .schemas import admits, contracts, links
@@ -30,6 +31,7 @@ RULES = {
     "follow-up": "Each point left open by the previous appraisal has a status.",
     "status": "The status of a point agrees with the findings that justify it.",
     "overview": "An overview entry judges a part of the statement of its version, or the work.",
+    "citation": "An inline citation names one finding of the appraisal, or of the record that it names.",
 }
 
 Defects = Iterator[Defect]
@@ -44,11 +46,24 @@ def relation_defects(graph: RecordGraph) -> Defects:
         yield from _thresholds(graph, mandate)
     for appraisal in graph.of("appraisal"):
         yield from _file(graph, appraisal)
+        yield from citation_defects(graph, appraisal, graph.main_file(appraisal))
         if "part_of" not in appraisal:
             yield from _identifiers(graph, appraisal)
             yield from _carried_points(graph, appraisal)
             yield from _results(graph, appraisal)
             yield from _overview(graph, appraisal)
+
+
+def citation_defects(graph: RecordGraph, record: Record, appraisal: Record) -> Defects:
+    """Yield the inline citations of a record that name no finding, or several.
+
+    The target `#name` of a citation resolves in the appraisal given, by its main file.
+    """
+    for text in texts(record):
+        for cited_record, name in citations(text):
+            found = cited_finding(graph, appraisal, cited_record, name)
+            if isinstance(found, str):
+                yield Defect("citation", record["id"], found)
 
 
 def repeated(values: Iterable[str]) -> list[str]:

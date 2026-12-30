@@ -70,7 +70,37 @@ def test_headings_follow_the_document(tmp_path: Path) -> None:
 
 def test_overview_cites_the_references(tmp_path: Path) -> None:
     markdown = _convert(DOCUMENT, tmp_path)
-    assert "but the general claim does not follow. See M1." in markdown
+    assert "but the general claim does not follow (M1)." in markdown
+
+
+def _cite(entry: dict[str, Any], reference: str, severity: str, rank: int, **fields: Any) -> None:
+    point = {"id": "appraisal.pooling-of-correlated-noise", "unit": f"finding-{reference}"}
+    entry["findings"].append(
+        {"point": point, "reference": reference, "severity": severity, "rank": rank, **fields}
+    )
+
+
+def test_consecutive_references_print_as_a_range(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    entry = _section(document, "overview")["entries"][0]
+    entry["findings"] = []
+    for rank in (1, 2, 3):
+        _cite(entry, f"m{rank}", "minor", rank)
+    _cite(entry, "m3", "minor", 3)
+    _cite(entry, "M1", "major", 1)
+    _cite(entry, "M2", "major", 2)
+    markdown = _convert(document, tmp_path)
+    assert "does not follow (m1–m3, M1, M2).\n" in markdown
+
+
+def test_reference_cited_inline_is_not_repeated(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    entry = _section(document, "overview")["entries"][0]
+    entry["statement"] = "The saturation holds (M1), but the general claim does not follow."
+    entry["findings"][0]["cited_inline"] = True
+    _cite(entry, "m2", "minor", 2)
+    markdown = _convert(document, tmp_path)
+    assert "The saturation holds (M1), but the general claim does not follow (m2).\n" in markdown
 
 
 def test_strengths_print_the_reasons_for(tmp_path: Path) -> None:
@@ -154,7 +184,7 @@ def test_overview_entry_prints_its_title(tmp_path: Path) -> None:
     entry["findings"].append(deepcopy(entry["findings"][0]))
     markdown = _convert(document, tmp_path)
     assert "**Saturation.** The saturation holds" in markdown
-    assert "does not follow. See M1.\n" in markdown
+    assert "does not follow (M1).\n" in markdown
 
 
 def test_part_after_a_block_starts_a_paragraph(tmp_path: Path) -> None:
