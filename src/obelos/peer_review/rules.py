@@ -5,7 +5,16 @@ from collections.abc import Iterator
 from ..record_graph import Point, RecordGraph, Unit, unit_of
 from ..records import Defect, Record
 from ..shared_rules import type_defects, undeclared_passages
-from .severity import SEVERITIES, severities
+from .selection import (
+    by_severity,
+    questions_to_the_authors,
+    sections,
+    selected,
+    shown_changes,
+    uploaded,
+    venue,
+)
+from .severity import severities
 
 RULES = {
     "main-file": "A round names the main file of an appraisal.",
@@ -28,9 +37,9 @@ def address_defects(graph: RecordGraph) -> Defects:
     for round_ in graph.of("round"):
         comments = [c for answer in round_.get("answers", []) for c in answer.get("comments", [])]
         findings = [entry["finding"] for entry in round_.get("critical_flaws", [])]
-        for item in [*round_.get("changes", []), *comments, *_sections(round_)]:
+        for item in [*round_.get("changes", []), *comments, *sections(round_)]:
             findings += item.get("findings", [])
-        for section in _sections(round_):
+        for section in sections(round_):
             for theme in section.get("themes", []):
                 findings += theme["findings"]
         questions = [address for comment in comments for address in comment.get("questions", [])]
@@ -57,17 +66,12 @@ def relation_defects(graph: RecordGraph) -> Defects:
         yield from _report(graph, round_)
 
 
-def _venue(graph: RecordGraph, round_: Record) -> Record:
-    """Return the venue of a round."""
-    return graph.get(graph.get(round_["assignment"])["venue"])
-
-
 HIDDEN_AUTHORS = ("double-anonymized", "triple-anonymized")
 
 
 def _identities(graph: RecordGraph, round_: Record, source: Record) -> Defects:
     """Yield the round whose source names authors that the venue hides from the reviewer."""
-    if _venue(graph, round_).get("identity_transparency") in HIDDEN_AUTHORS and "authors" in source:
+    if venue(graph, round_).get("identity_transparency") in HIDDEN_AUTHORS and "authors" in source:
         yield Defect(
             "terms", round_["id"], "the venue hides the authors, but the source names them"
         )
@@ -76,7 +80,7 @@ def _identities(graph: RecordGraph, round_: Record, source: Record) -> Defects:
 def _succession(graph: RecordGraph, round_: Record) -> Defects:
     """Yield the rounds whose appraisals have no link, or a link that the venue excludes."""
     appraisal = graph.get(round_["appraisal"])
-    if _venue(graph, round_).get("earlier_reviews") == "ignore":
+    if venue(graph, round_).get("earlier_reviews") == "ignore":
         if "previous" in appraisal or any("follow_up" in f for f in graph.files(appraisal)):
             yield Defect("terms", round_["id"], "the venue excludes earlier reviews")
         return
@@ -92,7 +96,7 @@ def _succession(graph: RecordGraph, round_: Record) -> Defects:
 
 def _form(graph: RecordGraph, round_: Record) -> Defects:
     """Yield the disagreements between the answers and the report form."""
-    form = {field["id"]: field for field in _venue(graph, round_)["report_form"]}
+    form = {field["id"]: field for field in venue(graph, round_)["report_form"]}
     answers = {answer["field"]: answer for answer in round_.get("answers", [])}
     results = graph.get(round_["appraisal"]).get("criterion_results", [])
     graded = {result["criterion"] for result in results if "grade" in result}
@@ -114,87 +118,21 @@ def _form(graph: RecordGraph, round_: Record) -> Defects:
             yield Defect("form", round_["id"], f"the mandatory field {name} has no answer")
 
 
-def _sections(round_: Record) -> list[Record]:
-    """Return the sections of every document of a round."""
-    return [section for document in round_.get("documents", []) for section in document["sections"]]
-
-
-def _uploaded(round_: Record) -> Iterator[tuple[Record, Record]]:
-    """Yield each answer that uploads a document, with the document."""
-    documents = {document["id"]: document for document in round_.get("documents", [])}
-    for answer in round_.get("answers", []):
-        for file in answer.get("files", []):
-            if file.get("document") in documents:
-                yield answer, documents[file["document"]]
-
-
-def _selected(graph: RecordGraph, round_: Record, section: Record) -> set[Unit]:
-    """Return the findings that a section of a document presents."""
-    if section["content"] == "overview":
-        appraisal = graph.get(round_["appraisal"])
-        return {
-            unit
-            for entry in appraisal.get("overview", [])
-            for unit in [
-                *(Unit(appraisal["id"], name) for name in entry.get("findings", [])),
-                *(unit_of(address) for address in entry.get("linked_findings", [])),
-            ]
-        }
-    if section["content"] == "strengths":
-        appraisal = graph.get(round_["appraisal"])
-        return {
-            Unit(file["id"], finding["id"])
-            for file in graph.files(appraisal)
-            for finding in file.get("findings", [])
-            if finding["criterion_status"] == "met"
-        }
-    if section["content"] != "findings":
-        return set()
-    named = {unit_of(a) for a in section.get("findings", [])}
-    named |= {unit_of(a) for theme in section.get("themes", []) for a in theme["findings"]}
-    if "findings" in section:
-        return named
-    return named | _by_severity(graph, round_, section)
-
-
-def _by_severity(graph: RecordGraph, round_: Record, section: Record) -> set[Unit]:
-    """Return the open findings that a section selects by severity, without the omitted ones."""
-    omitted = {point.unit for entry in round_.get("omitted", []) if (point := graph.point(entry))}
-    wanted = set(section.get("severities", SEVERITIES))
-    classes = severities(graph, round_)
-    return {unit for unit, severity in classes.items() if severity in wanted} - omitted
-
-
-def _shown_changes(graph: RecordGraph, round_: Record, document: Record) -> set[str]:
-    """Return the changes that a document presents."""
-    findings = {unit for s in document["sections"] for unit in _selected(graph, round_, s)}
-    contents = {section["content"] for section in document["sections"]}
-    shown = set()
-    for change in round_.get("changes", []):
-        if {unit_of(a) for a in change.get("findings", [])} & findings:
-            shown.add(change["id"])
-        elif "literature" in contents and "references" in change:
-            shown.add(change["id"])
-        elif "additions" in contents and "benefit" in change and "references" not in change:
-            shown.add(change["id"])
-    return shown
-
-
 def _shown(graph: RecordGraph, round_: Record) -> tuple[set[Point], set[Point]]:
     """Return the points shown to the authors, and the points shown to another reader."""
-    form = {field["id"]: field for field in _venue(graph, round_)["report_form"]}
+    form = {field["id"]: field for field in venue(graph, round_)["report_form"]}
     changes = {change["id"]: change for change in round_.get("changes", [])}
     to_authors: set[Point] = set()
     to_others: set[Point] = set()
-    for answer, document in _uploaded(round_):
+    for answer, document in uploaded(round_):
         readers = {reader["reader"] for reader in form.get(answer["field"], {}).get("readers", [])}
         shown = to_authors if "authors" in readers else to_others
-        units = {unit for s in document["sections"] for unit in _selected(graph, round_, s)}
-        for name in _shown_changes(graph, round_, document):
+        units = {unit for s in document["sections"] for unit in selected(graph, round_, s)}
+        for name in shown_changes(graph, round_, document):
             units |= {unit_of(address) for address in changes[name].get("findings", [])}
         shown |= {Point("finding", *unit) for unit in units}
         if any(section["content"] == "questions" for section in document["sections"]):
-            shown |= _questions_to_the_authors(graph, graph.get(round_["appraisal"]))
+            shown |= set(questions_to_the_authors(graph, graph.get(round_["appraisal"])))
     for answer in round_.get("answers", []):
         readers = {reader["reader"] for reader in form.get(answer["field"], {}).get("readers", [])}
         shown = to_authors if "authors" in readers else to_others
@@ -207,22 +145,12 @@ def _shown(graph: RecordGraph, round_: Record) -> tuple[set[Point], set[Point]]:
     return to_authors, to_others
 
 
-def _questions_to_the_authors(graph: RecordGraph, appraisal: Record) -> set[Point]:
-    """Return the open questions whose answer is expected from the authors."""
-    return {
-        Point("question", file["id"], question["id"])
-        for file in graph.files(appraisal)
-        for question in file.get("questions", [])
-        if question["status"] == "open" and question["addressee"] == "authors"
-    }
-
-
 def _report(graph: RecordGraph, round_: Record) -> Defects:
     """Yield the points absent from the report, hidden from the authors or wrongly omitted."""
     where = round_["id"]
     appraisal = graph.get(round_["appraisal"])
     points = graph.open_points(appraisal)
-    expected = set(points) | _questions_to_the_authors(graph, appraisal)
+    expected = set(points) | set(questions_to_the_authors(graph, appraisal))
     to_authors, to_others = _shown(graph, round_)
     omitted = {point for entry in round_.get("omitted", []) if (point := graph.point(entry))}
     for point in expected - to_authors - to_others - omitted:
@@ -244,7 +172,7 @@ def _comments(graph: RecordGraph, round_: Record) -> Defects:
     A change that an uploaded document presents needs no comment.
     """
     comments = [c for answer in round_.get("answers", []) for c in answer.get("comments", [])]
-    in_documents = {n for _, d in _uploaded(round_) for n in _shown_changes(graph, round_, d)}
+    in_documents = {n for _, d in uploaded(round_) for n in shown_changes(graph, round_, d)}
     for section in ("changes", "requests"):
         declared = {item["id"] for item in round_.get(section, [])}
         cited = {name for comment in comments for name in comment.get(section, [])}
@@ -272,14 +200,14 @@ def _documents(graph: RecordGraph, round_: Record) -> Defects:
             held.add(name)
     for name in sorted(declared - held):
         yield Defect("document", where, f"no answer uploads the document {name}")
-    for section in _sections(round_):
+    for section in sections(round_):
         if "themes" not in section or "findings" in section:
             continue
-        selected = _by_severity(graph, round_, section)
+        chosen = set(by_severity(graph, round_, section))
         grouped = {unit_of(a) for theme in section["themes"] for a in theme["findings"]}
-        for unit in sorted(selected - grouped):
+        for unit in sorted(chosen - grouped):
             yield Defect("document", where, f"{unit.name} belongs to no theme of {section["id"]}")
-        for unit in sorted(grouped - selected):
+        for unit in sorted(grouped - chosen):
             text = f"{unit.name} is in a theme of {section["id"]}, but not in its selection"
             yield Defect("document", where, text)
 
@@ -289,7 +217,7 @@ def _changes(
 ) -> Defects:
     """Yield the defects of the changes and of the arguments against any change."""
     where = round_["id"]
-    requests_changes = _venue(graph, round_)["requests_changes"]
+    requests_changes = venue(graph, round_)["requests_changes"]
     changed = {unit_of(a) for c in round_.get("changes", []) for a in c.get("findings", [])}
     fixed = {unit_of(entry["finding"]) for entry in round_.get("critical_flaws", [])}
     if not requests_changes and ("changes" in round_ or fixed):

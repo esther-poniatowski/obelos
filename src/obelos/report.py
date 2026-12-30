@@ -25,16 +25,16 @@ def report(examination: Examination, places: Places) -> Iterator[str]:
         yield from _evaluations(examination.graph)
     if examination.notes:
         yield "Points to read again:"
-        yield from (f"  {_line(note, places)}" for note in examination.notes)
+        yield from (f"  {defect_line(note, places)}" for note in examination.notes)
         yield ""
-    yield from (_line(defect, places) for defect in examination.defects)
+    yield from (defect_line(defect, places) for defect in examination.defects)
     count = len(examination.defects)
     yield f"{count or "No"} {"defect" if count == 1 else "defects"} found."
     if examination.skipped:
         yield f"Not checked because of these defects: {", ".join(examination.skipped)}."
 
 
-def _line(defect: Defect, places: Places) -> str:
+def defect_line(defect: Defect, places: Places) -> str:
     """Return the line of a defect or of a note."""
     files = ", ".join(dict.fromkeys(str(path) for path in places.get(defect.record, ())))
     place = f"{files}: {defect.record}" if files else defect.record

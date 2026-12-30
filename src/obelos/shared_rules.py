@@ -77,14 +77,26 @@ def _units(record: Record) -> list[str]:
         # A graph-backed consequence can consist of its identifier alone.
         units = [
             item["id"]
-            for group in ("claims", "reasonings", "objects", "posits", "moves", "segments",
-                          "consequences", "interpretations", "subordinate", "observations")
+            for group in (
+                "claims",
+                "reasonings",
+                "objects",
+                "posits",
+                "moves",
+                "segments",
+                "consequences",
+                "interpretations",
+                "subordinate",
+                "observations",
+            )
             for item in record.get(group, [])
             if isinstance(item, dict) and "id" in item
         ]
         units.extend(
-            support["id"] for claim in record.get("claims", [])
-            for support in claim.get("supports", []) if "id" in support
+            support["id"]
+            for claim in record.get("claims", [])
+            for support in claim.get("supports", [])
+            if "id" in support
         )
         units.extend(slot["symbol"] for slot in record.get("slots", []) if "symbol" in slot)
         if isinstance(record.get("sought"), dict) and "id" in record["sought"]:
@@ -134,7 +146,9 @@ def _argument_target_defects(graph: RecordGraph, record: Record) -> Defects:
         source = graph.records.get(address["id"])
         if source is not None and contract_of(source).startswith("logismos:"):
             if not _claim_target(source, address["unit"]):
-                yield Defect("type", record["id"], f"{address['unit']} is not a claim or derived result")
+                yield Defect(
+                    "type", record["id"], f"{address['unit']} is not a claim or derived result"
+                )
     for key, target in _nodes(record):
         if key != "target" or not isinstance(target, dict) or "premise" not in target:
             continue
@@ -334,7 +348,7 @@ def _file(graph: RecordGraph, file: Record) -> Defects:
     """Check the findings of one file, and the entries that cite them by their names."""
     findings = {finding["id"]: finding for finding in file.get("findings", [])}
     main = graph.main_file(file)
-    selected = _selected_criteria(graph, graph.get(main["mandate"]))
+    selected = mandate_criteria(graph, graph.get(main["mandate"]))
     stated = graph.statement(graph.get(main["source"]), "synopsis")
     for section in ("concerns", "questions", "criterion_results", "overview", "follow_up"):
         for item in file.get(section, []):
@@ -409,7 +423,7 @@ def _status(
         yield Defect("status", file["id"], f"{name} is closed, but a cited finding is open")
 
 
-def _selected_criteria(graph: RecordGraph, mandate: Record) -> dict[str, Record]:
+def mandate_criteria(graph: RecordGraph, mandate: Record) -> dict[str, Record]:
     """Return the definitions of the criteria that a mandate selects, by identifier."""
     return {
         entry["criterion"]["unit"]: criterion
@@ -426,7 +440,7 @@ def _grades(criterion: Record) -> set[str]:
 
 def _thresholds(graph: RecordGraph, mandate: Record) -> Defects:
     """Yield the thresholds absent from the scale of their criterion."""
-    selected = _selected_criteria(graph, mandate)
+    selected = mandate_criteria(graph, mandate)
     for entry in mandate["criteria"]:
         name = entry["criterion"]["unit"]
         grade = entry.get("threshold")
@@ -483,7 +497,7 @@ def _cited_statuses(graph: RecordGraph, appraisal: Record, result: Record) -> se
 
 def _results(graph: RecordGraph, appraisal: Record) -> Defects:
     """Yield the results outside the mandate, and the open findings that no result cites."""
-    selected = _selected_criteria(graph, graph.get(appraisal["mandate"]))
+    selected = mandate_criteria(graph, graph.get(appraisal["mandate"]))
     results = {result["criterion"]: result for result in appraisal.get("criterion_results", [])}
     for name, result in results.items():
         if name not in selected:
