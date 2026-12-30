@@ -242,7 +242,7 @@ properties:
           title: Title
           description: The subject of the finding in words, which a report prints as the label of the finding. The identifier stays fixed when the title changes.
         target:
-          $ref: '#/$defs/target'
+          $ref: '#/$defs/finding_target'
         criterion:
           $ref: '#/$defs/criterion'
         criterion_status:
@@ -395,46 +395,82 @@ properties:
   outcome:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/properties/outcome
 $defs:
+  finding_target:
+    title: Target
+    description: Apply one judgment to a passage, a unit, one or more claims or the whole work.
+    oneOf:
+      - {$ref: '#/$defs/part'}
+      - title: Claims
+        type: object
+        additionalProperties: false
+        required: [claims]
+        properties:
+          passage: {$ref: '#/$defs/part/properties/passage'}
+          claims:
+            title: Claims
+            description: Select one or more claims that the finding examines.
+            type: array
+            x-kind: records
+            minItems: 1
+            uniqueItems: true
+            items:
+              title: Claim
+              type: object
+              additionalProperties: false
+              required: [claim]
+              properties:
+                claim:
+                  $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+                  required: [id, unit]
+                  title: Claim
+                  x-kind: target-reference
+                  x-target-contract: ['logismos:claims@1']
+                  description: Select a claim from the argument of this round.
+      - {$ref: '#/$defs/whole_work'}
   target:
     title: Target
     description: The passage concerned, the unit of the argument concerned, or both. The whole work is the target when neither applies.
     oneOf:
-      - title: Part
-        type: object
-        additionalProperties: false
-        anyOf:
-          - required: [passage]
-          - required: [element]
-        properties:
-          passage:
-            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
-            title: Passage
-            description: The identifier of a passage declared by the source. Absent when no passage holds the point, such as a control missing for one claim.
-          element:
-            $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
-            required: [id, unit]
-            title: Element
-            x-kind: target-reference
-            description: Select the claim or other unit under examination. For a claim, follow the reasoning that concludes it in the argument graph.
-            x-target-contract: ['logismos:claims@1', 'logismos:argument', 'logismos:argument-graph', 'logismos:derivation', 'logismos:derivation-detail', 'obelos:synopsis@1', 'obelos:approach@1', 'obelos:nomenclature@1']
-          premise:
-            $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
-            required: [id, unit]
-            title: Premise
-            x-kind: target-reference
-            description: When the element is a graph reasoning, select the premise whose use in that reasoning is at issue.
-            x-target-contract: ['logismos:claims@1', 'logismos:argument', 'logismos:argument-graph', 'logismos:derivation', 'logismos:derivation-detail', 'logismos:evidence']
-        dependentRequired:
-          premise: [element]
-      - title: Whole work
-        type: object
-        additionalProperties: false
-        required: [whole_work]
-        properties:
-          whole_work:
-            title: Whole work
-            description: Confirms that the point concerns the whole work, and no single passage or unit of the argument.
-            const: true
+      - {$ref: '#/$defs/part'}
+      - {$ref: '#/$defs/whole_work'}
+  part:
+    title: Part
+    type: object
+    additionalProperties: false
+    anyOf:
+      - required: [passage]
+      - required: [element]
+    properties:
+      passage:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+        title: Passage
+        description: The identifier of a passage declared by the source. Absent when no passage holds the point, such as a control missing for one claim.
+      element:
+        $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+        required: [id, unit]
+        title: Element
+        x-kind: target-reference
+        description: Select the claim or other unit under examination. For a claim, follow the reasoning that concludes it in the argument graph.
+        x-target-contract: ['logismos:claims@1', 'logismos:argument', 'logismos:argument-graph', 'logismos:derivation', 'logismos:derivation-detail', 'obelos:synopsis@1', 'obelos:approach@1', 'obelos:nomenclature@1']
+      premise:
+        $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+        required: [id, unit]
+        title: Premise
+        x-kind: target-reference
+        description: When the element is a graph reasoning, select the premise whose use in that reasoning is at issue.
+        x-target-contract: ['logismos:claims@1', 'logismos:argument', 'logismos:argument-graph', 'logismos:derivation', 'logismos:derivation-detail', 'logismos:evidence']
+    dependentRequired:
+      premise: [element]
+  whole_work:
+    title: Whole work
+    type: object
+    additionalProperties: false
+    required: [whole_work]
+    properties:
+      whole_work:
+        title: Whole work
+        description: Confirms that the point concerns the whole work, and no single passage or unit of the argument.
+        const: true
   criterion:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/$defs/criterion
   finding_list:

@@ -32,6 +32,10 @@ the source, it prints the label of the evaluator, such as Statement of novelty. 
 Whole work
 {%- elif "passage" in target -%}
 {{ passage(target.passage) }}
+{%- elif "claims" in target -%}
+{%- for claim in target.claims -%}
+{{ unit(claim) }}{% if not loop.last %}, {% endif %}
+{%- endfor -%}
 {%- else -%}
 {{ unit(target.element) }}
 {%- endif -%}

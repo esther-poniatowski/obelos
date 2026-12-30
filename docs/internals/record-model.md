@@ -116,7 +116,8 @@ A **finding** is a checked judgment on one target under one criterion:
 
 - **Identifier.**
 - **Title:** the subject of the finding in words, such as *Uncontrolled error at small network sizes*. A report prints the title as the label of the finding, followed by the location. The reasons explain the defect that the title names, and do not restate it. The identifier stays fixed when the title changes.
-- **Target:** a passage, an element, or both. A control missing for one claim has no passage, so its target is the claim alone. The target is the whole work when neither applies, such as missing code.
+- **Target:** a passage, one or more claims, an element or the whole work. A passage can accompany the claims or the element.
+- **Claims** (in `obelos:appraisal@2`): use one entry under `target.claims` for each claim that the judgment concerns. Each entry holds a `claim` address, such as `{id: argument.capacity.claims, unit: bound}`. A finding on the relation between two claims has one judgment and two entries.
 - **Element** (optional, inside the target): a named part of the synopsis, the approach or the nomenclature, or a claim, a reasoning, a support, a proof assumption or a step of the Logismos record that holds the argument of the authors. The link gives the record and the unit, such as `{id: argument.capacity, unit: support-mean-field}`.
 - **Premise** (optional, inside the target). When the element names a graph reasoning, this address selects a premise used in that reasoning. For example, `element: {id: argument.capacity, unit: bound}` and `premise: {id: argument.capacity, unit: independence}` locate the use of independence in the inference of the bound. A finding on independence itself cites that claim alone.
 - **Criterion** and **criterion status:** the status holds for this target alone, with the value `met`, `not-met` or `undecided`.
@@ -126,7 +127,7 @@ A **finding** is a checked judgment on one target under one criterion:
 
 A finding with the status `met` confirms its target, and a finding with the status `not-met` objects to it. No other field repeats this distinction. The target shows how far an objection extends. An objection to a step removes the support that depends on this step. An objection to a support states that this support does not establish its claim, whereas the other supports of the claim can still establish it. An objection to a claim states that the claim itself is false or too broad.
 
-The finding's element names a claim by its record and unit. The round selects the argument, and the argument names its claim set. The checker `obelos.support_links.finding_context` follows these links from the main appraisal to limit the choices of claims and reasonings to the selected arguments. It also supplies links to the reasonings that support the chosen claim. A missing graph produces a diagnostic at the element.
+The round selects the argument, and the argument names its claim set. The checker `obelos.support_links.finding_context` limits each claim selector to the claim sets of the selected arguments. Each entry links to the reasonings that support its claim. A missing graph produces a diagnostic at the affected reference.
 
 Register `finding_context` as an instance checker for `obelos:appraisal@2` in Ekphrasis 0.16.0 or later. The function `support_links` supplies links alone. Both read the folder of the open file by default. For a divided review, pass `review_root` as the absolute review folder or a collection path relative to an ancestor of the open file. For example, `peer-reviews` includes the graphs and parts under that folder.
 

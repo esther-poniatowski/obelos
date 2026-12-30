@@ -1,4 +1,4 @@
-"""Read-only links from a finding to the reasonings that support its claim."""
+"""Read-only links from a finding to the reasonings that support each target claim."""
 
 from pathlib import Path
 
@@ -73,65 +73,78 @@ def _finding_items(
     })
     for index, finding in enumerate(value.get("findings", [])):
         target = finding.get("target", {})
-        path = f"findings[{index}].target.element"
-        if restrict_choices and arguments and "element" in target:
-            contexts.append({
-                "kind": "context", "path": path, "label": "Claim sets",
-                "value": ", ".join(claim_sets),
-                "choice_scope": {"contracts": ["logismos:claims@1"], "records": claim_sets},
-            })
-            contexts.append({
-                "kind": "context", "path": path, "label": "Arguments",
-                "value": ", ".join(sorted(arguments)),
-                "choice_scope": {
-                    "contracts": ["logismos:argument-graph", "logismos:argument"],
-                    "records": sorted(arguments),
-                },
-            })
+        prefix = f"findings[{index}].target"
+        fields = []
+        if "element" in target:
+            fields.append((f"{prefix}.element", target["element"]))
+        for position, row in enumerate(target.get("claims", [])):
+            if isinstance(row, dict):
+                fields.append((f"{prefix}.claims[{position}].claim", row.get("claim")))
+        for path, claim in fields:
+            claim_row = "claims" in target
+            if restrict_choices and arguments:
+                contexts.append({
+                    "kind": "context", "path": path, "label": "Claim sets",
+                    "value": ", ".join(claim_sets),
+                    "choice_scope": {"contracts": ["logismos:claims@1"], "records": claim_sets},
+                })
+                if not claim_row:
+                    contexts.append({
+                        "kind": "context", "path": path, "label": "Arguments",
+                        "value": ", ".join(sorted(arguments)),
+                        "choice_scope": {
+                            "contracts": ["logismos:argument-graph", "logismos:argument"],
+                            "records": sorted(arguments),
+                        },
+                    })
+                if missing:
+                    contexts.append({
+                        "path": path, "severity": "error",
+                        "message": f"Missing argument graph selected by the round: {', '.join(missing)}.",
+                    })
+                    continue
+            if not isinstance(claim, dict) or not claim.get("id") or not claim.get("unit"):
+                continue
+            source = graph.records.get(claim["id"])
+            if source is None:
+                continue
+            if (restrict_choices and arguments and contract_of(source).split("@")[0]
+                    in {"logismos:argument-graph", "logismos:argument"} and claim["id"] not in arguments):
+                contexts.append({
+                    "path": path, "severity": "error",
+                    "message": f"The round does not select the argument {claim['id']}.",
+                })
+                continue
+            if contract_of(source) != "logismos:claims@1":
+                continue
+            if restrict_choices and arguments and claim["id"] not in claim_sets:
+                contexts.append({
+                    "path": path, "severity": "error",
+                    "message": f"The selected argument does not use the claim set {claim['id']}.",
+                })
+                continue
+            if not any(row.get("id") == claim["unit"] for row in source.get("claims", [])):
+                if claim_row:
+                    contexts.append({
+                        "path": path, "severity": "error",
+                        "message": f"Unknown claim {claim['unit']} in {claim['id']}.",
+                    })
+                continue
             if missing:
                 contexts.append({
                     "path": path, "severity": "error",
                     "message": f"Missing argument graph selected by the round: {', '.join(missing)}.",
                 })
                 continue
-        claim = target.get("element")
-        if not isinstance(claim, dict) or not claim.get("id") or not claim.get("unit"):
-            continue
-        source = graph.records.get(claim["id"])
-        if source is None:
-            continue
-        if (restrict_choices and arguments and contract_of(source).split("@")[0]
-                in {"logismos:argument-graph", "logismos:argument"} and claim["id"] not in arguments):
-            contexts.append({
-                "path": path, "severity": "error",
-                "message": f"The round does not select the argument {claim['id']}.",
-            })
-            continue
-        if contract_of(source) != "logismos:claims@1":
-            continue
-        if restrict_choices and arguments and claim["id"] not in claim_sets:
-            contexts.append({
-                "path": path, "severity": "error",
-                "message": f"The selected argument does not use the claim set {claim['id']}.",
-            })
-            continue
-        if not any(row.get("id") == claim["unit"] for row in source.get("claims", [])):
-            continue
-        if missing:
-            contexts.append({
-                "path": path, "severity": "error",
-                "message": f"Missing argument graph selected by the round: {', '.join(missing)}.",
-            })
-            continue
-        for argument, reasoning in graph.supporting_reasonings(claim, value, require_round=True):
-            label = reasoning["id"]
-            if "method" in reasoning:
-                label += " · " + reasoning["method"]
-            contexts.append({
-                "kind": "context",
-                "path": path,
-                "label": "Supporting reasonings",
-                "value": label,
-                "target": {"id": argument["id"], "unit": reasoning["id"]},
-            })
+            for argument, reasoning in graph.supporting_reasonings(claim, value, require_round=True):
+                label = reasoning["id"]
+                if "method" in reasoning:
+                    label += " · " + reasoning["method"]
+                contexts.append({
+                    "kind": "context",
+                    "path": path,
+                    "label": "Supporting reasonings",
+                    "value": label,
+                    "target": {"id": argument["id"], "unit": reasoning["id"]},
+                })
     return contexts

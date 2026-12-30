@@ -173,6 +173,8 @@ class _Resolver:
         resolved: Record = {}
         if "passage" in target:
             resolved["passage"] = self.passage(source, target["passage"])
+        if "claims" in target:
+            resolved["claims"] = [self.unit(row["claim"]) for row in target["claims"]]
         for key in ("element", "premise"):
             if key in target:
                 resolved[key] = self.unit(target[key])
@@ -415,6 +417,8 @@ def _part_kind(resolver: _Resolver, source: Record, target: Record) -> str | Non
     element in the record that declares it, such as terms. None for the whole work."""
     if "passage" in target:
         return str(resolver.passage(source, target["passage"])["type"])
+    if "claims" in target:
+        return "claims"
     if "element" in target:
         declared = _declaration(resolver.graph, target["element"])
         if declared is not None:

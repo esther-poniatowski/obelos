@@ -431,11 +431,20 @@ $defs:
         anyOf:
           - required: [passage]
           - required: [element]
+          - required: [claims]
+        not: {required: [element, claims]}
         dependentRequired:
           premise: [element]
         properties:
           passage:
             $ref: '#/$defs/passage'
+          claims:
+            title: Claims
+            description: The claims that the finding examines, in the order of the appraisal.
+            type: array
+            minItems: 1
+            uniqueItems: true
+            items: {$ref: '#/$defs/unit'}
           element:
             $ref: '#/$defs/unit'
             title: Element

@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- A finding in `obelos:appraisal@2` can target one or more claims under `target.claims`. Each entry links to its supporting reasonings in the arguments selected by the round.
+
 - Package scaffold with a diagnostics command, and the record model.
 - Schemas of the source, the synopsis, the approach, the nomenclature, the criteria set, the mandate and the appraisal.
 - Schemas of the peer-review records: the venue, the assignment and the round.

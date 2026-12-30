@@ -187,6 +187,49 @@ def split_review() -> Situation:
     return situation
 
 
+def test_claim_list_tracks_each_support_after_removal(tmp_path: Path) -> None:
+    situation = split_review()
+    app = situation["appraisal.proof"]
+    graph = situation["argument.proof"]
+    round_ = situation["round.proof"]
+    round_["documents"] = [{"sections": [{"argument": {"id": graph["id"]}}]}]
+    graph["reasonings"].append({
+        "id": "observation", "relation": "supports", "method": "empirical",
+        "conclusion": {"id": "claims.proof", "unit": "data"},
+    })
+    target = app["findings"][0]["target"] = {
+        "claims": [{"claim": {"id": "claims.proof", "unit": "result"}}]
+    }
+    for record in (round_, graph, situation["claims.proof"]):
+        (tmp_path / f"{record['id']}.yml").write_text(yaml.safe_dump(record))
+
+    def links_by_row() -> dict[str, str]:
+        contexts = finding_context(app, file=str(tmp_path / "appraisal.yml"))
+        return {item["path"]: item["target"]["unit"] for item in contexts if "target" in item}
+
+    first = "findings[0].target.claims[0].claim"
+    second = "findings[0].target.claims[1].claim"
+    assert links_by_row() == {first: "estimate"}
+    target["claims"].append({"claim": {"id": "claims.proof", "unit": "data"}})
+    assert links_by_row() == {first: "estimate", second: "observation"}
+    target["claims"].pop(0)
+    assert links_by_row() == {first: "observation"}
+
+
+def test_claim_list_requires_distinct_claims_and_checks_each_address() -> None:
+    situation = split_review()
+    finding = situation["appraisal.proof"]["findings"][0]
+    row = {"claim": finding["target"]["element"]}
+    finding["target"] = {"claims": [row]}
+    assert not check(situation.values()).defects
+    finding["target"]["claims"].append(deepcopy(row))
+    assert any(d.rule == "schema" for d in check(situation.values()).defects)
+    finding["target"]["claims"][1]["claim"]["unit"] = "missing"
+    assert any(d.rule == "reference" for d in check(situation.values()).defects)
+    finding["target"]["claims"].clear()
+    assert any(d.rule == "schema" for d in check(situation.values()).defects)
+
+
 def test_finding_on_separate_claim_uses_only_its_positive_support() -> None:
     situation = split_review()
     criterion = situation["criteria.proof"]["criteria"][0]["object"]

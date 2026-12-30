@@ -49,6 +49,23 @@ def test_each_uploaded_document_is_valid(situation: dict[str, Record]) -> None:
     assert not errors("report-document", yaml.safe_load(dump(documents[0])))
 
 
+def test_report_resolves_each_claim_in_a_finding(situation: dict[str, Record]) -> None:
+    document = _documents(situation)[0]
+    point = _findings(_section(document, "remaining-issues"))[0]["point"]
+    appraisal = situation[point["id"]]
+    finding = next(f for f in appraisal["findings"] if f["id"] == point["unit"])
+    addresses = [{"id": "claims.review", "unit": unit} for unit in ("first", "second")]
+    situation["claims.review"] = {
+        "_schema": "logismos:claims@1", "id": "claims.review",
+        "claims": [{"id": a["unit"], "statement": a["unit"]} for a in addresses],
+    }
+    finding["target"] = {"claims": [{"claim": a} for a in addresses]}
+    document = _documents(situation)[0]
+    target = _findings(_section(document, "remaining-issues"))[0]["target"]
+    assert [claim["address"] for claim in target["claims"]] == addresses
+    assert not errors("report-document", document)
+
+
 def test_round_without_documents_gives_none(situation: dict[str, Record]) -> None:
     graph = RecordGraph(situation.values())
     first = situation["round.pooling.first"]

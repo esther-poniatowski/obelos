@@ -137,6 +137,8 @@ def _argument_target_defects(graph: RecordGraph, record: Record) -> Defects:
     """Check the kind required by a claim citation or a premise-specific appraisal target."""
     claims = [entry["claim"] for entry in record.get("main_claims", []) if "claim" in entry]
     for finding in record.get("findings", []):
+        for row in finding["target"].get("claims", []):
+            claims.append(row["claim"])
         for target in finding.get("consequence", {}).get("weakened", []):
             if "element" in target:
                 claims.append(target["element"])
@@ -362,9 +364,13 @@ def _file(graph: RecordGraph, file: Record) -> Defects:
         if finding["criterion"] not in selected:
             text = f"the mandate does not select {finding["criterion"]}"
             yield Defect("criterion", file["id"], text)
-        elif (element := finding["target"].get("element")) is not None:
+        else:
+            target = finding["target"]
+            elements = [row["claim"] for row in target.get("claims", [])]
+            if "element" in target:
+                elements.append(target["element"])
             required = selected[finding["criterion"]]["object"].get("support_types")
-            if required:
+            for element in elements if required else ():
                 actual = _support_types(graph, main, element)
                 if actual and actual.isdisjoint(required):
                     text = (
