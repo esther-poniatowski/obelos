@@ -1,6 +1,6 @@
 # ADR 0006: Report Documents and Overview
 
-**Status**: Accepted by the researcher on 2026-12-24, and implemented within version 1 of the formats, which no consumer holds a record of. The decision extends [ADR 0003](0003-peer-review-records.md) and keeps its severity. On 2026-12-29, after the comparison with the [vocabulary of peer review](../references/peer-review-vocabulary.md), the sending of the report became `completion`, the sections gained the contents `strengths` and `questions`, and the documents of the venue take the types of Crossref and JATS4R.
+**Status**: Accepted by the researcher on 2026-12-24, and implemented within version 1 of the formats, which no consumer holds a record of. The decision extends [ADR 0003](0003-peer-review-records.md) and keeps its severity. On 2026-12-29, after the comparison with the [vocabulary of peer review](../references/peer-review-vocabulary.md), the sending of the report became `completion`, the sections gained the contents `strengths` and `questions`, and the documents of the venue take the types of Crossref and JATS4R. On 2026-12-30, the implication "Writing the documents" followed the reader of YAML records that Metaplasmos added.
 
 ---
 
@@ -96,6 +96,6 @@ An optional addition with references suggests literature. A role for optional ch
 
 ## Implications
 
-- **Writing the documents**: no command yet writes a document from the records. [Metaplasmos](https://github.com/esther-poniatowski/metaplasmos), the converter that typesets them, writes LaTeX and Markdown from a shared document model, but reads no structured record. The owner of the records must turn them into Markdown or into that model.
+- **Writing the documents**: no command yet writes a document from the records. [Metaplasmos](https://github.com/esther-poniatowski/metaplasmos), the converter that typesets them, reads a YAML record through a template under the contract `metaplasmos:record-template@1`, as its [decision on the reader of YAML records](https://github.com/esther-poniatowski/metaplasmos/blob/aeb52e9/docs/adr/0003-records-reader.md) states. Therefore, Obelos must first write a resolved record. That record holds the derived values of a round: the severity of each finding, and the selected and grouped findings of each section.
 - **Grouping by concern**: the grouping is defined, but no command computes it before the documents are written.
 - **Argument section**: a section presents a record `logismos:argument`. The format that holds a reconstructed argument, `argument` or `argument-graph`, awaits the answer of Logismos.
