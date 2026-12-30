@@ -53,7 +53,7 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-obelos = ["data/schemas/*.yml", "data/criteria/*.yml"]
+obelos = ["data/schemas/*.yml", "data/criteria/*.yml", "data/report-document/*.yml"]
 
 # --- CLI Entry Points -----------------------------------------------------------------------------
 

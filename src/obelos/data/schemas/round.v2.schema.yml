@@ -143,6 +143,17 @@ properties:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
           title: Title
           description: The title printed on the document.
+        reference_patterns:
+          title: Reference patterns
+          description: The pattern of the printed reference of each open finding, by severity, in which {n} stands for the rank of the finding among the findings of that severity in the document. A severity absent here keeps the pattern that Obelos ships in data/report-document/reference-patterns.yml.
+          type: object
+          additionalProperties: false
+          minProperties: 1
+          properties:
+            critical: {$ref: '#/$defs/reference_pattern'}
+            major: {$ref: '#/$defs/reference_pattern'}
+            minor: {$ref: '#/$defs/reference_pattern'}
+            none: {$ref: '#/$defs/reference_pattern'}
         sections:
           title: Sections
           description: The sections of the document, in their order. Each section selects its content and groups it on its own.
@@ -263,6 +274,11 @@ properties:
   completion:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/round.v1.schema.yml#/properties/completion
 $defs:
+  reference_pattern:
+    title: Reference pattern
+    description: The printed reference of a finding, in which {n} stands for its rank, such as M{n}.
+    type: string
+    pattern: '\{n\}'
   section:
     title: Section
     description: A section of a document of the report, with the content that it selects and the grouping of that content.

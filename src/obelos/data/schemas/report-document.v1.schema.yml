@@ -1,0 +1,456 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/report-document.v1.schema.yml
+title: Report document
+description: Holds one document of the report of a round with every value that Obelos derives for it, so that a template typesets the document from this record alone. A command of Obelos writes the record from the records of the round, and no person edits it. Each text field holds Markdown.
+type: object
+additionalProperties: false
+required: [_schema, round, document, title, readers, defects, sections]
+properties:
+  _schema:
+    const: obelos:report-document@1
+  round:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: Round
+    description: The round whose report holds the document.
+    x-target-contract: ['obelos:round@1', 'obelos:round@2']
+  document:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+    title: Document
+    description: The identifier of the document in the round.
+  title:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+    title: Title
+    description: The title printed on the document.
+  readers:
+    title: Readers
+    description: The persons who read the field of the report form that uploads the document.
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items:
+      $ref: https://github.com/esther-poniatowski/obelos/schemas/venue.v1.schema.yml#/properties/report_form/items/properties/readers/items/properties/reader
+  defects:
+    title: Defects
+    description: The violations of the rules of Obelos that the records of the round held when the command wrote the document. Empty when the records break no rule.
+    type: array
+    items:
+      title: Defect
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Code
+          description: The class of the violation, as the command obelos check names it, such as report.
+        message:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Message
+          description: The violation, as the command obelos check states it.
+  sections:
+    title: Sections
+    description: The sections of the document, in their order.
+    type: array
+    minItems: 1
+    items:
+      $ref: '#/$defs/section'
+$defs:
+  section:
+    title: Section
+    description: A section of the document, with the content that the round selects for it, already selected, ordered and grouped.
+    type: object
+    additionalProperties: false
+    required: [id, content]
+    allOf:
+      - if: {properties: {content: {const: text}}}
+        then: {required: [text]}
+      - if: {properties: {content: {const: overview}}}
+        then: {required: [entries]}
+        else: {properties: {entries: false}}
+      - if: {properties: {content: {const: strengths}}}
+        then: {required: [findings]}
+        else: {properties: {findings: false}}
+      - if: {properties: {content: {const: questions}}}
+        then: {required: [questions]}
+        else: {properties: {questions: false}}
+      - if: {properties: {content: {const: findings}}}
+        then: {required: [groups]}
+        else: {properties: {groups: false}}
+      - if: {properties: {content: {enum: [additions, literature]}}}
+        then: {required: [changes]}
+        else: {properties: {changes: false}}
+      - if: {properties: {content: {const: argument}}}
+        then: {required: [argument]}
+        else: {properties: {argument: false}}
+    properties:
+      id:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+        title: Identifier
+        description: The identifier of the section in the round.
+      title:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        title: Title
+        description: The heading of the section. Absent for a section without heading.
+      content:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/round.v1.schema.yml#/$defs/section/properties/content
+      text:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Text
+        description: The text written for the section in the round, printed before its content.
+      entries:
+        title: Entries
+        description: The entries of the overview, in the order of the appraisal.
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/overview_entry'
+      findings:
+        title: Findings
+        description: The findings met, in the order of the appraisal.
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/finding'
+      questions:
+        title: Questions
+        description: The open questions whose answer the evaluator expects from the authors.
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/question'
+      groups:
+        title: Groups
+        description: The findings that the section selects, in their groups and in their order. A section without grouping holds one group without a basis.
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/group'
+      changes:
+        title: Changes
+        description: The changes that the section presents, in the order of the round.
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/change'
+      argument:
+        $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+        required: [id]
+        title: Argument
+        description: The Logismos record whose argument the section presents.
+  group:
+    title: Group
+    description: The findings that share one basis of grouping. At most one basis is present, and none in a section without grouping.
+    type: object
+    additionalProperties: false
+    required: [findings]
+    maxProperties: 2
+    properties:
+      theme:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        title: Theme
+        description: The title of the theme that the round names, for a section grouped by themes.
+      claim:
+        $ref: '#/$defs/unit'
+        title: Claim
+        description: The claim that the findings weaken, for a section grouped by concern.
+      part_kind:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+        title: Part kind
+        description: The kind of part that the targets of the findings name, such as a term or a symbol, for the findings of a section grouped by concern that weaken no claim.
+      findings:
+        title: Findings
+        description: The findings of the group, in their order.
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/finding'
+  finding:
+    title: Finding
+    description: A finding of the appraisal, with its severity, its reasons and the changes that cite it.
+    type: object
+    additionalProperties: false
+    required: [point, criterion, criterion_status, target, reasons, changes]
+    if: {properties: {criterion_status: {const: met}}}
+    then: {properties: {reference: false, severity: false, consequence: false}}
+    else: {required: [reference, severity]}
+    properties:
+      point:
+        $ref: '#/$defs/point'
+      reference:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        title: Reference
+        description: The printed reference of the finding in the document, from the pattern of its severity, such as M2. Absent for a finding met.
+      severity:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/round.v1.schema.yml#/$defs/section/properties/severities/items
+        title: Severity
+        description: The severity of the finding, as the changes of the round and the critical flaws fix it. Absent for a finding met.
+      criterion:
+        title: Criterion
+        description: The criterion of the mandate that the finding applies.
+        type: object
+        additionalProperties: false
+        required: [id, condition]
+        properties:
+          id:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+            title: Identifier
+            description: The identifier of the criterion in its criteria set.
+          condition:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+            title: Condition
+            description: The sentence that is true of a work that satisfies the criterion.
+      criterion_status:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/properties/findings/items/properties/criterion_status
+      target:
+        $ref: '#/$defs/target'
+      reasons:
+        title: Reasons
+        description: The justification of the status, in the order of the appraisal.
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/reason'
+      weighing:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Weighing
+        description: Why the status follows despite the opposite reasons.
+      consequence:
+        title: Consequence
+        description: The effect of the finding on the claims and on the decision.
+        type: object
+        additionalProperties: false
+        required: [statement]
+        properties:
+          statement:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+            title: Statement
+            description: The effect on the claims and on the decision.
+          weakened:
+            title: Weakened
+            description: The claims and the contributions that the finding weakens.
+            type: array
+            minItems: 1
+            items:
+              $ref: '#/$defs/unit'
+      changes:
+        title: Changes
+        description: The changes of the round that cite the finding, in the order of the round. Empty when no change cites it.
+        type: array
+        items:
+          $ref: '#/$defs/change'
+  overview_entry:
+    title: Overview entry
+    description: The judgment of the evaluator on one main claim, one contribution or the whole work.
+    type: object
+    additionalProperties: false
+    required: [id, target, statement, findings]
+    properties:
+      id:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+        title: Identifier
+        description: The identifier of the entry in the appraisal.
+      target:
+        $ref: '#/$defs/target'
+      statement:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Statement
+        description: What holds and what fails for the target, in the words of the evaluator.
+      findings:
+        title: Findings
+        description: The key findings for the target, each with its reference in this document. A finding that no section of the document presents has no reference.
+        type: array
+        items:
+          title: Cited finding
+          type: object
+          additionalProperties: false
+          required: [point]
+          properties:
+            point:
+              $ref: '#/$defs/point'
+            reference:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+              title: Reference
+              description: The printed reference of the finding in this document.
+  question:
+    title: Question
+    description: An open question of the appraisal addressed to the authors.
+    type: object
+    additionalProperties: false
+    required: [point, target, question]
+    properties:
+      point:
+        $ref: '#/$defs/point'
+      target:
+        $ref: '#/$defs/target'
+      question:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Question
+        description: The text of the question.
+  change:
+    title: Change
+    description: A change that the round asks of the authors, or an optional addition.
+    type: object
+    additionalProperties: false
+    required: [id, change]
+    properties:
+      id:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+        title: Identifier
+        description: The identifier of the change in the round.
+      change:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Change
+        description: The change asked of the authors.
+      role:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/round.v1.schema.yml#/properties/changes/items/properties/role
+        description: The weight of the change in the advice of the evaluator. Absent for an optional addition.
+      target:
+        $ref: '#/$defs/target'
+      benefit:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Benefit
+        description: The improvement that an optional addition would bring.
+      references:
+        title: References
+        description: The works that the change asks the authors to cite or to discuss.
+        type: array
+        minItems: 1
+        items:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+  reason:
+    title: Reason
+    description: A reason of a finding, with its evidence.
+    type: object
+    additionalProperties: false
+    required: [stance, statement, evidence]
+    properties:
+      stance:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/$defs/reason/properties/stance
+      statement:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        title: Statement
+        description: The reason in one sentence.
+      evidence:
+        title: Evidence
+        description: The facts on which the statement rests, each passage of the source given with its labels.
+        type: array
+        minItems: 1
+        items:
+          oneOf:
+            - title: Passage
+              type: object
+              additionalProperties: false
+              required: [passage]
+              properties:
+                passage:
+                  $ref: '#/$defs/passage'
+            - title: Other work
+              type: object
+              additionalProperties: false
+              required: [work]
+              properties:
+                work:
+                  $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/$defs/evidence_list/items/oneOf/1/properties/work
+            - title: Own check
+              type: object
+              additionalProperties: false
+              required: [check]
+              properties:
+                check:
+                  $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+                  title: Check
+                  description: The calculation, the simulation or the comparison made by the evaluator, with its result.
+            - title: Author reply
+              type: object
+              additionalProperties: false
+              required: [reply]
+              properties:
+                reply:
+                  $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/$defs/evidence_list/items/oneOf/3/properties/reply
+      reasoning:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Reasoning
+        description: The detailed explanation from the evidence to the statement.
+      argument:
+        $ref: '#/$defs/unit'
+        title: Argument
+        description: The Logismos record that develops the reasoning.
+  target:
+    title: Target
+    description: The passage concerned, the unit of the argument concerned, or both, each given with its labels. The whole work is the target when neither applies.
+    oneOf:
+      - title: Part
+        type: object
+        additionalProperties: false
+        anyOf:
+          - required: [passage]
+          - required: [element]
+        dependentRequired:
+          premise: [element]
+        properties:
+          passage:
+            $ref: '#/$defs/passage'
+          element:
+            $ref: '#/$defs/unit'
+            title: Element
+            description: The claim or the other unit under examination.
+          premise:
+            $ref: '#/$defs/unit'
+            title: Premise
+            description: The premise whose use in the reasoning of the element is at issue.
+      - title: Whole work
+        type: object
+        additionalProperties: false
+        required: [whole_work]
+        properties:
+          whole_work:
+            title: Whole work
+            description: Confirms that the point concerns the whole work.
+            const: true
+  passage:
+    title: Passage
+    description: A passage of the source, with the label that the evaluator gives to it and the label that the source gives to it.
+    type: object
+    additionalProperties: false
+    required: [id, type]
+    properties:
+      id:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+        title: Identifier
+        description: The label that the evaluator gives to the passage.
+      type:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+        title: Type
+        description: The kind of element, as the source record declares it.
+      source_label:
+        title: Source label
+        description: The label that the source gives to the passage, copied exactly.
+        type: string
+        minLength: 1
+      container:
+        $ref: '#/$defs/passage'
+        title: Container
+        description: The passage that encloses the element, when the source label does not locate it.
+  unit:
+    title: Unit
+    description: A unit of another record, such as a claim of the argument, with its printed label when the command reads that record.
+    type: object
+    additionalProperties: false
+    required: [address]
+    properties:
+      address:
+        $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+        title: Address
+        description: The logical target of the unit.
+      label:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        title: Label
+        description: The label that the record of the unit gives to it. Absent when the command cannot read that record.
+  point:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    title: Point
+    description: The appraisal file that holds the finding or the question, and the point in that file.
+    x-target-contract: ['obelos:appraisal@1', 'obelos:appraisal@2']

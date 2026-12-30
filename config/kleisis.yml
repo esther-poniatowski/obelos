@@ -14,6 +14,7 @@ exports:
   - obelos:criteria-set@1
   - obelos:mandate@1
   - obelos:nomenclature@1
+  - obelos:report-document@1
   - obelos:round@1
   - obelos:round@2
   - obelos:source@1

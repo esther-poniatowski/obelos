@@ -1,0 +1,163 @@
+# Resolved record of one document of an invented report, written by hand for the tests of the
+# schema. It exercises each content of a section and each basis of grouping. Every content is
+# invented.
+_schema: obelos:report-document@1
+round: {id: round.pooling.first}
+document: assessment
+title: Assessment
+readers: [authors, editors]
+defects:
+  - code: report
+    message: the question unequal-population-sizes is neither shown nor omitted
+sections:
+  - id: summary
+    title: Summary
+    content: text
+    text: The manuscript derives the capacity of a pooled population under *correlated* noise.
+  - id: overview
+    title: Overview
+    content: overview
+    entries:
+      - id: main-claim
+        target:
+          element:
+            address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
+            label: Pooling saturates under correlated noise
+        statement: The saturation holds for equal correlations, but the general claim does not follow.
+        findings:
+          - point: {id: appraisal.pooling-of-correlated-noise, unit: general-claim-unsupported}
+            reference: M1
+  - id: strengths
+    title: Strengths
+    content: strengths
+    findings:
+      - point: {id: appraisal.pooling-of-correlated-noise, unit: derivation-is-correct}
+        criterion: {id: correct-derivation, condition: Each step of the derivation follows from the previous one.}
+        criterion_status: met
+        target:
+          passage: {id: capacity-derivation, type: section, source_label: Section 3}
+        reasons:
+          - stance: for
+            statement: Each step of the derivation checks.
+            evidence:
+              - check: The evaluator repeated the derivation of $I_N$ and found the same limit.
+        changes: []
+  - id: questions
+    title: Questions
+    content: questions
+    questions:
+      - point: {id: appraisal.pooling-of-correlated-noise, unit: size-of-the-populations}
+        target: {whole_work: true}
+        question: Which population sizes do the simulations use?
+  - id: major-issues
+    title: Major issues
+    content: findings
+    groups:
+      - claim:
+          address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
+        findings:
+          - point: {id: appraisal.pooling-of-correlated-noise, unit: general-claim-unsupported}
+            reference: M1
+            severity: major
+            criterion: {id: claims-follow, condition: Each claim follows from its supports.}
+            criterion_status: not-met
+            target:
+              passage:
+                id: saturation-theorem
+                type: theorem
+                source_label: Theorem 2
+                container: {id: capacity-derivation, type: section, source_label: Section 3}
+              element:
+                address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
+            reasons:
+              - stance: against
+                statement: The proof assumes equal correlations.
+                evidence:
+                  - passage: {id: saturation-theorem, type: theorem, source_label: Theorem 2}
+                  - work: {citation: invented2020, location: Theorem 1}
+                reasoning: The bound uses the eigenvalues of a matrix with equal off-diagonal terms.
+            consequence:
+              statement: The main claim holds only for equal correlations.
+              weakened:
+                - address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
+            changes:
+              - id: restrict-claim
+                change: Restrict the claim to equal correlations, or prove the general case.
+                role: blocking
+  - id: minor-issues
+    title: Minor issues
+    content: findings
+    groups:
+      - part_kind: symbol
+        findings:
+          - point: {id: appraisal.pooling-of-correlated-noise, unit: symbol-defined-twice}
+            reference: m1
+            severity: minor
+            criterion: {id: notation-consistent, condition: Each symbol has one meaning.}
+            criterion_status: not-met
+            target:
+              passage: {id: notation-table, type: table, source_label: Table 1}
+            reasons:
+              - stance: against
+                statement: The symbol $N$ names both the population size and the noise.
+                evidence:
+                  - passage: {id: notation-table, type: table, source_label: Table 1}
+            changes:
+              - id: rename-noise
+                change: Name the noise by another symbol.
+                role: non-blocking
+  - id: ungrouped
+    content: findings
+    groups:
+      - findings:
+          - point: {id: appraisal.pooling-of-correlated-noise, unit: figure-axis-unlabeled}
+            reference: m2
+            severity: minor
+            criterion: {id: figures-readable, condition: Each figure states its axes.}
+            criterion_status: not-met
+            target:
+              passage: {id: capacity-figure, type: figure, source_label: Fig. 2}
+            reasons:
+              - stance: against
+                statement: The vertical axis has no label.
+                evidence:
+                  - passage: {id: capacity-figure, type: figure, source_label: Fig. 2}
+            changes: []
+  - id: themes
+    title: By theme
+    content: findings
+    groups:
+      - theme: Presentation
+        findings:
+          - point: {id: appraisal.pooling-of-correlated-noise, unit: figure-axis-unlabeled}
+            reference: m2
+            severity: minor
+            criterion: {id: figures-readable, condition: Each figure states its axes.}
+            criterion_status: not-met
+            target:
+              passage: {id: capacity-figure, type: figure, source_label: Fig. 2}
+            reasons:
+              - stance: against
+                statement: The vertical axis has no label.
+                evidence:
+                  - passage: {id: capacity-figure, type: figure, source_label: Fig. 2}
+            changes: []
+  - id: additions
+    title: Optional additions
+    content: additions
+    changes:
+      - id: show-larger-populations
+        change: Show the capacity for larger populations.
+        target: {whole_work: true}
+        benefit: The saturation would become visible.
+  - id: literature
+    title: Suggested literature
+    content: literature
+    changes:
+      - id: cite-earlier-bound
+        change: Discuss the earlier bound on pooled capacity.
+        references: [invented2020]
+  - id: argument
+    title: Reconstructed argument
+    content: argument
+    argument: {id: argument.pooling-of-correlated-noise}
