@@ -115,7 +115,7 @@ criteria:
     test: Look for held-out data or a cross-validation, and compare the predictions of the model with those data.
     origin: "[model comparison](https://doi.org/10.7554/eLife.49547)"
   - id: fitted-model-reproduces-the-effects
-    condition: Simulations with the fitted parameters reproduce each effect analysed in the data.
+    condition: Simulations with the fitted parameters reproduce each effect analyzed in the data.
     object: {unit: claim, support_types: [explanatory]}
-    test: Compare the simulations run with the fitted parameters with each effect analysed in the data.
+    test: Compare the simulations run with the fitted parameters with each effect analyzed in the data.
     origin: "[model validation](https://doi.org/10.7554/eLife.49547)"

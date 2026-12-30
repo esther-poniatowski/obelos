@@ -23,7 +23,7 @@ Records the evaluation of scholarly works, from located findings to a decision.
 
 Obelos serves researchers who evaluate the work of other authors. The two main uses are the peer review of a submission and the assessment of published studies. Both evaluations follow the same course: the researcher reads a work under stated criteria, records findings on precise passages, and reaches a decision.
 
-The tool is named after the *obelos*, the sign by which the Homeric scholars of Alexandria marked a doubtful passage. The records of Obelos also hold favourable findings.
+The tool is named after the *obelos*, the sign by which the Homeric scholars of Alexandria marked a doubtful passage. The records of Obelos also hold favorable findings.
 
 > [!NOTE]
 > The repository holds the [record model](docs/internals/record-model.md) and the [record schemas](src/obelos/data/schemas/) of an evaluation and of a peer review. The command `obelos check` validates these records.
