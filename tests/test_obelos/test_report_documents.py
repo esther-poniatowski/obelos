@@ -1,0 +1,198 @@
+"""Tests of the resolved documents of a report, and of the command that writes them."""
+
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+import yaml
+from typer.testing import CliRunner
+
+from obelos.cli import app
+from obelos.peer_review.report_document import (
+    UnresolvedValue,
+    dump,
+    report_documents,
+    shipped_patterns,
+)
+from obelos.record_graph import RecordGraph
+from obelos.records import Defect, Record
+
+from .record_files import load_situation
+from .schema_validation import errors
+
+ROUND = "round.pooling.second"
+runner = CliRunner()
+
+
+def _documents(situation: dict[str, Record]) -> list[Record]:
+    graph = RecordGraph(situation.values())
+    return report_documents(graph, situation[ROUND], [], shipped_patterns())
+
+
+def _section(document: Record, name: str) -> Record:
+    return next(section for section in document["sections"] if section["id"] == name)
+
+
+def _findings(section: Record) -> list[Record]:
+    return [finding for group in section["groups"] for finding in group["findings"]]
+
+
+@pytest.fixture(name="situation")
+def fixture_situation() -> dict[str, Record]:
+    return deepcopy(load_situation("journal"))
+
+
+def test_each_uploaded_document_is_valid(situation: dict[str, Record]) -> None:
+    documents = _documents(situation)
+    assert [document["document"] for document in documents] == ["assessment"]
+    assert not errors("report-document", documents[0])
+    assert not errors("report-document", yaml.safe_load(dump(documents[0])))
+
+
+def test_round_without_documents_gives_none(situation: dict[str, Record]) -> None:
+    graph = RecordGraph(situation.values())
+    first = situation["round.pooling.first"]
+    assert not report_documents(graph, first, [], shipped_patterns())
+
+
+def test_readers_are_those_of_the_uploading_field(situation: dict[str, Record]) -> None:
+    assert _documents(situation)[0]["readers"] == ["authors", "editors"]
+
+
+def test_references_follow_the_order_of_appearance(situation: dict[str, Record]) -> None:
+    document = _documents(situation)[0]
+    issues = _findings(_section(document, "remaining-issues"))
+    assert [(f["point"]["unit"], f["reference"]) for f in issues] == [
+        ("earlier-results-on-pooling", "m1"),
+        ("abstract-keeps-the-general-claim", "m2"),
+    ]
+    cited = [f for e in _section(document, "overview")["entries"] for f in e["findings"]]
+    assert [f.get("reference") for f in cited] == [None, "m2", "m1"]
+
+
+def test_document_overrides_a_reference_pattern(situation: dict[str, Record]) -> None:
+    situation[ROUND]["documents"][0]["reference_patterns"] = {"minor": "Minor issue {n}"}
+    issues = _findings(_section(_documents(situation)[0], "remaining-issues"))
+    assert [f["reference"] for f in issues] == ["Minor issue 1", "Minor issue 2"]
+
+
+def test_passages_follow_the_source_of_each_finding(situation: dict[str, Record]) -> None:
+    document = _documents(situation)[0]
+    earlier = _findings(_section(document, "remaining-issues"))[0]
+    # The first appraisal evaluates the submitted manuscript, whose passage has a container.
+    assert earlier["target"]["passage"]["container"]["id"] == "introduction"
+    change = _section(document, "suggested-literature")["changes"][0]
+    # The round evaluates the revised manuscript, whose passage has none.
+    assert "container" not in change["target"]["passage"]
+
+
+def test_grouping_by_concern(situation: dict[str, Record]) -> None:
+    section = situation[ROUND]["documents"][0]["sections"][1]
+    section["grouping"] = "concern"
+    del section["themes"]
+    document = _documents(situation)[0]
+    assert not errors("report-document", document)
+    groups = _section(document, "remaining-issues")["groups"]
+    claim = {
+        "element": {
+            "address": {
+                "id": "synopsis.pooling-of-correlated-noise.submitted",
+                "unit": "effect-of-pooling",
+            }
+        }
+    }
+    assert [{k: v for k, v in g.items() if k != "findings"} for g in groups] == [
+        {"claim": claim},
+        {"part_kind": "section"},
+    ]
+
+
+def test_critical_finding_carries_the_reason_against_any_change(
+    situation: dict[str, Record],
+) -> None:
+    round_ = situation[ROUND]
+    finding = {"id": "appraisal.pooling.revised", "unit": "abstract-keeps-the-general-claim"}
+    round_["changes"] = [c for c in round_["changes"] if c["id"] != "correct-abstract"]
+    round_["critical_flaws"] = [{"finding": finding, "argument": "No revision restores it."}]
+    document = _documents(situation)[0]
+    assert not errors("report-document", document)
+    abstract = _findings(_section(document, "remaining-issues"))[1]
+    assert abstract["severity"] == "critical"
+    assert abstract["reference"] == "C1"
+    assert abstract["no_change_reason"] == "No revision restores it."
+
+
+def test_undeclared_passage_is_reported(situation: dict[str, Record]) -> None:
+    situation["appraisal.pooling.revised"]["findings"][1]["target"] = {"passage": "missing"}
+    with pytest.raises(UnresolvedValue, match="declares no passage missing"):
+        _documents(situation)
+
+
+def test_each_document_lists_the_defects(situation: dict[str, Record]) -> None:
+    graph = RecordGraph(situation.values())
+    defect = Defect("report", ROUND, "the question q is neither shown nor omitted")
+    document = report_documents(graph, situation[ROUND], [defect], shipped_patterns())[0]
+    assert document["defects"] == [{"code": "report", "message": f"{ROUND}: {defect.text}"}]
+
+
+# --- Command ---
+
+
+def _write(situation: dict[str, Record], folder: Path) -> Path:
+    path = folder / "records.yml"
+    path.write_text(yaml.safe_dump_all(situation.values(), sort_keys=False), encoding="utf-8")
+    return path
+
+
+def _run(situation: dict[str, Record], folder: Path) -> tuple[int, str, Path]:
+    output = folder / "documents"
+    arguments = ["report-documents", ROUND, str(_write(situation, folder)), "-o", str(output)]
+    result = runner.invoke(app, arguments)
+    return result.exit_code, result.output, output
+
+
+def test_command_writes_one_file_per_document(situation: dict[str, Record], tmp_path: Path) -> None:
+    code, output, folder = _run(situation, tmp_path)
+    assert code == 0, output
+    written = yaml.safe_load((folder / "assessment.yml").read_text(encoding="utf-8"))
+    assert not errors("report-document", written)
+
+
+def test_command_writes_and_warns_on_other_defects(
+    situation: dict[str, Record], tmp_path: Path
+) -> None:
+    situation[ROUND]["answers"][0]["comments"][0]["changes"] = ["unknown-change"]
+    code, output, folder = _run(situation, tmp_path)
+    assert code == 0, output
+    assert "Warning:" in output and "unknown-change" in output
+    written = yaml.safe_load((folder / "assessment.yml").read_text(encoding="utf-8"))
+    assert {defect["code"] for defect in written["defects"]} == {"comment"}
+
+
+def test_command_stops_on_a_contradiction(situation: dict[str, Record], tmp_path: Path) -> None:
+    point = {"id": "appraisal.pooling-of-correlated-noise", "unit": "earlier-results-on-pooling"}
+    situation[ROUND]["omitted"] = [{"point": point, "reason": "Out of scope."}]
+    code, output, folder = _run(situation, tmp_path)
+    assert code == 1
+    assert "[contradiction]" in output
+    assert not folder.exists()
+
+
+def test_command_stops_on_a_hidden_point(situation: dict[str, Record], tmp_path: Path) -> None:
+    form = situation["venue.invented-journal"]["report_form"]
+    next(f for f in form if f["id"] == "attachments")["readers"] = [{"reader": "editors"}]
+    code, output, folder = _run(situation, tmp_path)
+    assert code == 1
+    assert "[hidden]" in output
+    assert not folder.exists()
+
+
+def test_command_rejects_an_unknown_round(situation: dict[str, Record], tmp_path: Path) -> None:
+    arguments = [
+        "report-documents",
+        "round.missing",
+        str(_write(situation, tmp_path)),
+        "-o",
+        str(tmp_path / "documents"),
+    ]
+    assert runner.invoke(app, arguments).exit_code == 2

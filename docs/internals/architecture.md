@@ -2,7 +2,7 @@
 
 ## Current package
 
-The command `obelos` and the module call `python -m obelos` both start the Typer application of the module `obelos.cli`. The command `check` reads the records, applies the rules in stages, and writes a report:
+The command `obelos` and the module call `python -m obelos` both start the Typer application of the module `obelos.cli`. The command `check` reads the records, applies the rules in stages, and writes a report. The command `report-documents` applies the same stages, then writes the resolved record of each document of a round:
 
 | Module | Responsibility |
 | --- | --- |
@@ -11,11 +11,11 @@ The command `obelos` and the module call `python -m obelos` both start the Typer
 | [schemas](../../src/obelos/schemas.py) | validation of one record against its schema, and the addresses that the schema declares |
 | [record_graph](../../src/obelos/record_graph.py) | relations defined by several shared records: versions, divided files and open points |
 | [shared_rules](../../src/obelos/shared_rules.py) | rules between the shared records |
-| [peer_review](../../src/obelos/peer_review/) | severity of the findings of a round, and rules of a round |
+| [peer_review](../../src/obelos/peer_review/) | severity of the findings, rules and report documents of a round |
 | [check](../../src/obelos/check.py) | order of the stages, over the shared records and the peer-review records |
 | [report](../../src/obelos/report.py) | text of the defects, the notes and the evaluations |
 
-The shared modules never import `peer_review`. Only `check` and `report` use both.
+The shared modules never import `peer_review`. Only `check`, `report` and `cli` use both.
 
 ## Records
 

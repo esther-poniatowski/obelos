@@ -6,6 +6,7 @@ Defines commands available via `python -m obelos` or `obelos` if installed as a 
 Commands
 --------
 check : Validate the records of an evaluation, and display the severity of its findings.
+report-documents : Write the resolved record of each document of the report of a round.
 info : Display diagnostic information.
 
 See Also
@@ -20,8 +21,15 @@ import typer
 
 from . import __version__, info
 from .check import check
+from .peer_review.report_document import (
+    UnresolvedValue,
+    dump,
+    report_documents,
+    shipped_patterns,
+    stopping_defects,
+)
 from .record_files import read_records, with_shipped
-from .report import report
+from .report import defect_line, report
 
 app = typer.Typer(add_completion=False, no_args_is_help=True)
 
@@ -46,6 +54,63 @@ def cli_check(
         typer.echo(line)
     if examination.defects:
         raise typer.Exit(1)
+
+
+@app.command("report-documents")
+def cli_report_documents(
+    round_id: str = typer.Argument(..., metavar="ROUND", help="Identifier of the round."),
+    paths: list[Path] = typer.Argument(
+        ..., exists=True, metavar="PATHS...", help="Files and folders that hold the records."
+    ),
+    output: Path = typer.Option(
+        ...,
+        "--output",
+        "-o",
+        file_okay=False,
+        help="Folder that receives one YAML file per document, named after the document.",
+    ),
+) -> None:
+    """Write the resolved record of each document that an answer of a round uploads.
+
+    Each record holds the findings that the sections select, with their severity and their printed
+    reference, under the contract obelos:report-document@1. A template typesets the document from
+    the record alone. The command writes the records despite a violated rule, lists the violations
+    in each record and displays them. A point both shown and omitted, or a point hidden from the
+    authors, stops the command before any file is written. Exit with status 1 when the command
+    stops, and with status 2 when the round is not among the records read.
+    """
+    found = read_records(paths)
+    found = with_shipped(found)
+    examination = check(found.records, unread=found.defects)
+    graph = examination.graph
+    if graph is None:
+        for line in report(examination, found.places):
+            typer.echo(line)
+        typer.echo(
+            "No document written: the defects above stop the check before the rules of rounds."
+        )
+        raise typer.Exit(1)
+    round_ = graph.records.get(round_id)
+    if round_ is None or round_ not in graph.of("round"):
+        raise typer.BadParameter(f"no round {round_id} among the records read", param_hint="ROUND")
+    stops = stopping_defects(examination.defects, round_)
+    if stops:
+        for defect in stops:
+            typer.echo(defect_line(defect, found.places))
+        typer.echo("No document written: a document would show an omitted point or hide a point.")
+        raise typer.Exit(1)
+    try:
+        documents = report_documents(graph, round_, examination.defects, shipped_patterns())
+    except UnresolvedValue as error:
+        typer.echo(f"No document written: {error}.")
+        raise typer.Exit(1) from error
+    for defect in examination.defects:
+        typer.echo(f"Warning: {defect_line(defect, found.places)}")
+    output.mkdir(parents=True, exist_ok=True)
+    for document in documents:
+        path = output / f"{document["document"]}.yml"
+        path.write_text(dump(document), encoding="utf-8")
+        typer.echo(f"Wrote {path}")
 
 
 @app.command("info")

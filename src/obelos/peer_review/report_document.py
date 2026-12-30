@@ -1,0 +1,395 @@
+"""Resolved documents of the report of a round.
+
+A resolved document holds every value that Obelos derives for one document of a round: the
+findings that each section selects, in their order and their groups, the severity and the printed
+reference of each open finding, and the labels of each passage. A template typesets the document
+from this record alone, under the contract `obelos:report-document@1`.
+
+The printed reference of an open finding follows the pattern of its severity, in which `{n}` stands
+for the rank of the finding among the findings of that severity in the document. Obelos ships one
+pattern per severity, and a document of the round overrides each of them under `reference_patterns`.
+"""
+
+import json
+from collections.abc import Iterable
+from importlib.resources import files
+from typing import Any
+
+import yaml
+
+from ..record_graph import RecordGraph, Unit, unit_of
+from ..records import Defect, Record
+from ..shared_rules import mandate_criteria
+from .selection import questions_to_the_authors, readers, selected, uploaded
+from .severity import severities
+
+CONTRACT = "obelos:report-document@1"
+PATTERNS = "data/report-document/reference-patterns.yml"
+
+# The defects that stop the command: a document would show a point that the round omits, or would
+# hide from the authors a point that they must read.
+STOP_RULES = ("contradiction", "hidden")
+
+
+class UnresolvedValue(Exception):
+    """A value that a resolved document requires and that the records do not give."""
+
+
+def shipped_patterns() -> dict[str, str]:
+    """Return the reference patterns that Obelos ships, by severity."""
+    text = (files("obelos") / PATTERNS).read_text(encoding="utf-8")
+    return dict(yaml.safe_load(text))
+
+
+def stopping_defects(defects: Iterable[Defect], round_: Record) -> list[Defect]:
+    """Return the defects of a round that forbid writing its documents."""
+    return [d for d in defects if d.rule in STOP_RULES and d.record == round_["id"]]
+
+
+def report_documents(
+    graph: RecordGraph, round_: Record, defects: Iterable[Defect], patterns: dict[str, str]
+) -> list[Record]:
+    """Return the resolved record of each document that an answer of a round uploads.
+
+    Parameters
+    ----------
+    graph : RecordGraph
+        The records read, every rule checked.
+    round_ : Record
+        The round whose documents are resolved.
+    defects : iterable of Defect
+        The violations found in the records read, which each document lists.
+    patterns : dict of str to str
+        The reference pattern of each severity, before the overrides of a document.
+
+    Raises
+    ------
+    UnresolvedValue
+        When a passage or a criterion cited by a selected point is not declared.
+    """
+    listed = [{"code": d.rule, "message": f"{d.record}: {d.text}"} for d in defects]
+    resolver = _Resolver(graph, round_)
+    holders: dict[str, list[str]] = {}
+    documents: dict[str, Record] = {}
+    for answer, document in uploaded(round_):
+        holders.setdefault(document["id"], []).extend(readers(graph, round_, answer))
+        documents[document["id"]] = document
+    return [
+        {
+            "_schema": CONTRACT,
+            "round": {"id": round_["id"]},
+            "document": name,
+            "title": document["title"],
+            "readers": list(dict.fromkeys(holders[name])),
+            "defects": listed,
+            "sections": _DocumentBuilder(
+                resolver, document, {**patterns, **document.get("reference_patterns", {})}
+            ).sections(),
+        }
+        for name, document in documents.items()
+    ]
+
+
+class _Resolver:
+    """Values of the records that a resolved document copies: findings, passages and changes."""
+
+    def __init__(self, graph: RecordGraph, round_: Record) -> None:
+        self.graph = graph
+        self.round = round_
+        self.appraisal = graph.get(round_["appraisal"])
+        self.severities = severities(graph, round_)
+        self.no_change = {
+            unit_of(entry["finding"]): entry["argument"]
+            for entry in round_.get("critical_flaws", [])
+        }
+
+    # --- Points ---
+
+    def finding(self, unit: Unit, reference: str | None) -> Record:
+        """Return the resolved finding that a unit names, with its printed reference."""
+        file = self.graph.records[unit.record]
+        content = self.finding_content(unit)
+        source = self.source_of(file)
+        resolved: Record = {"point": {"id": unit.record, "unit": unit.name}}
+        if content["criterion_status"] != "met":
+            resolved["reference"] = reference
+            resolved["severity"] = self.severities[unit]
+            if unit in self.no_change:
+                resolved["no_change_reason"] = self.no_change[unit]
+        resolved["criterion"] = self._criterion(file, content["criterion"])
+        resolved["criterion_status"] = content["criterion_status"]
+        resolved["target"] = self.target(source, content["target"])
+        resolved["reasons"] = [self._reason(source, reason) for reason in content["reasons"]]
+        if "weighing" in content:
+            resolved["weighing"] = content["weighing"]
+        if "consequence" in content:
+            consequence = {"statement": content["consequence"]["statement"]}
+            weakened = content["consequence"].get("weakened", [])
+            if weakened:
+                consequence["weakened"] = [self.target(source, t) for t in weakened]
+            resolved["consequence"] = consequence
+        resolved["changes"] = [
+            self.change(change)
+            for change in self.round.get("changes", [])
+            if unit in {unit_of(a) for a in change.get("findings", [])}
+        ]
+        return resolved
+
+    def question(self, unit: Unit) -> Record:
+        """Return the resolved question that a unit names."""
+        file = self.graph.records[unit.record]
+        content = next(q for q in file.get("questions", []) if q["id"] == unit.name)
+        return {
+            "point": {"id": unit.record, "unit": unit.name},
+            "target": self.target(self.source_of(file), content["target"]),
+            "question": content["question"],
+        }
+
+    def finding_content(self, unit: Unit) -> Record:
+        """Return the finding that a unit names, as its appraisal file states it."""
+        file = self.graph.records[unit.record]
+        return next(f for f in file.get("findings", []) if f["id"] == unit.name)
+
+    def is_open(self, unit: Unit) -> bool:
+        """Return whether a finding is open, so that it receives a severity and a reference."""
+        return unit in self.severities
+
+    # --- Parts of the source ---
+
+    def target(self, source: Record, target: Record) -> Record:
+        """Return a target, each passage given with its labels and each unit with its address."""
+        if target.get("whole_work"):
+            return {"whole_work": True}
+        resolved: Record = {}
+        if "passage" in target:
+            resolved["passage"] = self.passage(source, target["passage"])
+        for key in ("element", "premise"):
+            if key in target:
+                resolved[key] = {"address": dict(target[key])}
+        return resolved
+
+    def passage(self, source: Record, name: str, seen: frozenset[str] = frozenset()) -> Record:
+        """Return a passage of a source with its type, its labels and its enclosing passage."""
+        declared = {passage["id"]: passage for passage in source.get("passages", [])}
+        if name not in declared or name in seen:
+            raise UnresolvedValue(f"the source {source["id"]} declares no passage {name}")
+        passage = declared[name]
+        resolved: Record = {"id": name, "type": passage["type"]}
+        if "source_label" in passage:
+            resolved["source_label"] = passage["source_label"]
+        if "container" in passage:
+            resolved["container"] = self.passage(source, passage["container"], seen | {name})
+        return resolved
+
+    def change(self, change: Record) -> Record:
+        """Return a change of the round, its target given with its labels."""
+        resolved: Record = {"id": change["id"], "change": change["change"]}
+        if "role" in change:
+            resolved["role"] = change["role"]
+        if "target" in change:
+            resolved["target"] = self.target(self.source_of(self.appraisal), change["target"])
+        for key in ("benefit", "references"):
+            if key in change:
+                resolved[key] = change[key]
+        return resolved
+
+    def _reason(self, source: Record, reason: Record) -> Record:
+        """Return a reason with each passage of its evidence given with its labels."""
+        resolved: Record = {
+            "stance": reason["stance"],
+            "statement": reason["statement"],
+            "evidence": [
+                {"passage": self.passage(source, item["passage"])} if "passage" in item else item
+                for item in reason["evidence"]
+            ],
+        }
+        if "reasoning" in reason:
+            resolved["reasoning"] = reason["reasoning"]
+        if "argument" in reason:
+            resolved["argument"] = {"address": dict(reason["argument"])}
+        return resolved
+
+    def _criterion(self, file: Record, name: str) -> Record:
+        """Return the identifier and the condition of a criterion of the mandate of a file."""
+        mandate = self.graph.get(self.graph.main_file(file)["mandate"])
+        criterion = mandate_criteria(self.graph, mandate).get(name)
+        if criterion is None:
+            raise UnresolvedValue(f"the mandate {mandate["id"]} selects no criterion {name}")
+        return {"id": name, "condition": criterion["condition"]}
+
+    def source_of(self, file: Record) -> Record:
+        """Return the source that an appraisal file evaluates."""
+        return self.graph.get(self.graph.main_file(file)["source"])
+
+
+class _DocumentBuilder:
+    """Sections of one document, with the printed reference of each open finding presented."""
+
+    def __init__(self, resolver: _Resolver, document: Record, patterns: dict[str, str]) -> None:
+        self.resolver = resolver
+        self.document = document
+        self.groups = {
+            section["id"]: self._groups(section)
+            for section in document["sections"]
+            if section["content"] == "findings"
+        }
+        self.references = self._references(patterns)
+
+    def sections(self) -> list[Record]:
+        """Return the resolved sections, in the order of the document."""
+        return [self._section(section) for section in self.document["sections"]]
+
+    def _section(self, section: Record) -> Record:
+        """Return one resolved section."""
+        resolver = self.resolver
+        resolved: Record = {"id": section["id"]}
+        if "title" in section:
+            resolved["title"] = section["title"]
+        resolved["content"] = content = section["content"]
+        if "text" in section:
+            resolved["text"] = section["text"]
+        round_ = resolver.round
+        if content == "overview":
+            resolved["entries"] = [self._entry(e) for e in resolver.appraisal.get("overview", [])]
+        elif content == "strengths":
+            units = selected(resolver.graph, round_, section)
+            resolved["findings"] = [resolver.finding(unit, None) for unit in units]
+        elif content == "questions":
+            points = questions_to_the_authors(resolver.graph, resolver.appraisal)
+            resolved["questions"] = [resolver.question(point.unit) for point in points]
+        elif content == "findings":
+            resolved["groups"] = [
+                {
+                    **basis,
+                    "findings": [
+                        resolver.finding(unit, self.references.get(unit)) for unit in units
+                    ],
+                }
+                for basis, units in self.groups[section["id"]]
+            ]
+        elif content in ("additions", "literature"):
+            resolved["changes"] = [
+                resolver.change(change)
+                for change in round_.get("changes", [])
+                if _presented(change, content)
+            ]
+        elif content == "argument":
+            resolved["argument"] = {"id": section["argument"]["id"]}
+        return resolved
+
+    def _entry(self, entry: Record) -> Record:
+        """Return one resolved entry of the overview, each key finding with its reference."""
+        appraisal = self.resolver.appraisal
+        units = [Unit(appraisal["id"], name) for name in entry.get("findings", [])]
+        units += [unit_of(address) for address in entry.get("linked_findings", [])]
+        findings = []
+        for unit in dict.fromkeys(units):
+            cited: Record = {"point": {"id": unit.record, "unit": unit.name}}
+            if unit in self.references:
+                cited["reference"] = self.references[unit]
+            findings.append(cited)
+        return {
+            "id": entry["id"],
+            "target": self.resolver.target(self.resolver.source_of(appraisal), entry["target"]),
+            "statement": entry["statement"],
+            "findings": findings,
+        }
+
+    def _groups(self, section: Record) -> list[tuple[Record, list[Unit]]]:
+        """Return the groups of a section of findings, each with its basis and its findings.
+
+        The findings that a section grouped by themes selects outside every theme form a last
+        group without a basis, so that the document presents every finding that it selects.
+        """
+        resolver = self.resolver
+        units = selected(resolver.graph, resolver.round, section)
+        grouping = section.get("grouping")
+        if grouping == "themes":
+            groups = []
+            for theme in section["themes"]:
+                members = [unit_of(address) for address in theme["findings"]]
+                groups.append(({"theme": theme["title"]}, members))
+            grouped = {unit for _, members in groups for unit in members}
+            rest = [unit for unit in units if unit not in grouped]
+            return groups + ([({}, rest)] if rest else [])
+        if grouping == "concern":
+            return self._concerns(units)
+        return [({}, units)] if units else []
+
+    def _concerns(self, units: list[Unit]) -> list[tuple[Record, list[Unit]]]:
+        """Group findings by the first claim that each weakens, else by the kind of its target.
+
+        A finding that weakens no claim and targets the whole work joins a last group without a
+        basis.
+        """
+        resolver = self.resolver
+        groups: dict[str, tuple[Record, list[Unit]]] = {}
+        for unit in units:
+            file = resolver.graph.records[unit.record]
+            content = resolver.finding_content(unit)
+            source = resolver.source_of(file)
+            weakened = content.get("consequence", {}).get("weakened", [])
+            if weakened:
+                basis = {"claim": resolver.target(source, weakened[0])}
+            elif kind := _part_kind(resolver, source, content["target"]):
+                basis = {"part_kind": kind}
+            else:
+                basis = {}
+            key = json.dumps(basis, sort_keys=True)
+            groups.setdefault(key, (basis, []))[1].append(unit)
+        unbased = groups.pop(json.dumps({}), None)
+        return [*groups.values(), *([unbased] if unbased else [])]
+
+    def _references(self, patterns: dict[str, str]) -> dict[Unit, str]:
+        """Return the printed reference of each open finding, in the order of first appearance."""
+        ranks: dict[str, int] = {}
+        references: dict[Unit, str] = {}
+        for groups in self.groups.values():
+            for _, units in groups:
+                for unit in units:
+                    if unit in references or not self.resolver.is_open(unit):
+                        continue
+                    severity = self.resolver.severities[unit]
+                    ranks[severity] = ranks.get(severity, 0) + 1
+                    references[unit] = patterns[severity].replace("{n}", str(ranks[severity]))
+        return references
+
+
+def _presented(change: Record, content: str) -> bool:
+    """Return whether a section of additions or of literature presents a change."""
+    if content == "literature":
+        return "references" in change
+    return "benefit" in change and "references" not in change
+
+
+def _part_kind(resolver: _Resolver, source: Record, target: Record) -> str | None:
+    """Return the kind of part that a target names: the type of its passage, else the list of its
+    element in the record that declares it, such as terms. None for the whole work."""
+    if "passage" in target:
+        return str(resolver.passage(source, target["passage"])["type"])
+    if "element" in target:
+        record = resolver.graph.records.get(target["element"]["id"], {})
+        for key, value in record.items():
+            if isinstance(value, list) and any(
+                isinstance(item, dict) and item.get("id") == target["element"]["unit"]
+                for item in value
+            ):
+                return key
+    return None
+
+
+class _BlockDumper(yaml.SafeDumper):  # pylint: disable=too-many-ancestors  # bases of PyYAML
+    """Dumper that writes a text of several lines as a literal block."""
+
+
+def _text(dumper: yaml.SafeDumper, value: str) -> Any:
+    style = "|" if "\n" in value else None
+    return dumper.represent_scalar("tag:yaml.org,2002:str", value, style=style)
+
+
+_BlockDumper.add_representer(str, _text)
+
+
+def dump(document: Record) -> str:
+    """Return the YAML text of a resolved document, in the order of its fields."""
+    return yaml.dump(document, Dumper=_BlockDumper, sort_keys=False, allow_unicode=True, width=100)

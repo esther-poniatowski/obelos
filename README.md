@@ -47,6 +47,7 @@ Reading notes and review reports usually state a judgment without the passage, t
 - [X] **Evaluation records:** describe the source, the synopsis, the approach, the nomenclature, the criteria, the mandate and the appraisal with its findings.
 - [X] **Peer review:** describe the venue, the assignment, the rounds, the requested changes and the answers sent.
 - [X] **Validation:** report the defects of the records of an evaluation, and the severity of each finding.
+- [X] **Report documents:** write one resolved record per document of the report of a round, for a template to typeset.
 - [ ] **Literature assessment:** record searches, screening decisions and comparisons across studies.
 
 The [task list](TODO.md) states the order and the acceptance criteria of the planned features.
