@@ -371,6 +371,8 @@ properties:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
           title: Identifier
           description: A descriptive name of the entry.
+        title:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/properties/overview/items/properties/title
         target:
           $ref: '#/$defs/target'
           description: The main claim or the contribution judged, as a part of the synopsis, or the whole work, such as its exposition.

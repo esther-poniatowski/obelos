@@ -148,7 +148,7 @@ A **criterion result** gives the status of one criterion for the whole work, or 
 
 ### Overview
 
-The **overview** gives the judgment of the evaluator on each main claim or contribution of the synopsis, or on the whole work, such as its exposition. Each entry states which parts of its target hold and which fail, and names its key findings, under `findings` for the findings of the main file and under `linked_findings` for those of part files and earlier appraisals. Without key findings, a report cites the open findings that weaken the target. The overview belongs to the main file, beside the criterion results and the outcome, whereas part files hold findings only.
+The **overview** gives the judgment of the evaluator on each main claim or contribution of the synopsis, or on the whole work, such as its exposition. Each entry states which parts of its target hold and which fail, and names its key findings, under `findings` for the findings of the main file and under `linked_findings` for those of part files and earlier appraisals. Without key findings, a report cites the open findings that weaken the target. When an entry carries a title, a report prints the title as the label of the entry, in place of its target. The overview belongs to the main file, beside the criterion results and the outcome, whereas part files hold findings only.
 
 ### Follow-up of an earlier appraisal
 

@@ -291,6 +291,8 @@ $defs:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
         title: Identifier
         description: The identifier of the entry in the appraisal.
+      title:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/properties/overview/items/properties/title
       target:
         $ref: '#/$defs/target'
       statement:

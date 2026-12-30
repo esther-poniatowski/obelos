@@ -388,6 +388,10 @@ properties:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
           title: Identifier
           description: A descriptive name of the entry.
+        title:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Title
+          description: The subject of the entry in words, which a report prints as the label of the entry. Absent, a report labels the entry by its target.
         target:
           $ref: '#/$defs/target'
           description: The main claim or the contribution judged, as a part of the synopsis, or the whole work, such as its exposition.

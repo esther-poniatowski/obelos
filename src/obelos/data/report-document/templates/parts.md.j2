@@ -98,11 +98,11 @@ states. -#}
 {%- endif -%}
 {%- endmacro -%}
 
-{#- An entry prints its target, then the statement and the references of the comments that
-present its findings, each once. -#}
+{#- An entry prints its title, else its target, then the statement and the references of the
+comments that present its findings, each once. -#}
 {%- macro entry(e) -%}
 {%- set cited = e.findings | selectattr("reference", "defined") | map(attribute="reference") | unique | list -%}
-**{{ location(e.target) }}.** {{ e.statement | trim }}
+**{{ e.title | trim | trim(".") if "title" in e else location(e.target) }}.** {{ e.statement | trim }}
 {%- if cited %} See {{ cited | join(", ") }}.{% endif -%}
 {%- endmacro -%}
 

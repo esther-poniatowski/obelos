@@ -320,8 +320,11 @@ class _DocumentBuilder:
             if unit in self.references:
                 cited["reference"] = self.references[unit]
             findings.append(cited)
+        resolved: Record = {"id": entry["id"]}
+        if "title" in entry:
+            resolved["title"] = entry["title"]
         return {
-            "id": entry["id"],
+            **resolved,
             "target": self.resolver.target(self.resolver.source_of(appraisal), entry["target"]),
             "statement": entry["statement"],
             "findings": findings,

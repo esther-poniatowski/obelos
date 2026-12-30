@@ -139,6 +139,7 @@ def test_document_is_valid() -> None:
 def test_numbered_group_is_valid() -> None:
     record = deepcopy(DOCUMENT)
     _numbered(record)
+    record["sections"][_index("overview")]["entries"][0]["title"] = "Main claim"
     assert not errors("report-document", record)
 
 

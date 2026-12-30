@@ -117,6 +117,14 @@ def test_numbered_group_takes_the_highest_severity(situation: dict[str, Record])
     assert [f.get("reference") for f in cited] == [None, "M1", "M1"]
 
 
+def test_overview_entry_keeps_its_title(situation: dict[str, Record]) -> None:
+    situation["appraisal.pooling.revised"]["overview"][0]["title"] = "Restricted claim"
+    document = _documents(situation)[0]
+    assert not errors("report-document", document)
+    entries = _section(document, "overview")["entries"]
+    assert [e.get("title") for e in entries] == ["Restricted claim", None]
+
+
 def test_document_overrides_a_reference_pattern(situation: dict[str, Record]) -> None:
     situation[ROUND]["documents"][0]["reference_patterns"] = {"minor": "Minor issue {n}"}
     issues = _findings(_section(_documents(situation)[0], "remaining-issues"))

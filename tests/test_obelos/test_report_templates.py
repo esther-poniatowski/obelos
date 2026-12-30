@@ -147,6 +147,16 @@ def test_non_blocking_change_is_suggested_without_consequence(tmp_path: Path) ->
     assert "The main claim holds only for equal correlations." in markdown
 
 
+def test_overview_entry_prints_its_title(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    entry = _section(document, "overview")["entries"][0]
+    entry["title"] = "Saturation"
+    entry["findings"].append(deepcopy(entry["findings"][0]))
+    markdown = _convert(document, tmp_path)
+    assert "**Saturation.** The saturation holds" in markdown
+    assert "does not follow. See M1.\n" in markdown
+
+
 def test_passage_without_source_label_prints_the_evaluator_label(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     del _first_finding(document, "major-issues")["target"]["passage"]["source_label"]
