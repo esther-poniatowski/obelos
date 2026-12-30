@@ -13,7 +13,7 @@ from obelos.peer_review.severity import severities as round_severities
 from obelos.record_graph import RecordGraph
 from obelos.records import Record
 from obelos.schemas import admits, links
-from obelos.support_links import support_links
+from obelos.support_links import finding_context, support_links
 
 from .record_files import RECORDS, load_situation
 
@@ -254,6 +254,32 @@ def test_round_selects_the_graph_and_preserves_the_premise_address() -> None:
     assert not check(situation.values()).defects
     finding["target"]["premise"]["unit"] = "result"
     assert any("not a premise" in d.text for d in check(situation.values()).defects)
+
+
+def test_finding_scope_follows_the_round_before_a_claim_is_chosen(tmp_path: Path) -> None:
+    situation = split_review()
+    app = situation["appraisal.proof"]
+    app["findings"][0]["target"] = {"element": {}}
+    graph = situation["argument.proof"]
+    other = deepcopy(graph)
+    other.update(id="argument.other", claim_set={"id": "claims.other"})
+    round_ = situation["round.proof"]
+    section = {"argument": {"id": graph["id"]}}
+    round_["documents"] = [{"sections": [section]}]
+    for data in (graph, other, app, round_):
+        (tmp_path / f"{data['id']}.yml").write_text(yaml.safe_dump(data))
+    for selected in (graph, other):
+        section["argument"]["id"] = selected["id"]
+        (tmp_path / "round.proof.yml").write_text(yaml.safe_dump(round_))
+        items = finding_context(app, file=str(tmp_path / "appraisal.proof.yml"))
+        assert items[0]["path"] == "findings[0].target.element"
+        assert items[0]["choice_scope"] == {
+            "contracts": ["logismos:claims@1"], "records": [selected["claim_set"]["id"]]
+        }
+        assert items[1]["choice_scope"] == {
+            "contracts": ["logismos:argument-graph", "logismos:argument"],
+            "records": [selected["id"]],
+        }
 
 
 def test_support_links_follow_the_round_and_the_open_finding(tmp_path: Path) -> None:
