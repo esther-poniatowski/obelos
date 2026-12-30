@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from copy import deepcopy
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -12,6 +13,7 @@ from obelos.peer_review.severity import severities as round_severities
 from obelos.record_graph import RecordGraph
 from obelos.records import Record
 from obelos.schemas import admits, links
+from obelos.support_links import support_links
 
 from .record_files import RECORDS, load_situation
 
@@ -252,6 +254,72 @@ def test_round_selects_the_graph_and_preserves_the_premise_address() -> None:
     assert not check(situation.values()).defects
     finding["target"]["premise"]["unit"] = "result"
     assert any("not a premise" in d.text for d in check(situation.values()).defects)
+
+
+def test_support_links_follow_the_round_and_the_open_finding(tmp_path: Path) -> None:
+    situation = split_review()
+    appraisal = situation["appraisal.proof"]
+    graph = situation["argument.proof"]
+    alternate = deepcopy(graph)
+    alternate["id"] = "argument.other"
+    alternate["reasonings"][0].update(id="simulation", method="numerical")
+    graph["reasonings"].append({
+        **graph["reasonings"][0], "id": "test", "relation": "tests",
+    })
+    round_ = situation["round.proof"]
+    section = {"argument": {"id": graph["id"]}}
+    round_["documents"] = [{"sections": [section]}]
+    for record in (graph, alternate, situation["claims.proof"], appraisal):
+        (tmp_path / f"{record['id']}.yml").write_text(yaml.safe_dump(record))
+    file = str(tmp_path / "appraisal.proof.yml")
+    assert support_links(appraisal, file=file) == []
+    for selected, reasoning in [(graph, "estimate"), (alternate, "simulation")]:
+        section["argument"]["id"] = selected["id"]
+        (tmp_path / "round.yml").write_text(yaml.safe_dump(round_))
+        links = support_links(appraisal, file=file)
+        assert [link["target"] for link in links] == [{"id": selected["id"], "unit": reasoning}]
+        assert links[0]["path"] == "findings[0].target.element"
+    appraisal["findings"][0]["target"]["element"]["unit"] = "data"
+    assert support_links(appraisal, file=file) == []
+
+
+def test_part_links_use_the_selected_graph_or_report_its_absence(tmp_path: Path) -> None:
+    situation = split_review()
+    main = situation["appraisal.proof"]
+    part = {
+        "_schema": "obelos:appraisal@2", "id": "appraisal.part",
+        "part_of": {"id": main["id"]}, "findings": main.pop("findings"),
+    }
+    graph = situation["argument.proof"]
+    other = deepcopy(graph)
+    other["id"] = "argument.other"
+    other["reasonings"][0]["id"] = "other-proof"
+    round_ = situation["round.proof"]
+    section = {"argument": {"id": graph["id"]}}
+    round_["documents"] = [{"sections": [section]}]
+    (tmp_path / "parts").mkdir()
+    (tmp_path / "graphs").mkdir()
+    file = tmp_path / "parts" / "finding.yml"
+    file.write_text(yaml.safe_dump(part))
+    for record in (main, situation["claims.proof"]):
+        (tmp_path / f"{record['id']}.yml").write_text(yaml.safe_dump(record))
+    for record in (graph, other):
+        (tmp_path / "graphs" / f"{record['id']}.yml").write_text(yaml.safe_dump(record))
+    for selected, reasoning in [(graph, "estimate"), (other, "other-proof")]:
+        section["argument"]["id"] = selected["id"]
+        (tmp_path / "round.yml").write_text(yaml.safe_dump(round_))
+        links = support_links(part, file=str(file), review_root=tmp_path)
+        assert [link["target"] for link in links] == [{"id": selected["id"], "unit": reasoning}]
+        assert support_links(part, file=str(file), review_root=tmp_path.name) == links
+    with pytest.raises(ValueError, match="outside the review collection"):
+        support_links(part, file=str(file), review_root="unrelated")
+    section["argument"]["id"] = "argument.missing"
+    (tmp_path / "round.yml").write_text(yaml.safe_dump(round_))
+    issues = support_links(part, file=str(file), review_root=tmp_path)
+    assert len(issues) == 1
+    assert issues[0]["severity"] == "error" and "argument.missing" in issues[0]["message"]
+    assert issues[0]["path"] == "findings[0].target.element"
+    assert "target" not in issues[0]
 
 
 def test_only_a_criterion_on_earlier_work_requires_another_work() -> None:

@@ -75,16 +75,10 @@ class RecordGraph:
         """Return the record that an address names."""
         return self.records[address["id"]]
 
-    def supporting_reasonings(
-        self, claim: Record, appraisal: Record
-    ) -> Iterator[tuple[Record, Record]]:
-        """Yield each graph and reasoning that supports the exact claim of this appraisal.
-
-        A round's reconstruction selects the graphs for that round. A standalone appraisal
-        can use the graphs that cite the claim set among the records read.
-        """
+    def round_arguments(self, appraisal: Record) -> set[str]:
+        """Return the arguments selected by the round of the main appraisal."""
         main = self.main_file(appraisal)
-        arguments = {
+        return {
             section["argument"]["id"]
             for round_ in self.of("round")
             if round_["appraisal"]["id"] == main["id"]
@@ -92,7 +86,20 @@ class RecordGraph:
             for section in document["sections"]
             if "argument" in section
         }
+
+    def supporting_reasonings(
+        self, claim: Record, appraisal: Record, *, require_round: bool = False
+    ) -> Iterator[tuple[Record, Record]]:
+        """Yield each graph and reasoning that supports the exact claim of this appraisal.
+
+        A round's reconstruction selects the graphs for that round. A standalone appraisal
+        can use the graphs that cite the claim set among the records read. Set
+        require_round when the caller needs an explicit selection by the round.
+        """
+        arguments = self.round_arguments(appraisal)
         address = Target.parse(claim)
+        if require_round and not arguments:
+            return
         for graph in self.records.values():
             if contract_of(graph) != "logismos:argument-graph@3":
                 continue
