@@ -147,6 +147,113 @@ def test_claim_criteria_follow_the_recorded_support(contract: str) -> None:
     assert not check(situation.values()).defects
 
 
+def split_review() -> Situation:
+    """Return a review with a measured premise and a conclusion in a separate claim set."""
+    situation = deepcopy(SITUATIONS["resubmitted-proof"])
+    appraisal = situation["appraisal.proof"]
+    appraisal["_schema"] = "obelos:appraisal@2"
+    round_ = situation["round.proof"]
+    round_["_schema"] = "obelos:round@2"
+    claims = {
+        "_schema": "logismos:claims@1", "id": "claims.proof", "cases": {"id": "cases.proof"},
+        "claims": [
+            {
+                "id": "data", "kind": "measurement", "statement": "The errors decrease.",
+                "quantity": "Ratio of successive errors", "value": 0.5, "unit": "dimensionless",
+            },
+            {"id": "result", "kind": "proposition", "statement": "The estimate converges."},
+        ],
+    }
+    address = {"id": claims["id"], "unit": "result"}
+    appraisal["findings"][0]["target"] = {"element": address.copy()}
+    appraisal["findings"][0]["consequence"]["weakened"] = [{"element": address.copy()}]
+    graph = {
+        "_schema": "logismos:argument-graph@3", "id": "argument.proof",
+        "claim_set": {"id": claims["id"]},
+        "reasonings": [{
+            "id": "estimate", "relation": "supports", "method": "empirical",
+            "premises": [{"premise": {"id": claims["id"], "unit": "data"}}],
+            "conclusion": address,
+        }],
+    }
+    situation[claims["id"]] = claims
+    situation[graph["id"]] = graph
+    situation["cases.proof"] = {
+        "_schema": "logismos:case-definitions@1", "id": "cases.proof",
+        "variables": [], "objects": [], "conditions": [],
+    }
+    return situation
+
+
+def test_finding_on_separate_claim_uses_only_its_positive_support() -> None:
+    situation = split_review()
+    criterion = situation["criteria.proof"]["criteria"][0]["object"]
+    criterion["support_types"] = ["empirical"]
+    assert not check(situation.values()).defects
+    edges = situation["argument.proof"]["reasonings"]
+    edges.append({**edges[0], "id": "check", "relation": "tests", "method": "numerical"})
+    other = deepcopy(situation["argument.proof"])
+    other.update(id="argument.other", claim_set={"id": "claims.other"})
+    other["reasonings"][0].update(
+        method="numerical", conclusion={"id": "claims.other", "unit": "result"}
+    )
+    other["reasonings"][0]["premises"][0]["premise"]["id"] = "claims.other"
+    situation["claims.other"] = {**situation["claims.proof"], "id": "claims.other"}
+    situation[other["id"]] = other
+    criterion["support_types"] = ["numerical"]
+    defects = check(situation.values()).defects
+    assert any(d.rule == "criterion" and "empirical" in d.text for d in defects), defects
+    edges.append({**edges[0], "id": "simulation", "method": "numerical"})
+    assert not check(situation.values()).defects
+
+
+def test_split_claim_address_requires_a_declared_claim() -> None:
+    situation = split_review()
+    element = situation["appraisal.proof"]["findings"][0]["target"]["element"]
+    element["unit"] = "estimate"
+    defects = check(situation.values()).defects
+    assert any(d.rule == "reference" and "estimate" in d.text for d in defects)
+    element.update(id="argument.proof", unit="estimate")
+    assert not check(situation.values()).defects
+    element.update(id="claims.proof", unit="result")
+    situation["appraisal.proof"]["_schema"] = "obelos:appraisal@1"
+    situation["round.proof"]["_schema"] = "obelos:round@1"
+    assert any(d.rule == "reference" for d in check(situation.values()).defects)
+
+
+def test_round_selects_the_graph_and_preserves_the_premise_address() -> None:
+    situation = split_review()
+    appraisal = situation["appraisal.proof"]
+    finding = appraisal["findings"][0]
+    graph = situation["argument.proof"]
+    other = deepcopy(graph)
+    other["id"] = "argument.other"
+    other["reasonings"][0]["method"] = "numerical"
+    situation[other["id"]] = other
+    situation["round.proof"]["documents"] = [{
+        "id": "reconstruction", "title": "Reconstruction",
+        "sections": [{"id": "proof", "title": "Proof", "content": "argument",
+                      "argument": {"id": graph["id"]}}],
+    }]
+    situation["venue.mathematics"]["report_form"][0]["files"] = True
+    situation["round.proof"]["answers"][0]["files"] = [
+        {"location": "proof.pdf", "document": "reconstruction"}
+    ]
+    result = check(situation.values())
+    assert not result.defects
+    assert result.graph is not None
+    assert list(result.graph.supporting_reasonings(finding["target"]["element"], appraisal)) == [
+        (graph, graph["reasonings"][0])
+    ]
+    finding["target"] = {
+        "element": {"id": graph["id"], "unit": "estimate"},
+        "premise": {"id": "claims.proof", "unit": "data"},
+    }
+    assert not check(situation.values()).defects
+    finding["target"]["premise"]["unit"] = "result"
+    assert any("not a premise" in d.text for d in check(situation.values()).defects)
+
+
 def test_only_a_criterion_on_earlier_work_requires_another_work() -> None:
     situation = deepcopy(SITUATIONS["journal"])
     _finding(situation, FIRST, "earlier-results-on-pooling")["reasons"].pop()

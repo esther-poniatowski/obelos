@@ -100,7 +100,8 @@ def _units(record: Record) -> list[str]:
 def _claim_target(record: Record, unit: str) -> bool:
     """Distinguish a claim or a derived result from a support or a proof step."""
     family = contract_of(record).split("@")[0]
-    group = "claims" if family in ("logismos:argument", "logismos:argument-graph") else "consequences"
+    claim_families = ("logismos:claims", "logismos:argument", "logismos:argument-graph")
+    group = "claims" if family in claim_families else "consequences"
     return any(item.get("id") == unit for item in record.get(group, []))
 
 
@@ -290,13 +291,21 @@ def _statements(graph: RecordGraph) -> Defects:
 # --- Appraisals -----------------------------------------------------------------------------------
 
 
-def _support_types(record: Record, unit: str) -> set[str]:
+def _support_types(graph: RecordGraph, appraisal: Record, element: Record) -> set[str]:
     """Read the named support or the positive supports of the named claim.
 
     A passage alone, an untyped support or a proof step without a recorded
     method leaves applicability to the evaluator.
     """
+    record = graph.get(element)
+    unit = element["unit"]
     family = contract_of(record).split("@")[0]
+    if family == "logismos:claims":
+        return {
+            reasoning["method"]
+            for _, reasoning in graph.supporting_reasonings(element, appraisal)
+            if "method" in reasoning
+        }
     if family == "logismos:argument":
         for claim in record["claims"]:
             supports = claim.get("supports", [])
@@ -342,7 +351,7 @@ def _file(graph: RecordGraph, file: Record) -> Defects:
         elif (element := finding["target"].get("element")) is not None:
             required = selected[finding["criterion"]]["object"].get("support_types")
             if required:
-                actual = _support_types(graph.get(element), element["unit"])
+                actual = _support_types(graph, main, element)
                 if actual and actual.isdisjoint(required):
                     text = (
                         f"{finding['criterion']} requires {', '.join(required)} support, "

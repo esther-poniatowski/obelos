@@ -8,12 +8,14 @@ paths:
 
 exports:
   - obelos:appraisal@1
+  - obelos:appraisal@2
   - obelos:approach@1
   - obelos:assignment@1
   - obelos:criteria-set@1
   - obelos:mandate@1
   - obelos:nomenclature@1
   - obelos:round@1
+  - obelos:round@2
   - obelos:source@1
   - obelos:synopsis@1
   - obelos:venue@1
@@ -35,7 +37,7 @@ dependencies:
     source:
       kind: git
       repository: https://github.com/esther-poniatowski/ekphrasis.git
-      commit: fbcdf33d9838231103725d5e6c77ca7a7e045c87
+      commit: 29c7164a8eee5c2d37f70391f559c180205be762
       archive_roots:
         - specs/schema-registry.yml
         - specs/schemas

@@ -32,10 +32,12 @@ class Link(NamedTuple):
 
 @cache
 def documents() -> dict[str, Record]:
-    """Return every schema of the package, by the first part of its file name."""
+    """Return each schema by name, retaining the version for later editions."""
     folder = files(__package__) / "data" / "schemas"
     return {
-        file.name.split(".")[0]: yaml.safe_load(file.read_text(encoding="utf-8"))
+        file.name.removesuffix(".schema.yml").removesuffix(".v1"): yaml.safe_load(
+            file.read_text(encoding="utf-8")
+        )
         for file in sorted(folder.iterdir(), key=lambda file: file.name)
         if file.name.endswith(".schema.yml")
     }
