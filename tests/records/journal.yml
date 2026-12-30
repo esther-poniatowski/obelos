@@ -190,6 +190,7 @@ previous:
 evaluator: Invented evaluator
 findings:
 - id: claim-restricted-to-small-populations
+  title: Claim restricted to small populations
   target:
     passage: restricted-claim
   criterion: controlled-approximations
@@ -200,6 +201,7 @@ findings:
     evidence:
     - passage: restricted-claim
 - id: abstract-keeps-the-general-claim
+  title: General claim kept in the abstract
   target:
     passage: abstract
   criterion: correct-claims

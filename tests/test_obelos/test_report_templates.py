@@ -49,7 +49,11 @@ def test_each_template_declares_the_contract() -> None:
 
 def test_open_finding_follows_the_comment_form(tmp_path: Path) -> None:
     markdown = _convert(DOCUMENT, tmp_path)
-    assert "**M1. Theorem 2 in Section 3.** The proof assumes equal correlations." in markdown
+    # The title names the defect, and the location follows it in parentheses.
+    assert (
+        "**M1. General claim beyond equal correlations** (Theorem 2 in Section 3). The proof assumes"
+        in markdown
+    )
     assert "See invented2020, Theorem 1. The main claim holds only for equal correlations." in (
         markdown
     )
@@ -70,7 +74,16 @@ def test_overview_cites_the_references(tmp_path: Path) -> None:
 
 
 def test_strengths_print_the_reasons_for(tmp_path: Path) -> None:
-    assert "**Section 3.** Each step of the derivation checks." in _convert(DOCUMENT, tmp_path)
+    markdown = _convert(DOCUMENT, tmp_path)
+    assert (
+        "**Derivation of the saturation for equal correlations** (Section 3). Each step" in markdown
+    )
+
+
+def test_point_on_the_whole_work_prints_no_location(tmp_path: Path) -> None:
+    markdown = _convert(DOCUMENT, tmp_path)
+    assert "- **Sizes of the simulated populations**. Which population sizes" in markdown
+    assert "Whole work" not in markdown
 
 
 def test_additions_are_marked_optional(tmp_path: Path) -> None:
@@ -91,7 +104,7 @@ def test_critical_finding_states_why_no_change_helps(tmp_path: Path) -> None:
 def test_passage_without_source_label_prints_the_evaluator_label(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     del _first_finding(document, "major-issues")["target"]["passage"]["source_label"]
-    assert "**M1. Saturation theorem in Section 3.**" in _convert(document, tmp_path)
+    assert "(Saturation theorem in Section 3)." in _convert(document, tmp_path)
 
 
 def test_source_label_reads_as_literal_text(tmp_path: Path) -> None:
@@ -105,7 +118,9 @@ def test_source_label_reads_as_literal_text(tmp_path: Path) -> None:
 def test_document_converts_to_latex(tmp_path: Path) -> None:
     latex = _convert(DOCUMENT, tmp_path, to="latex")
     assert latex.startswith("\\section{Assessment}")
-    assert "\\textbf{M1. Theorem 2 in Section 3.}" in latex
+    assert (
+        "\\textbf{M1. General claim beyond equal correlations} (Theorem 2 in Section 3)." in latex
+    )
     assert "$I_N$" in latex
 
 

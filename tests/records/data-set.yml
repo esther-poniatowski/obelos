@@ -48,15 +48,17 @@ source: {id: source.data-set}
 mandate: {id: mandate.data-set}
 evaluator: Invented evaluator
 concerns: [{id: drift-of-electrodes, target: {passage: signal-quality}, doubt: "The electrodes can drift during a session.", status: open}]
-questions: [{id: temperature-of-tissue, target: {passage: recording-protocol}, question: "At which temperature was the tissue kept?", addressee: authors, status: open}]
+questions: [{id: temperature-of-tissue, title: Temperature of the tissue, target: {passage: recording-protocol}, question: "At which temperature was the tissue kept?", addressee: authors, status: open}]
 findings:
   - id: half-of-traces-clipped
+    title: Clipped traces in half of the recordings
     target: {passage: signal-quality}
     criterion: usable-signals
     criterion_status: not-met
     reasons: [{stance: against, statement: "The amplifier saturates in half of the recordings.", evidence: [{check: "Half of the files hold constant segments at the maximal value."}]}]
     consequence: {statement: "The named analyses fail on half of the files.", weakened: []}
   - id: wrong-date-in-caption
+    title: Wrong recording date in the caption
     target: {passage: caption-of-sessions}
     criterion: accurate-text
     criterion_status: not-met
@@ -73,12 +75,14 @@ id: appraisal.data-set.methods
 part_of: {id: appraisal.data-set}
 findings:
   - id: protocol-cannot-be-followed
+    title: Missing electrodes and filters of the protocol
     target: {passage: recording-protocol}
     criterion: repeatable-protocol
     criterion_status: not-met
     reasons: [{stance: against, statement: "The article gives neither the electrodes nor the filters.", evidence: [{passage: recording-protocol}]}]
     consequence: {statement: "No laboratory can repeat the recordings.", weakened: []}
   - id: no-error-bars-in-replicate-panel
+    title: Missing variability in the replicate panel
     target: {passage: replicate-panel}
     criterion: accurate-text
     criterion_status: not-met

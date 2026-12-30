@@ -70,6 +70,19 @@ def test_references_follow_the_order_of_appearance(situation: dict[str, Record])
     assert [f.get("reference") for f in cited] == [None, "m2", "m1"]
 
 
+def test_titles_are_those_of_the_appraisals(situation: dict[str, Record]) -> None:
+    issues = _findings(_section(_documents(situation)[0], "remaining-issues"))
+    stated = {
+        (record["id"], finding["id"]): finding["title"]
+        for record in situation.values()
+        for finding in record.get("findings", [])
+    }
+    assert [f["title"] for f in issues] == [
+        stated[(f["point"]["id"], f["point"]["unit"])] for f in issues
+    ]
+    assert len(set(f["title"] for f in issues)) == 2
+
+
 def test_document_overrides_a_reference_pattern(situation: dict[str, Record]) -> None:
     situation[ROUND]["documents"][0]["reference_patterns"] = {"minor": "Minor issue {n}"}
     issues = _findings(_section(_documents(situation)[0], "remaining-issues"))

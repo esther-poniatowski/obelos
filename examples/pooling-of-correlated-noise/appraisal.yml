@@ -29,6 +29,7 @@ concerns:
 
 questions:
   - id: value-of-weak-correlation
+    title: Value of a weak correlation
     target: {passage: neglect-of-covariances}
     question: Which correlation does the manuscript call weak?
     addressee: evaluator
@@ -38,6 +39,7 @@ questions:
       - passage: uniform-covariance
     findings: [neglected-covariances-at-large-size]
   - id: definition-of-table-uncertainty
+    title: Definition of the uncertainty in the table
     target: {passage: variance-by-population-size}
     question: >-
       Does the value after the sign ± give a standard error, a standard deviation or a confidence
@@ -47,6 +49,7 @@ questions:
 
 findings:
   - id: neglected-covariances-at-large-size
+    title: Neglected covariances in large populations
     target: {passage: approximate-variance}
     criterion: controlled-approximations
     criterion_status: not-met
@@ -77,6 +80,7 @@ findings:
         - element: {id: synopsis.pooling-of-correlated-noise.submitted, unit: variance-decreases-without-limit}
 
   - id: lower-bound-on-variance
+    title: Lower bound on the variance of the estimate
     target: {passage: unlimited-precision}
     criterion: correct-claims
     criterion_status: not-met
@@ -112,6 +116,7 @@ findings:
         - element: {id: synopsis.pooling-of-correlated-noise.submitted, unit: variance-decreases-without-limit}
 
   - id: simulations-match-exact-variance
+    title: Agreement of the simulations with the exact variance
     target: {passage: variance-by-population-size}
     criterion: valid-simulations
     criterion_status: met
@@ -124,6 +129,7 @@ findings:
               neurons. Table 1 reports 0.207, 0.110 and 0.060.
 
   - id: undefined-sampling-error
+    title: Undefined sampling error of the simulations
     target: {passage: variance-by-population-size}
     criterion: resolved-differences
     criterion_status: undecided
@@ -146,6 +152,7 @@ findings:
     questions: [definition-of-table-uncertainty]
 
   - id: earlier-results-on-pooling
+    title: Earlier results on the variance of pooled estimates
     target: {passage: statement-of-novelty}
     criterion: new-main-result
     criterion_status: not-met
@@ -167,6 +174,7 @@ findings:
         - element: {id: synopsis.pooling-of-correlated-noise.submitted, unit: effect-of-pooling}
 
   - id: code-on-request-only
+    title: Code available on request only
     target: {passage: code-statement}
     criterion: code-availability
     criterion_status: not-met

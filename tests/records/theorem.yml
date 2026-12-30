@@ -57,9 +57,10 @@ id: appraisal.theorem.first
 source: {id: source.theorem.first}
 mandate: {id: mandate.theorem}
 evaluator: Invented evaluator
-questions: [{id: value-of-constant, target: {passage: main-theorem}, question: "Does the constant depend on the dimension?", addressee: authors, status: open}]
+questions: [{id: value-of-constant, title: Dependence of the constant on the dimension, target: {passage: main-theorem}, question: "Does the constant depend on the dimension?", addressee: authors, status: open}]
 findings:
   - id: wrong-sign-in-second-term
+    title: Wrong sign of the second term
     target: {passage: expansion}
     criterion: valid-proof
     criterion_status: not-met

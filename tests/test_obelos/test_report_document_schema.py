@@ -63,6 +63,14 @@ DEFECTS: dict[str, tuple[Edit, str]] = {
         lambda r: _first_finding(r, "strengths").update(reference="S1"),
         f"{STRENGTHS}.findings[0]",
     ),
+    "finding-without-title": (
+        lambda r: _first_finding(r, "major-issues").pop("title"),
+        f"{MAJOR}.groups[0].findings[0]",
+    ),
+    "question-without-title": (
+        lambda r: r["sections"][_index("questions")]["questions"][0].pop("title"),
+        f"$.sections[{_index('questions')}].questions[0]",
+    ),
     "open-finding-without-reference": (
         lambda r: _first_finding(r, "major-issues").pop("reference"),
         f"{MAJOR}.groups[0].findings[0]",

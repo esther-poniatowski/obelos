@@ -108,13 +108,14 @@ A **concern** is a doubt that the evaluator records before checking it. Each con
 
 ### Questions
 
-A **question** asks for information that the evaluator lacks, and supposes no defect. Each question records the target, the text of the question, the person expected to answer (`evaluator` or `authors`), and a status, `open` or `answered`. An answered question states the answer with its evidence, and names any finding that follows. An answer can settle an undecided finding. The evaluator then changes the status of the finding and removes its link to the question.
+A **question** asks for information that the evaluator lacks, and supposes no defect. Each question records a title, the target and the text of the question. The question also records the person expected to answer (`evaluator` or `authors`) and a status, `open` or `answered`. An answered question states the answer with its evidence, and names any finding that follows. An answer can settle an undecided finding. The evaluator then changes the status of the finding and removes its link to the question.
 
 ### Findings
 
 A **finding** is a checked judgment on one target under one criterion:
 
 - **Identifier.**
+- **Title:** the subject of the finding in words, such as *Uncontrolled error at small network sizes*. A report prints the title as the label of the finding, followed by the location. The identifier stays fixed when the title changes.
 - **Target:** a passage, an element, or both. A control missing for one claim has no passage, so its target is the claim alone. The target is the whole work when neither applies, such as missing code.
 - **Element** (optional, inside the target): a named part of the synopsis, the approach or the nomenclature, or a claim, a reasoning, a support, a proof assumption or a step of the Logismos record that holds the argument of the authors. The link gives the record and the unit, such as `{id: argument.capacity, unit: support-mean-field}`.
 - **Premise** (optional, inside the target). When the element names a graph reasoning, this address selects a premise used in that reasoning. For example, `element: {id: argument.capacity, unit: bound}` and `premise: {id: argument.capacity, unit: independence}` locate the use of independence in the inference of the bound. A finding on independence itself cites that claim alone.
@@ -224,6 +225,7 @@ concerns:
 
 questions:
   - id: meaning-of-error-bars
+    title: Variability shown by the error bars
     target: {passage: capacity-by-network-size}
     question: Do the error bars show the variability across networks or across trials?
     addressee: authors
@@ -231,6 +233,7 @@ questions:
 
 findings:
   - id: uncontrolled-error-at-small-size
+    title: Uncontrolled error at small network sizes
     target:
       passage: relative-size-of-neglected-term
       element: {id: argument.capacity, unit: support-mean-field}

@@ -35,6 +35,7 @@ In the invented example, the finding on the approximation applies a criterion of
 
 ```yaml
 - id: neglected-covariances-at-large-size
+  title: Neglected covariances in large populations
   target: {passage: approximate-variance}
   criterion: controlled-approximations
   criterion_status: not-met

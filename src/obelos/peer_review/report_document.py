@@ -110,7 +110,10 @@ class _Resolver:
         file = self.graph.records[unit.record]
         content = self.finding_content(unit)
         source = self.source_of(file)
-        resolved: Record = {"point": {"id": unit.record, "unit": unit.name}}
+        resolved: Record = {
+            "point": {"id": unit.record, "unit": unit.name},
+            "title": content["title"],
+        }
         if content["criterion_status"] != "met":
             resolved["reference"] = reference
             resolved["severity"] = self.severities[unit]
@@ -141,6 +144,7 @@ class _Resolver:
         content = next(q for q in file.get("questions", []) if q["id"] == unit.name)
         return {
             "point": {"id": unit.record, "unit": unit.name},
+            "title": content["title"],
             "target": self.target(self.source_of(file), content["target"]),
             "question": content["question"],
         }

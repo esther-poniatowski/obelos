@@ -37,6 +37,13 @@ Whole work
 {%- endif -%}
 {%- endmacro -%}
 
+{#- A label prints the reference of a point, if any, its title, then its location in parentheses. A
+point on the whole work prints no location. -#}
+{%- macro label(point, reference="") -%}
+**{{ reference ~ ". " if reference else "" }}{{ point.title | trim | trim(".") }}**
+{%- if "whole_work" not in point.target %} ({{ location(point.target) }}){% endif -%}
+{%- endmacro -%}
+
 {%- macro evidence(reason) -%}
 {%- for item in reason.evidence -%}
 {%- if "check" in item %} {{ item.check }}{% endif -%}
@@ -58,7 +65,7 @@ Whole work
 {%- endmacro -%}
 
 {%- macro open_finding(f) -%}
-**{{ f.reference }}. {{ location(f.target) }}.** {{ issue(f, "against") }}
+{{ label(f, f.reference) }}. {{ issue(f, "against") }}
 {%- if "weighing" in f %} {{ f.weighing | trim }}{% endif -%}
 {%- if "consequence" in f %} {{ f.consequence.statement | trim }}{% endif %}
 {% if "no_change_reason" in f %}
@@ -70,7 +77,7 @@ Whole work
 {%- endmacro -%}
 
 {%- macro strength(f) -%}
-**{{ location(f.target) }}.** {{ issue(f, "for") }}
+{{ label(f) }}. {{ issue(f, "for") }}
 {%- endmacro -%}
 
 {%- macro finding(f) -%}
@@ -88,7 +95,7 @@ Whole work
 {%- endmacro -%}
 
 {%- macro question(q) -%}
-- **{{ location(q.target) }}.** {{ q.question | trim | indent(2) }}
+- {{ label(q) }}. {{ q.question | trim | indent(2) }}
 {%- endmacro -%}
 
 {%- macro change(c) -%}

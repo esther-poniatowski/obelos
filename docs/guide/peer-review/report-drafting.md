@@ -5,11 +5,12 @@ The round holds one *answer* for each field of the report form of the venue that
 ## Answers
 
 > [!IMPORTANT] Comment form
-> Each comment holds the four parts below. A comment that presents a non-blocking change or an optional addition omits the consequence ([numbered and located comments](https://explore.plos.org/reviewer-resources/how-to-write-a-peer-review), [specific and constructive criticism](https://www.grid.ucy.ac.cy/assets/files/resources/guide4newReferees.pdf)):
+> Each comment holds the five parts below. A comment that presents a non-blocking change or an optional addition omits the consequence ([numbered and located comments](https://explore.plos.org/reviewer-resources/how-to-write-a-peer-review), [specific and constructive criticism](https://www.grid.ucy.ac.cy/assets/files/resources/guide4newReferees.pdf)):
 >
 > | Part | Content | Rule |
 > | --- | --- | --- |
-> | location | the section, equation, figure or line concerned | Each comment names at least one location. |
+> | title | the defect in words, from the title of the finding | The title follows the number of the comment, and names the defect rather than its place. |
+> | location | the section, equation, figure or line concerned | The location follows the title in parentheses. A comment on the whole work names no location. |
 > | issue | the statement of the passage, and the defect found in it | The basis of the defect fixes the statement. A demonstrated defect comes with its derivation or counterexample. A defect that cannot be verified comes as a question to the authors. A judged defect names the prior work or the criterion compared. |
 > | consequence | the main claim or the contribution left unsupported | A substantive comment names the claim or the contribution. |
 > | change | the change that removes the defect, and the evidence that could settle it; for a critical flaw, the argument that no change within the approach removes it | The comment leaves the means of the change to the authors. |
@@ -35,9 +36,9 @@ The answers are assigned to their fields first, then written in the order of the
 15. Record the exact label of the option to select in each menu.
 16. Select in the field of the recommendation the option that names the decision of the table *Recommendation*. When the menu divides a decision, such as a rejection with or without resubmission, choose by the description of each option given by the venue.
 
-In the invented example, the first comment presents the finding `neglected-covariances-at-large-size` and its blocking change in the four parts of the comment form:
+In the invented example, the first comment presents the finding `neglected-covariances-at-large-size` and its blocking change in the five parts of the comment form:
 
-> **1. Section 3, Equation (4).** The derivation of Equation (4) neglects the covariance terms of Equation (3). With the uniform covariance of Supplement A, the neglected sum exceeds the retained sum in every population of more than 101 neurons. The claim that the variance falls without limit therefore lacks support beyond this size. A restriction of the claim to populations much smaller than $1/\rho$, or a derivation of the lower bound of the variance, would remove the defect.
+> **1. Neglected covariances in large populations** (Section 3, Equation (4)). The derivation of Equation (4) neglects the covariance terms of Equation (3). With the uniform covariance of Supplement A, the neglected sum exceeds the retained sum in every population of more than 101 neurons. The claim that the variance falls without limit therefore lacks support beyond this size. A restriction of the claim to populations much smaller than $1/\rho$, or a derivation of the lower bound of the variance, would remove the defect.
 
 ## Consistency checks
 

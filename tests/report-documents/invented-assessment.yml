@@ -32,6 +32,7 @@ sections:
     content: strengths
     findings:
       - point: {id: appraisal.pooling-of-correlated-noise, unit: derivation-is-correct}
+        title: Derivation of the saturation for equal correlations
         criterion: {id: correct-derivation, condition: Each step of the derivation follows from the previous one.}
         criterion_status: met
         target:
@@ -47,6 +48,7 @@ sections:
     content: questions
     questions:
       - point: {id: appraisal.pooling-of-correlated-noise, unit: size-of-the-populations}
+        title: Sizes of the simulated populations
         target: {whole_work: true}
         question: Which population sizes do the simulations use?
   - id: major-issues
@@ -59,6 +61,7 @@ sections:
             statement: Pooling saturates under correlated noise.
         findings:
           - point: {id: appraisal.pooling-of-correlated-noise, unit: general-claim-unsupported}
+            title: General claim beyond equal correlations
             reference: M1
             severity: major
             criterion: {id: claims-follow, condition: Each claim follows from its supports.}
@@ -94,6 +97,7 @@ sections:
       - part_kind: symbol
         findings:
           - point: {id: appraisal.pooling-of-correlated-noise, unit: symbol-defined-twice}
+            title: Symbol with two meanings
             reference: m1
             severity: minor
             criterion: {id: notation-consistent, condition: Each symbol has one meaning.}
@@ -114,6 +118,7 @@ sections:
     groups:
       - findings:
           - point: {id: appraisal.pooling-of-correlated-noise, unit: figure-axis-unlabeled}
+            title: Unlabeled axis of the figure
             reference: m2
             severity: minor
             criterion: {id: figures-readable, condition: Each figure states its axes.}
@@ -133,6 +138,7 @@ sections:
       - theme: Presentation
         findings:
           - point: {id: appraisal.pooling-of-correlated-noise, unit: figure-axis-unlabeled}
+            title: Unlabeled axis of the figure
             reference: m2
             severity: minor
             criterion: {id: figures-readable, condition: Each figure states its axes.}

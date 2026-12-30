@@ -101,6 +101,7 @@ mandate:
 evaluator: Invented evaluator
 questions:
 - id: tuning-budget
+  title: Equal tuning budgets of the methods
   target:
     passage: comparison-of-methods
   question: Did each method receive the same number of trials?
@@ -108,6 +109,7 @@ questions:
   status: open
 findings:
 - id: unknown-tuning-budget
+  title: Unknown tuning budget of the methods
   target:
     passage: comparison-of-methods
   criterion: soundness
@@ -181,6 +183,7 @@ criterion_results:
   reason: The comparison is fair, and only its description is incomplete.
 findings:
 - id: article-omits-tuning-budget
+  title: Tuning budget stated in the reply alone
   target:
     passage: comparison-of-methods
   criterion: soundness

@@ -196,12 +196,16 @@ properties:
       type: object
       x-identifier: id
       additionalProperties: false
-      required: [id, target, question, addressee, status]
+      required: [id, title, target, question, addressee, status]
       properties:
         id:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
           title: Identifier
           description: A descriptive name of the question.
+        title:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Title
+          description: The subject of the question in words, which a report prints as the label of the question.
         target:
           $ref: '#/$defs/target'
         question:
@@ -244,12 +248,16 @@ properties:
       type: object
       x-identifier: id
       additionalProperties: false
-      required: [id, target, criterion, criterion_status, reasons]
+      required: [id, title, target, criterion, criterion_status, reasons]
       properties:
         id:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
           title: Identifier
           description: A descriptive name of the finding.
+        title:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+          title: Title
+          description: The subject of the finding in words, which a report prints as the label of the finding. The identifier stays fixed when the title changes.
         target:
           $ref: '#/$defs/target'
         criterion:

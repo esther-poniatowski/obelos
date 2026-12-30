@@ -407,6 +407,16 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         ),
         "$.findings[0].reasons",
     ),
+    "finding-without-title": (
+        "appraisal",
+        lambda r: r["findings"][0].pop("title"),
+        "$.findings[0]",
+    ),
+    "question-without-title": (
+        "appraisal",
+        lambda r: r["questions"][0].pop("title"),
+        "$.questions[0]",
+    ),
     "result-without-status-or-grade": (
         "appraisal",
         lambda r: r["criterion_results"][0].pop("criterion_status"),

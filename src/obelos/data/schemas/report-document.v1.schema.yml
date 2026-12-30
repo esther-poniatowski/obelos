@@ -171,7 +171,7 @@ $defs:
     description: A finding of the appraisal, with its severity, its reasons and the changes that cite it.
     type: object
     additionalProperties: false
-    required: [point, criterion, criterion_status, target, reasons, changes]
+    required: [point, title, criterion, criterion_status, target, reasons, changes]
     allOf:
       - if: {properties: {criterion_status: {const: met}}}
         then: {properties: {reference: false, severity: false, consequence: false}}
@@ -182,6 +182,8 @@ $defs:
     properties:
       point:
         $ref: '#/$defs/point'
+      title:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/properties/findings/items/properties/title
       reference:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
         title: Reference
@@ -286,10 +288,12 @@ $defs:
     description: An open question of the appraisal addressed to the authors.
     type: object
     additionalProperties: false
-    required: [point, target, question]
+    required: [point, title, target, question]
     properties:
       point:
         $ref: '#/$defs/point'
+      title:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/properties/questions/items/properties/title
       target:
         $ref: '#/$defs/target'
       question:

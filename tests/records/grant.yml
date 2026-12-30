@@ -124,6 +124,7 @@ mandate:
 evaluator: Invented evaluator
 findings:
 - id: no-test-of-second-objective
+  title: Missing test of the second objective
   target:
     passage: second-objective
   criterion: feasible-project
@@ -140,6 +141,7 @@ findings:
         id: synopsis.grant
         unit: theory-of-rule-learning
 - id: demonstrated-modelling-skills
+  title: Modeling skills shown by earlier models
   target:
     passage: track-record
   criterion: capable-investigator

@@ -59,6 +59,7 @@ mandate:
 evaluator: Invented evaluator
 findings:
 - id: infinite-width-only
+  title: Theorem limited to infinite width
   target:
     passage: main-theorem
   criterion: regime-covers-project
@@ -91,6 +92,7 @@ previous:
 evaluator: Invented evaluator
 findings:
 - id: finite-width-bound
+  title: Bound at finite width
   target:
     passage: extended-theorem
   criterion: regime-covers-project
