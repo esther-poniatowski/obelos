@@ -181,6 +181,10 @@ VALID: dict[str, tuple[str, Edit]] = {
         ),
     ),
     "consequence-without-weakened-claim": ("appraisal", _consequence(weakened=[])),
+    "consequence-without-statement": (
+        "appraisal",
+        lambda r: r["findings"][0]["consequence"].pop("statement"),
+    ),
     "coverage-of-one-part": (
         "appraisal",
         lambda r: r.update(

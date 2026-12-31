@@ -274,9 +274,9 @@ properties:
           description: The effect of the finding. Absent for the status met.
           type: object
           additionalProperties: false
-          required: [statement, weakened]
+          required: [weakened]
           properties:
-            statement: {$ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs, title: Statement, description: The effect on the claims and on the decision.}
+            statement: {$ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs, title: Statement, description: The effect on the claims and on the decision. A report prints the consequence only when the statement is recorded.}
             weakened:
               title: Weakened elements
               description: The claims that lose at least one support, and the contributions that lose their novelty or their value. Each target is a part of the synopsis, a claim of the argument, or the passage that states the claim. Empty when the finding weakens none.

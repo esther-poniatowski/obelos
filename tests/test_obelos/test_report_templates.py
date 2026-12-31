@@ -177,6 +177,17 @@ def test_non_blocking_change_is_suggested_without_consequence(tmp_path: Path) ->
     assert "The main claim holds only for equal correlations." in markdown
 
 
+def test_consequence_without_statement_prints_nothing(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    for section in document["sections"]:
+        for group in section.get("groups", []):
+            for finding in group["findings"]:
+                finding.get("consequence", {}).pop("statement", None)
+    markdown = _convert(document, tmp_path)
+    assert "The main claim holds only for equal correlations." not in markdown
+    assert "*Requested change:* Restrict the claim" in markdown
+
+
 def test_overview_entry_prints_its_title(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     entry = _section(document, "overview")["entries"][0]

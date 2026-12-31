@@ -141,11 +141,14 @@ class _Resolver:
         if "weighing" in content:
             resolved["weighing"] = content["weighing"]
         if "consequence" in content:
-            consequence = {"statement": content["consequence"]["statement"]}
+            consequence = {}
+            if "statement" in content["consequence"]:
+                consequence["statement"] = content["consequence"]["statement"]
             weakened = content["consequence"].get("weakened", [])
             if weakened:
                 consequence["weakened"] = [self.target(source, t) for t in weakened]
-            resolved["consequence"] = consequence
+            if consequence:
+                resolved["consequence"] = consequence
         resolved["changes"] = [
             self.change(change)
             for change in self.round.get("changes", [])

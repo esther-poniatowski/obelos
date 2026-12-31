@@ -261,7 +261,7 @@ $defs:
         description: The effect of the finding on the claims and on the decision.
         type: object
         additionalProperties: false
-        required: [statement]
+        minProperties: 1
         properties:
           statement:
             $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs

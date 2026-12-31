@@ -158,6 +158,18 @@ def test_citations_print_the_references(situation: dict[str, Record]) -> None:
     assert abstract["changes"][0]["change"] == "Correct the abstract, as for m1."
 
 
+def test_consequence_without_statement_keeps_its_weakened_claims(
+    situation: dict[str, Record],
+) -> None:
+    for record in situation.values():
+        for finding in record.get("findings", []):
+            finding.get("consequence", {}).pop("statement", None)
+    document = _documents(situation)[0]
+    assert not errors("report-document", document)
+    consequences = [f.get("consequence") for f in _findings(_section(document, "remaining-issues"))]
+    assert all(c is None or "statement" not in c for c in consequences)
+
+
 def test_citation_of_a_finding_without_reference_is_reported(
     situation: dict[str, Record],
 ) -> None:
