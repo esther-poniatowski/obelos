@@ -131,13 +131,17 @@ The round selects the argument, and the argument names its claim set. The checke
 
 Register `finding_context` as an instance checker for `obelos:appraisal@2` in Ekphrasis 0.16.0 or later. The function `support_links` supplies links alone. Both read the folder of the open file by default. For a divided review, pass `review_root` as the absolute review folder or a collection path relative to an ancestor of the open file. For example, `peer-reviews` includes the graphs and parts under that folder.
 
-To inspect the effect of rejecting a reasoning, set `impact_finding` to the identifier
-of a finding with status `not-met` and a list of claims. Set `configuration` to the
-path of the Anagraphe configuration relative to the vault root. The checker uses
-Logismos to test each supporting reasoning separately. The report links the blocked,
-available and unresolved routes of each affected claim. For a blocked combination,
-it also shows the status of the other inputs. The report leaves the finding and its
-consequences as recorded.
+For a finding with status `not-met`, the target names the claims under examination.
+To trace a rejection, set `rejected` to the address of a premise in the claim set
+or a reasoning in the argument graph. The round selects the graph. A premise
+rejection affects every use of that premise in the selected graphs. A reasoning
+rejection affects only that reasoning and its dependents. For an objection to the
+exposition alone, omit `rejected`. The form still links the supporting reasonings.
+
+Set `configuration` to the path of the Anagraphe configuration relative to the vault
+root. Logismos reports the blocked, available and unresolved supports. Obelos links
+the affected reasonings and the surviving inputs to blocked combinations. The
+report leaves the finding and its consequences as recorded.
 
 ### Reasons
 

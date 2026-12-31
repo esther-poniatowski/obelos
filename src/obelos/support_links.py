@@ -38,19 +38,19 @@ def support_links(
 
 def finding_context(
     value: Record, *, file: str, review_root: str | Path | None = None,
-    impact_finding: str | None = None, configuration: str = "anagraphe.yml",
+    configuration: str = "anagraphe.yml",
     **_context: object,
 ) -> list[Record]:
     """Supply round-specific choices, links and an optional conditional impact report."""
     return _finding_items(
         value, file, review_root, restrict_choices=True,
-        impact_finding=impact_finding, configuration=configuration,
+        configuration=configuration,
     )
 
 
 def _finding_items(
     value: Record, file: str, review_root: str | Path | None, *, restrict_choices: bool,
-    impact_finding: str | None = None, configuration: str = "anagraphe.yml",
+    configuration: str = "anagraphe.yml",
 ) -> list[Record]:
     if not value.get("id") or not value.get("findings"):
         return []
@@ -153,7 +153,7 @@ def _finding_items(
                     "value": label,
                     "target": {"id": argument["id"], "unit": reasoning["id"]},
                 })
-    if impact_finding:
+    if restrict_choices and any("rejected" in finding for finding in value["findings"]):
         from .finding_impact import impact_context
-        contexts.extend(impact_context(graph, value, file, configuration, impact_finding))
+        contexts.extend(impact_context(graph, value, file, configuration))
     return contexts

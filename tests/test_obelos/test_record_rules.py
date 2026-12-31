@@ -216,19 +216,20 @@ def test_finding_impact_reports_surviving_supports(tmp_path: Path) -> None:
     finding["target"] = {"claims": [{"claim": finding["target"]["element"]}]}
     graph = situation["argument.proof"]
     claims = situation["claims.proof"]
-    for unit in ("other", "joint", "alternative"):
+    for unit in ("other", "joint", "alternative", "parallel"):
         claims["claims"].append({"id": unit, "kind": "proposition", "statement": unit})
     for name, conclusion, premises in (
         ("independent", "other", ["data"]),
         ("combine", "joint", ["result", "other"]),
         ("dependent", "alternative", ["result"]),
         ("separate", "alternative", ["data"]),
+        ("pair", "parallel", ["other", "data"]),
     ):
         graph["reasonings"].append({
             "id": name, "relation": "supports", "method": "analytical",
             "premises": [{"premise": {"id": claims["id"], "unit": unit}} for unit in premises],
             "conclusion": {"id": claims["id"], "unit": conclusion},
-            **({"use": "combine"} if name == "combine" else {}),
+            **({"use": "combine"} if name in {"combine", "pair"} else {}),
         })
     round_ = situation["round.proof"]
     round_["documents"] = [{"sections": [{"argument": {"id": graph["id"]}}]}]
@@ -237,10 +238,12 @@ def test_finding_impact_reports_surviving_supports(tmp_path: Path) -> None:
     file = str(tmp_path / "appraisal.yml")
 
     def report() -> list[Record]:
-        items = finding_context(app, file=file, impact_finding=finding["id"])
+        items = finding_context(app, file=file)
         assert not [item for item in items if "severity" in item], items
-        return [item for item in items if item["label"] == "If estimate is rejected"]
+        return [item for item in items if item["label"].startswith("If ")]
 
+    assert not report()
+    finding["rejected"] = {"id": graph["id"], "unit": "estimate"}
     rows = report()
     assert [row["value"] for row in rows] == [
         "Blocked · result · estimate",
@@ -248,12 +251,28 @@ def test_finding_impact_reports_surviving_supports(tmp_path: Path) -> None:
         "Blocked · alternative · dependent",
         "Still available · alternative · separate",
         "Still available · other · independent",
+        "Still available · parallel · pair",
     ]
-    assert all(row["path"] == "findings[0].target.claims[0].claim" for row in rows)
+    assert all(row["path"] == "findings[0].rejected" for row in rows)
     assert all(row["target"] == {"id": graph["id"], "unit": row["value"].split(" · ")[-1]}
                for row in rows)
+    finding["target"]["claims"].append({"claim": {"id": claims["id"], "unit": "other"}})
+    finding["rejected"] = {"id": claims["id"], "unit": "result"}
+    rows = report()
+    assert all(row["label"] == "If result is rejected" for row in rows)
+    assert {row["value"] for row in rows} == {
+        "Blocked · joint · combine",
+        "Blocked · alternative · dependent",
+        "Still available · alternative · separate",
+        "Still available · other · independent",
+        "Still available · parallel · pair",
+    }
+    del finding["rejected"]
+    assert not report()
+    finding["rejected"] = {"id": graph["id"], "unit": "estimate"}
     finding["criterion_status"] = "undecided"
     assert not report()
+    assert any(d.rule == "schema" for d in check(situation.values()).defects)
 
 
 def test_claim_list_tracks_each_support_after_removal(tmp_path: Path) -> None:
@@ -359,6 +378,17 @@ def test_round_selects_the_graph_and_preserves_the_premise_address() -> None:
     assert list(result.graph.supporting_reasonings(finding["target"]["element"], appraisal)) == [
         (graph, graph["reasonings"][0])
     ]
+    for rejected in ({"id": graph["id"], "unit": "estimate"}, {"id": "claims.proof", "unit": "data"}):
+        finding["rejected"] = rejected
+        assert not check(situation.values()).defects
+    for rejected in ({"id": other["id"], "unit": "estimate"}, {"id": "claims.proof", "unit": "result"}):
+        finding["rejected"] = rejected
+        assert any(d.rule == "type" for d in check(situation.values()).defects)
+    finding["rejected"] = {"id": graph["id"], "unit": "estimate"}
+    finding["criterion_status"] = "met"
+    assert any(d.rule == "schema" for d in check(situation.values()).defects)
+    finding["criterion_status"] = "not-met"
+    del finding["rejected"]
     finding["target"] = {
         "element": {"id": graph["id"], "unit": "estimate"},
         "premise": {"id": "claims.proof", "unit": "data"},

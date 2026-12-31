@@ -243,6 +243,13 @@ properties:
           description: The subject of the finding in words, which a report prints as the label of the finding. The identifier stays fixed when the title changes.
         target:
           $ref: '#/$defs/finding_target'
+        rejected:
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+          required: [id, unit]
+          title: rejected
+          x-kind: target-reference
+          x-target-contract: ['logismos:claims@1', 'logismos:argument-graph@3']
+          description: Select the premise or reasoning to reject in the support report. Leave this field absent for an objection to the exposition alone.
         criterion:
           $ref: '#/$defs/criterion'
         criterion_status:
@@ -290,6 +297,8 @@ properties:
           then: {required: [consequence]}
         - if: {required: [criterion_status], properties: {criterion_status: {enum: [met, not-met]}}}
           then: {properties: {questions: false}}
+        - if: {required: [criterion_status], properties: {criterion_status: {const: not-met}}}
+          else: {properties: {rejected: false}}
         - if: {required: [criterion_status], properties: {criterion_status: {const: met}}}
           then: {properties: {consequence: false, reasons: {$ref: '#/$defs/holds_reason_for'}}}
         - if: {required: [criterion_status], properties: {criterion_status: {const: not-met}}}

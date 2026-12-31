@@ -87,6 +87,23 @@ class RecordGraph:
             if "argument" in section
         }
 
+    def rejection_graphs(self, appraisal: Record, rejected: Record) -> Iterator[Record]:
+        """Find the selected graphs that use the exact premise or contain the reasoning."""
+        address = Target.parse(rejected)
+        for key in sorted(self.round_arguments(appraisal)):
+            graph = self.records.get(key)
+            if graph is None or contract_of(graph) != "logismos:argument-graph@3":
+                continue
+            if address.id == key and any(
+                Target(id=key, unit=row["id"]) == address for row in graph["reasonings"]
+            ):
+                yield graph
+            elif Target.parse(graph["claim_set"]) == Target(id=address.id) and any(
+                Target.parse(entry["premise"]) == address
+                for row in graph["reasonings"] for entry in row["premises"]
+            ):
+                yield graph
+
     def supporting_reasonings(
         self, claim: Record, appraisal: Record, *, require_round: bool = False
     ) -> Iterator[tuple[Record, Record]]:

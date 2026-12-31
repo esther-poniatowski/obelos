@@ -137,6 +137,11 @@ def _argument_target_defects(graph: RecordGraph, record: Record) -> Defects:
     """Check the kind required by a claim citation or a premise-specific appraisal target."""
     claims = [entry["claim"] for entry in record.get("main_claims", []) if "claim" in entry]
     for finding in record.get("findings", []):
+        if "rejected" in finding and not any(graph.rejection_graphs(record, finding["rejected"])):
+            yield Defect(
+                "type", record["id"],
+                f"{finding['rejected']['unit']} is not a premise or reasoning of the selected argument",
+            )
         for row in finding["target"].get("claims", []):
             claims.append(row["claim"])
         for target in finding.get("consequence", {}).get("weakened", []):
