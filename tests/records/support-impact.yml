@@ -1,0 +1,209 @@
+# Invented review. The reviewer questions both claims, but only convergence depends on the exchange.
+_schema: obelos:assignment@1
+id: assignment.proof
+venue:
+  id: venue.mathematics
+competing_interests: []
+---
+_schema: logismos:case-definitions@1
+id: cases.proof
+variables: []
+objects: []
+conditions: []
+---
+_schema: obelos:criteria-set@1
+id: criteria.proof
+title: Criteria for a proof
+criteria:
+- id: valid-steps
+  condition: Each step follows from the earlier steps.
+  object:
+    unit: claim
+  test: Derive each step again.
+  origin: evaluator
+---
+_schema: obelos:mandate@1
+id: mandate.proof
+decision: The editor decides whether to publish the proof.
+scope: The proof.
+criteria:
+- criterion:
+    id: criteria.proof
+    unit: valid-steps
+  weight: required
+---
+_schema: obelos:source@1
+id: source.proof
+title: An Invented Proof
+version:
+  label: resubmission
+passages:
+- id: proof-of-convergence
+  type: theorem
+  source_label: '3'
+---
+_schema: obelos:venue@1
+id: venue.mathematics
+name: Invented Journal of Proofs
+practices:
+- act: share-the-work
+  permission: forbidden
+- act: keep-copies
+  permission: unstated
+- act: use-external-tools
+  permission: unstated
+- act: involve-another-reviewer
+  permission: unstated
+earlier_reviews: assess
+requests_changes: true
+report_form:
+- id: report
+  label: Report
+  mandatory: true
+  readers:
+  - reader: authors
+  files: true
+---
+_schema: logismos:claims@1
+id: claims.proof
+cases:
+  id: cases.proof
+claims:
+- id: pointwise
+  kind: proposition
+  statement: The sequence converges pointwise.
+- id: convergence
+  kind: proposition
+  statement: The integrals converge to the integral of the limit.
+- id: estimate
+  kind: proposition
+  statement: Each integral has absolute value at most one by the triangle inequality.
+- id: error-bound
+  kind: proposition
+  statement: The difference between any two integrals has absolute value at most two.
+---
+_schema: logismos:argument-graph@3
+id: argument.proof
+claim_set:
+  id: claims.proof
+reasonings:
+- id: exchange-limits
+  relation: supports
+  method: analytical
+  presentation: prose
+  premises:
+  - premise:
+      id: claims.proof
+      unit: pointwise
+    origin: stated
+  conclusion:
+    id: claims.proof
+    unit: convergence
+- id: direct-bound
+  relation: supports
+  method: analytical
+  presentation: prose
+  premises:
+  - premise:
+      id: claims.proof
+      unit: estimate
+    origin: stated
+  conclusion:
+    id: claims.proof
+    unit: error-bound
+---
+_schema: obelos:appraisal@2
+id: appraisal.proof
+source:
+  id: source.proof
+mandate:
+  id: mandate.proof
+evaluator: Invented substitute
+findings:
+- id: unjustified-exchange
+  title: Unjustified exchange of limits
+  target:
+    passage: proof-of-convergence
+    claims:
+    - claim:
+        id: claims.proof
+        unit: convergence
+    - claim:
+        id: claims.proof
+        unit: error-bound
+  criterion: valid-steps
+  criterion_status: not-met
+  reasons:
+  - stance: against
+    statement: The convergence is not uniform.
+    evidence:
+    - check: On the unit interval, a spike of height n on (0, 1/n) converges pointwise to zero but has integral one.
+  consequence:
+    statement: The exchange undermines both convergence and the error bound.
+    weakened:
+    - element:
+        id: claims.proof
+        unit: convergence
+    - element:
+        id: claims.proof
+        unit: error-bound
+  rejected:
+    id: argument.proof
+    unit: exchange-limits
+follow_up:
+- comment:
+    document: First report of another reviewer
+    source_label: W2
+    quotation: The exchange of limits is not justified.
+  status: not-addressed
+  findings:
+  - unjustified-exchange
+- comment:
+    document: First report of another reviewer
+    source_label: W3
+    quotation: The notation is undefined.
+  status: addressed
+  reason: The new version defines it.
+criterion_results:
+- criterion: valid-steps
+  criterion_status: not-met
+  findings:
+  - unjustified-exchange
+---
+_schema: obelos:round@2
+id: round.impact-proof
+assignment:
+  id: assignment.proof
+appraisal:
+  id: appraisal.proof
+materials:
+- type: reviewer-report
+  location: Invented system
+answers:
+- field: report
+  comments:
+  - id: exchange
+    text: Pointwise convergence alone does not justify the exchange.
+    changes: [justify-exchange]
+    findings:
+    - id: appraisal.proof
+      unit: unjustified-exchange
+  files:
+  - location: proof.pdf
+    document: reconstruction
+changes:
+- id: justify-exchange
+  change: Justify the exchange of limit and integral.
+  role: blocking
+  findings:
+  - id: appraisal.proof
+    unit: unjustified-exchange
+documents:
+- id: reconstruction
+  title: Reconstruction
+  sections:
+  - id: proof
+    title: Proof
+    content: argument
+    argument:
+      id: argument.proof

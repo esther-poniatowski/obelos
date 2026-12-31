@@ -187,8 +187,9 @@ def split_review() -> Situation:
     return situation
 
 
-def test_finding_impact_reports_surviving_supports(tmp_path: Path) -> None:
-    """A failed reasoning blocks a combination while its other input retains support."""
+@pytest.fixture
+def impact_repository(tmp_path: Path) -> Path:
+    """Provide the Logismos schemas and the Anagraphe configuration for a review."""
     from anagraphe_read import ADDRESSING_ID, addressing_schema
 
     logismos = pytest.importorskip("logismos")
@@ -210,6 +211,59 @@ def test_finding_impact_reports_surviving_supports(tmp_path: Path) -> None:
         "_schema": "anagraphe:configuration@4", "repository": {"id": "test"},
         "targets": {"records": {"registry": "registry.yml"}},
     }))
+    return tmp_path
+
+
+def test_finding_impact_is_independent_of_recorded_consequences(impact_repository: Path) -> None:
+    """The reviewer can disagree with the graph and edit either judgment independently."""
+    situation = deepcopy(SITUATIONS["support-impact"])
+    app = situation["appraisal.proof"]
+    finding = app["findings"][0]
+    original = deepcopy(finding["consequence"])
+    file = impact_repository / "appraisal.proof.yml"
+    for record in situation.values():
+        path = impact_repository / f"{record['id']}.yml"
+        path.write_text(yaml.safe_dump(record), encoding="utf-8")
+    saved = file.read_bytes()
+
+    def report() -> list[Record]:
+        before = deepcopy(app)
+        items = finding_context(app, file=str(file))
+        assert app == before
+        assert file.read_bytes() == saved
+        assert not [item for item in items if "severity" in item], items
+        assert not check(situation.values()).defects
+        assert severities(situation) == {"round.impact-proof": {"unjustified-exchange": "major"}}
+        return [item for item in items if item["label"].startswith("If ")]
+
+    # The saved appraisal names both claims, but the exchange supports convergence alone.
+    assert [row["element"]["unit"] for row in original["weakened"]] == [
+        "convergence", "error-bound",
+    ]
+    initial = report()
+    assert [row["value"] for row in initial] == ["Blocked · convergence · exchange-limits"]
+
+    # The open form takes precedence over the saved appraisal.
+    finding["rejected"]["unit"] = "direct-bound"
+    changed = report()
+    assert changed == [{
+        "kind": "context", "path": "findings[0].rejected",
+        "label": "If direct-bound is rejected", "value": "Blocked · error-bound · direct-bound",
+        "target": {"id": "argument.proof", "unit": "direct-bound"},
+    }]
+    assert finding["consequence"] == original
+
+    # Keep the disagreement when editing both the wording and the list.
+    finding["consequence"] = {
+        "statement": "Only convergence loses support.",
+        "weakened": [{"element": {"id": "claims.proof", "unit": "convergence"}}],
+    }
+    assert report() == changed
+
+
+def test_finding_impact_reports_surviving_supports(impact_repository: Path) -> None:
+    """A failed reasoning blocks a combination while its other input retains support."""
+    tmp_path = impact_repository
     situation = split_review()
     app = situation["appraisal.proof"]
     finding = app["findings"][0]
