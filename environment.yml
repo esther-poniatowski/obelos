@@ -34,6 +34,8 @@ dependencies:
   - rich                   # terminal output formatting
   # Sibling tools, pinned at exact commits
   - pip:
+      # The optional finding impact report uses the Logismos workspace reader.
+      - logismos @ git+https://github.com/esther-poniatowski/logismos.git@a4aa40b9570bea0e7c596078203c5a4c5b38dbc6
       # The package reads the addressing definitions that the schemas reference. The reader of
       # Anagraphe requires Hodegos, Kleisis and Merismos.
       - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@f4782dd3f84ddcf3141740c26e97d160ce05fcf4#subdirectory=packages/read-python

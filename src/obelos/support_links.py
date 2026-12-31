@@ -37,14 +37,20 @@ def support_links(
 
 
 def finding_context(
-    value: Record, *, file: str, review_root: str | Path | None = None, **_context: object
+    value: Record, *, file: str, review_root: str | Path | None = None,
+    impact_finding: str | None = None, configuration: str = "anagraphe.yml",
+    **_context: object,
 ) -> list[Record]:
-    """Supply claim choices and links from the same round, even before a claim is selected."""
-    return _finding_items(value, file, review_root, restrict_choices=True)
+    """Supply round-specific choices, links and an optional conditional impact report."""
+    return _finding_items(
+        value, file, review_root, restrict_choices=True,
+        impact_finding=impact_finding, configuration=configuration,
+    )
 
 
 def _finding_items(
-    value: Record, file: str, review_root: str | Path | None, *, restrict_choices: bool
+    value: Record, file: str, review_root: str | Path | None, *, restrict_choices: bool,
+    impact_finding: str | None = None, configuration: str = "anagraphe.yml",
 ) -> list[Record]:
     if not value.get("id") or not value.get("findings"):
         return []
@@ -147,4 +153,7 @@ def _finding_items(
                     "value": label,
                     "target": {"id": argument["id"], "unit": reasoning["id"]},
                 })
+    if impact_finding:
+        from .finding_impact import impact_context
+        contexts.extend(impact_context(graph, value, file, configuration, impact_finding))
     return contexts

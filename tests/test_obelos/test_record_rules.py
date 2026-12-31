@@ -187,6 +187,75 @@ def split_review() -> Situation:
     return situation
 
 
+def test_finding_impact_reports_surviving_supports(tmp_path: Path) -> None:
+    """A failed reasoning blocks a combination while its other input retains support."""
+    from anagraphe_read import ADDRESSING_ID, addressing_schema
+
+    logismos = pytest.importorskip("logismos")
+    schemas = Path(logismos.__file__).parent / "schemas"
+    if not schemas.exists():
+        schemas = schemas.parents[2] / "schemas"
+    registry = {"_schema": "kleisis:schema-registry@2", "exports": [], "schemas": {},
+                "resources": {ADDRESSING_ID: "addressing.yml"}}
+    for name in ("argument-graph.v3.schema.yml", "claims.v1.schema.yml",
+                 "case-definitions.v1.schema.yml"):
+        path = schemas / name
+        schema = yaml.safe_load(path.read_text())
+        contract = schema["properties"]["_schema"]["const"]
+        registry["schemas"][contract] = path.name
+        (tmp_path / path.name).write_bytes(path.read_bytes())
+    (tmp_path / "addressing.yml").write_text(yaml.safe_dump(addressing_schema()))
+    (tmp_path / "registry.yml").write_text(yaml.safe_dump(registry))
+    (tmp_path / "anagraphe.yml").write_text(yaml.safe_dump({
+        "_schema": "anagraphe:configuration@4", "repository": {"id": "test"},
+        "targets": {"records": {"registry": "registry.yml"}},
+    }))
+    situation = split_review()
+    app = situation["appraisal.proof"]
+    finding = app["findings"][0]
+    finding["target"] = {"claims": [{"claim": finding["target"]["element"]}]}
+    graph = situation["argument.proof"]
+    claims = situation["claims.proof"]
+    for unit in ("other", "joint", "alternative"):
+        claims["claims"].append({"id": unit, "kind": "proposition", "statement": unit})
+    for name, conclusion, premises in (
+        ("independent", "other", ["data"]),
+        ("combine", "joint", ["result", "other"]),
+        ("dependent", "alternative", ["result"]),
+        ("separate", "alternative", ["data"]),
+    ):
+        graph["reasonings"].append({
+            "id": name, "relation": "supports", "method": "analytical",
+            "premises": [{"premise": {"id": claims["id"], "unit": unit}} for unit in premises],
+            "conclusion": {"id": claims["id"], "unit": conclusion},
+            **({"use": "combine"} if name == "combine" else {}),
+        })
+    round_ = situation["round.proof"]
+    round_["documents"] = [{"sections": [{"argument": {"id": graph["id"]}}]}]
+    for record in (round_, graph, claims, situation["cases.proof"]):
+        (tmp_path / f"{record['id']}.yml").write_text(yaml.safe_dump(record))
+    file = str(tmp_path / "appraisal.yml")
+
+    def report() -> list[Record]:
+        items = finding_context(app, file=file, impact_finding=finding["id"])
+        assert not [item for item in items if "severity" in item], items
+        return [item for item in items if item["label"] == "If estimate is rejected"]
+
+    rows = report()
+    assert [row["value"] for row in rows] == [
+        "Blocked · result · estimate",
+        "Blocked · joint · combine",
+        "Blocked · alternative · dependent",
+        "Still available · alternative · separate",
+        "Still available · other · independent",
+    ]
+    assert all(row["path"] == "findings[0].target.claims[0].claim" for row in rows)
+    assert all(row["target"] == {"id": graph["id"], "unit": row["value"].split(" · ")[-1]}
+               for row in rows)
+    finding["criterion_status"] = "undecided"
+    assert not report()
+
+
 def test_claim_list_tracks_each_support_after_removal(tmp_path: Path) -> None:
     situation = split_review()
     app = situation["appraisal.proof"]
