@@ -1,4 +1,4 @@
-_schema: obelos:source@1
+_schema: obelos:source@2
 id: source.pooling-of-correlated-noise.submitted
 title: Pooling Removes Noise in Neural Populations of Every Size
 version:

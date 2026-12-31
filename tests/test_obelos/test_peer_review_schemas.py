@@ -104,6 +104,22 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda r: r["completion"].update(date="January"),
         "$.completion.date",
     ),
+    "change-with-text-and-repeat": (
+        "round",
+        _change("restrict-claim", repeats={"id": "round.pooling.zero", "unit": "restrict-claim"}),
+        "$.changes[0]",
+    ),
+    "change-without-text-or-repeat": ("round", lambda r: r["changes"][0].pop("change"), "$.changes[0]"),
+    "comment-without-text-on-two-changes": (
+        "round",
+        lambda r: r["answers"][0]["comments"][2].pop("text"),
+        "$.answers[0].comments[2]",
+    ),
+    "comment-without-text-on-a-finding": (
+        "round",
+        lambda r: r["answers"][0]["comments"][4].pop("text"),
+        "$.answers[0].comments[4]",
+    ),
 }
 
 
@@ -125,3 +141,34 @@ def test_planted_defect_is_reported(case: str) -> None:
     found = errors(kind, record)
     assert found
     assert {message.split(": ", 1)[0] for message in found} == {location}
+
+
+def test_repeated_change_and_comment_without_text_are_valid() -> None:
+    record = deepcopy(RECORDS["round"])
+    change = record["changes"][1]
+    del change["change"]
+    change["repeats"] = {"id": "round.pooling.zero", "unit": "compare-with-earlier-work"}
+    del record["answers"][0]["comments"][1]["text"]
+    assert not errors("round", record)
+
+
+def test_follow_up_locates_the_point_and_the_reply() -> None:
+    record = deepcopy(JOURNAL["appraisal.pooling.revised"])
+    entry = record["follow_up"][0]
+    entry["passage"] = "restricted-claim"
+    entry["evidence"] = [
+        {"reply": "The claim now holds below 101 neurons.", "document": "Invented reply",
+         "location": "Answer to comment 1"}
+    ]
+    assert not errors("appraisal", record)
+
+
+def test_each_major_names_its_own_list_of_affected_elements() -> None:
+    record = deepcopy(JOURNAL["appraisal.pooling.revised"])
+    consequence = next(f for f in record["findings"] if "consequence" in f)["consequence"]
+    consequence["weakened"] = consequence.pop("affected")
+    assert errors("appraisal", record)
+    record["_schema"] = "obelos:appraisal@2"
+    record["follow_up"] = [{k: v for k, v in e.items() if k not in ("passage", "evidence")}
+                           for e in record["follow_up"]]
+    assert not errors("appraisal", record)

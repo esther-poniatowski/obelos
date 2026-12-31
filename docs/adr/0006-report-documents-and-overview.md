@@ -1,6 +1,6 @@
 # ADR 0006: Report Documents and Overview
 
-**Status**: Accepted by the researcher on 2026-12-24, and implemented within version 1 of the formats, which no consumer holds a record of. The decision extends [ADR 0003](0003-peer-review-records.md) and keeps its severity. On 2026-12-29, after the comparison with the [vocabulary of peer review](../references/peer-review-vocabulary.md), the sending of the report became `completion`, the sections gained the contents `strengths` and `questions`, and the documents of the venue take the types of Crossref and JATS4R. On 2026-12-30, the implication "Writing the documents" followed the reader of YAML records that Metaplasmos added.
+**Status**: Accepted by the researcher on 2026-12-24, and implemented within version 1 of the formats, which no consumer holds a record of. The decision extends [ADR 0003](0003-peer-review-records.md) and keeps its severity. On 2026-12-29, after the comparison with the [vocabulary of peer review](../references/peer-review-vocabulary.md), the sending of the report became `completion`, the sections gained the contents `strengths` and `questions`, and the documents of the venue take the types of Crossref and JATS4R. On 2026-12-30, the implication "Writing the documents" followed the reader of YAML records that Metaplasmos added. On 2026-12-31, four fields moved to `obelos:round@3`, since a consumer holds records of `obelos:round@2`: the theme `text` and `change_labels`, the section `locations` and the change `title`. The round had added these fields after the first record of that consumer.
 
 ---
 
@@ -37,7 +37,7 @@ For the documents:
 For the effect of a finding:
 
 1. **Severity from the effect**: a finding is major when it weakens a claim.
-2. **Severity from the advice, effect beside it**: the severity follows from the field `role` of the changes, as in ADR 0003, and the list `weakened` of the finding states its effect.
+2. **Severity from the advice, effect beside it**: the severity follows from the field `role` of the changes, as in ADR 0003, and the list `affected` of the finding states its effect.
 
 ---
 
@@ -89,7 +89,7 @@ An optional addition with references suggests literature. A role for optional ch
 
 1. The round describes the documents and the answers that upload them.
 2. The main file of the appraisal holds the overview.
-3. The severity follows from the advice, the list `weakened` states the effect, and a note reports each disagreement.
+3. The severity follows from the advice, the list `affected` states the effect, and a note reports each disagreement.
 4. A change cites its references, and an optional addition with references suggests literature.
 
 ---

@@ -26,9 +26,9 @@ A part of the work left unchecked by the reviewer, for lack of time or of expert
 
 ## Substantive defects
 
-A defect is *substantive* when, as long as the defect stands, a main claim loses a support, or the claimed contribution loses its novelty or fails a criterion of the venue. A support is lost when it no longer establishes the claim. A claim that rests on two supports, such as a derivation and simulations, loses a support when either of them is lost. The consequence of a substantive defect lists these claims and contributions under `weakened`.
+A defect is *substantive* when, as long as the defect stands, a main claim loses a support, or the claimed contribution loses its novelty or fails a criterion of the venue. A support is lost when it no longer establishes the claim. A claim that rests on two supports, such as a derivation and simulations, loses a support when either of them is lost. The consequence of a substantive defect lists these claims and contributions under `affected`.
 
-A defect that weakens a support and leaves it standing is not substantive, and its list `weakened` is empty. For example, undefined error bars leave a simulation supporting its claim when the effect shown exceeds any plausible variability across runs.
+A defect that weakens a support and leaves it standing is not substantive, and its list `affected` is empty. For example, undefined error bars leave a simulation supporting its claim when the effect shown exceeds any plausible variability across runs.
 
 ## Severity and role of a change
 
@@ -58,7 +58,7 @@ The recommendation follows from the first row whose condition holds. The rows na
 
 ## Grades of support and significance
 
-The shipped [scales of strength of support and significance of findings](../../../src/obelos/data/criteria/assessment-scales.yml) grade the work on two criteria, from the [eLife assessment vocabulary](https://elifesciences.org/inside-elife/db24dd46/elife-s-new-model-what-is-an-elife-assessment). The most severe defect whose list `weakened` names a main claim bounds the grade of `strength-of-support`: such a critical defect gives `inadequate`, such a major defect gives at most `incomplete`, and minor defects alone give at most `solid`. A defect that weakens no main claim, such as a defect of novelty, leaves this grade unbounded. Above `solid`, the grade compares the methods with the current state of the art, a judgment of the reviewer. The bound belongs to this guide, since the cited scale states none.
+The shipped [scales of strength of support and significance of findings](../../../src/obelos/data/criteria/assessment-scales.yml) grade the work on two criteria, from the [eLife assessment vocabulary](https://elifesciences.org/inside-elife/db24dd46/elife-s-new-model-what-is-an-elife-assessment). The most severe defect whose list `affected` names a main claim bounds the grade of `strength-of-support`: such a critical defect gives `inadequate`, such a major defect gives at most `incomplete`, and minor defects alone give at most `solid`. A defect that affects no main claim, such as a defect of novelty, leaves this grade unbounded. Above `solid`, the grade compares the methods with the current state of the art, a judgment of the reviewer. The bound belongs to this guide, since the cited scale states none.
 
 The mandate selects `significance-of-findings` only when the criteria of the venue include significance.
 

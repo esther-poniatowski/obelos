@@ -1,4 +1,4 @@
-_schema: obelos:approach@1
+_schema: obelos:approach@2
 id: approach.pooling-of-correlated-noise.submitted
 source: {id: source.pooling-of-correlated-noise.submitted}
 models:

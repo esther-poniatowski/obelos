@@ -37,11 +37,13 @@ The cases that defeated the former rules now have the expected result:
 
 ## Open points
 
-- **Repeated change.** A defect that remains open over two rounds needs a change in each round. If the request is identical, its text is written twice, as in the records of the theorem.
-- **Location in the new version.** An unresolved finding keeps the passage of the earlier version, whose numbering can differ from the new one. An optional passage in the follow-up entry would give the new location.
-- **Source of a reply.** The reason of a status can quote the reply of the authors, but no field locates the quotation in the reply.
-- **Grade and status.** No rule reports a grade below the minimum beside a status `met`.
-- **Passage of a claim.** No rule can verify that a passage listed under `weakened` states a claim.
+The researcher settled the five points on 2026-12-31, in `obelos:appraisal@3` and `obelos:round@3`. Each point below ends with its settlement, and the [record model](../../internals/record-model.md) describes the fields.
+
+- **Repeated change.** A defect that remains open over two rounds needs a change in each round. If the request is identical, its text is written twice, as in the records of the theorem. *Settled*: a change can repeat an earlier change under `repeats`.
+- **Location in the new version.** An unresolved finding keeps the passage of the earlier version, whose numbering can differ from the new one. An optional passage in the follow-up entry would give the new location. *Settled*: a follow-up entry can give the `passage` of the new version and the `evidence` of its reason.
+- **Source of a reply.** The reason of a status can quote the reply of the authors, but no field locates the quotation in the reply. *Settled*: the evidence of a reply names its `document` and its `location`.
+- **Grade and status.** No rule reports a grade below the minimum beside a status `met`. *Settled*: a status `met` or `not-met` that contradicts the grade and the threshold is a defect.
+- **Passage of a claim.** No rule can verify that a passage listed under `weakened` states a claim. *Settled*: a passage affected alone that no part of the synopsis cites is a point to read again.
 
 ## Limits
 

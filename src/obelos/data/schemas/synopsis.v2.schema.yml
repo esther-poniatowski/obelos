@@ -1,0 +1,132 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/synopsis.v2.schema.yml
+title: Synopsis
+description: States one version of a work in the terms of its authors. When the source names an earlier version that has a synopsis, the record states only the parts that changed.
+type: object
+x-identifier: id
+additionalProperties: false
+required: [_schema, id, source]
+anyOf:
+  - required: [question]
+  - required: [contributions]
+  - required: [main_claims]
+  - required: [dropped]
+properties:
+  _schema:
+    const: obelos:synopsis@2
+  id:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+    title: Identifier
+    description: The identifier of the record, unique within its repository.
+    x-kind: label
+    examples: [synopsis.sparse-coding-capacity.submitted]
+  source:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: Source
+    description: The version of the work described.
+    x-target-contract: ['obelos:source@1', 'obelos:source@2']
+  question:
+    title: Question
+    description: The question that the work addresses.
+    type: object
+    additionalProperties: false
+    required: [statement]
+    properties:
+      statement:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Statement
+        description: The question, as the authors state it.
+      passage:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+        title: Passage
+        description: The identifier of a passage declared by the source.
+  contributions:
+    title: Contributions
+    description: The contributions that the authors claim.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Contribution
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, statement]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Identifier
+          description: A descriptive name of the contribution.
+        statement:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Statement
+          description: The contribution, as the authors state it.
+        passage:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Passage
+          description: The identifier of a passage declared by the source.
+        prior_work:
+          title: Prior work
+          description: The closest earlier works cited by the authors.
+          type: array
+          minItems: 1
+          items:
+            title: Earlier work
+            type: object
+            additionalProperties: false
+            required: [citation]
+            properties:
+              citation:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Citation
+                description: The citation key or the persistent link of the earlier work.
+              difference:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+                title: Difference
+                description: The difference that the authors state between both works.
+  main_claims:
+    title: Main claims
+    description: The claims that the authors present as their main results. The list states no judgment of the evaluator.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Main claim
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id]
+      anyOf:
+        - required: [passage]
+        - required: [claim]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Identifier
+          description: A descriptive name of the claim.
+        statement:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Statement
+          description: The claim, when neither its passage nor its argument states it alone.
+        passage:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Passage
+          description: The identifier of a passage declared by the source.
+        claim:
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+          required: [id, unit]
+          title: Linked claim
+          description: The claim of a Logismos record, where the record is the argument and the unit is the claim.
+          x-target-contract: ['logismos:argument', 'logismos:argument-graph']
+  dropped:
+    title: Dropped parts
+    description: The named parts stated for an earlier version that this version no longer holds.
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items:
+      $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier

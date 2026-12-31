@@ -2,11 +2,12 @@
 {#- Default template of a report document of Obelos, under the contract obelos:report-document@1.
 
 The document title is a heading of level 1, each section title a heading of level 2, and each group
-of findings a heading of level 3. Each open finding follows the comment form of the Obelos guide:
-its reference, title and location, the reasons against it, the weighing, the consequence, then each
-change or the reason for which no change removes the defect. In a numbered group, the heading
-carries the reference of the comment, and a change cited by several findings prints once, after the
-first of them. -#}
+of findings a heading of level 3, followed by the text of its theme. Each open finding follows the
+comment form of the Obelos guide: its reference, title and location, the reasons against it, the
+weighing, the consequence, then each change or the reason for which no change removes the defect.
+A section whose locations are omitted prints no location. In a numbered group, the heading carries
+the reference of the comment, and a change cited by several findings prints once, after the first
+of them. -#}
 {%- import "parts.md.j2" as parts %}
 {{ record.title | heading(1) }}
 {% for section in record.sections %}
@@ -22,20 +23,23 @@ first of them. -#}
 {% endfor %}
 {% elif section.content == "strengths" %}
 {% for f in section.findings %}
-{{ parts.strength(f) }}
+{{ parts.strength(f, section.locations | default("printed")) }}
 {% endfor %}
 {% elif section.content == "questions" %}
 {% for q in section.questions %}
-{{ parts.question(q) }}
+{{ parts.question(q, section.locations | default("printed")) }}
 {% endfor %}
 {% elif section.content == "findings" %}
 {% for g in section.groups %}
 {% if "theme" in g or "claim" in g or "part_kind" in g %}
 {{ parts.group_title(g) | heading(3) }}
 {% endif %}
+{% if "text" in g %}
+{{ g.text | trim }}
+{% endif %}
 {% for f in g.findings %}
 {% set printed = g.findings[:loop.index0] | map(attribute="changes") | sum(start=[]) | map(attribute="id") | list if "reference" in g else [] %}
-{{ parts.finding(f, printed) }}
+{{ parts.finding(f, printed, section.locations | default("printed"), g.change_labels | default("printed")) }}
 {% endfor %}
 {% endfor %}
 {% elif section.content in ["additions", "literature"] %}

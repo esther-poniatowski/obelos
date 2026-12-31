@@ -49,7 +49,7 @@ Points to read again:
 No defects found.
 ```
 
-The severity follows from the entries of the evaluator in the round, as the [decision on the peer-review records](../adr/0003-peer-review-records.md) defines it. The value `none` marks an open finding without any change requested. For an appraisal without a round, the report shows the criterion status of each open finding instead. A point to read again violates no rule: here, the finding weakens the contribution, although its change is non-blocking.
+The severity follows from the entries of the evaluator in the round, as the [decision on the peer-review records](../adr/0003-peer-review-records.md) defines it. The value `none` marks an open finding without any change requested. For an appraisal without a round, the report shows the criterion status of each open finding instead. A point to read again violates no rule: here, the finding affects the contribution, although its change is non-blocking.
 
 ## Correct a defect
 
@@ -63,7 +63,7 @@ Not checked because of these defects: the history of the records, the relations 
 
 The rules apply in four stages: the form of each record, the addresses, the history of the records, and the relations between the records. A stage relies on the preceding ones, so the command stops after the first stage that finds a defect and names the stages skipped. After the correction, a second run applies the remaining stages.
 
-A report without any defect can hold the section *Points to read again*. Its points violate no rule, but they deserve a check by the evaluator, such as a minor finding that removes the support of a claim, or a major finding that weakens no claim.
+A report without any defect can hold the section *Points to read again*. Its points violate no rule, but they deserve a check by the evaluator, such as a minor finding that removes the support of a claim, a major finding that affects no claim, or a passage affected alone that no part of the synopsis cites.
 
 A round in preparation has defects until each open finding is shown or omitted, and until each mandatory field has an answer. These lines list the work that remains before the submission.
 

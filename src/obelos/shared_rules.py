@@ -10,9 +10,9 @@ from typing import Any
 
 from anagraphe_read import Target
 
-from .citations import cited_finding, citations, texts
-from .record_graph import STATEMENTS, RecordGraph, Unit, is_open, unit_of
-from .records import Defect, Record, contract_of
+from .citations import cited_finding, cited_work, citations, texts, work_citations
+from .record_graph import STATEMENTS, RecordGraph, StatedPart, Unit, is_open, unit_of
+from .records import Defect, Record, affected, contract_of
 from .schemas import admits, contracts, links
 
 RULES = {
@@ -26,12 +26,12 @@ RULES = {
     "question": "A finding depends on open questions of the same file.",
     "criterion": "A criterion belongs to the mandate and applies to the target, and a grade belongs to its scale.",
     "prior-work": "A finding that a criterion on earlier work is not met cites another work.",
-    "weakened": "A weakened part of a statement is a main claim or a contribution.",
-    "result": "The result of a criterion cites each open finding under it, and a partial result cites a finding met and a finding not met.",
+    "affected": "An affected part of a statement is a main claim or a contribution.",
+    "result": "The result of a criterion cites each open finding under it, a partial result cites a finding met and a finding not met, and a status met or not met agrees with the grade and the threshold of the mandate.",
     "follow-up": "Each point left open by the previous appraisal has a status.",
     "status": "The status of a point agrees with the findings that justify it.",
     "overview": "An overview entry judges a part of the statement of its version, or the work.",
-    "citation": "An inline citation names one finding of the appraisal, or of the record that it names.",
+    "citation": "An inline citation names one finding of the appraisal, or of the record that it names, or one work that the appraisal cites.",
 }
 
 Defects = Iterator[Defect]
@@ -55,15 +55,20 @@ def relation_defects(graph: RecordGraph) -> Defects:
 
 
 def citation_defects(graph: RecordGraph, record: Record, appraisal: Record) -> Defects:
-    """Yield the inline citations of a record that name no finding, or several.
+    """Yield the inline citations of a record that name no finding or no work, or several.
 
-    The target `#name` of a citation resolves in the appraisal given, by its main file.
+    The target `#name` of a citation, and the target `#work:name` of a cited work, resolve in the
+    appraisal given, by its main file.
     """
     for text in texts(record):
         for cited_record, name in citations(text):
             found = cited_finding(graph, appraisal, cited_record, name)
             if isinstance(found, str):
                 yield Defect("citation", record["id"], found)
+        for cited_record, name in work_citations(text):
+            work = cited_work(graph, appraisal, cited_record, name)
+            if isinstance(work, str):
+                yield Defect("citation", record["id"], work)
 
 
 def repeated(values: Iterable[str]) -> list[str]:
@@ -159,11 +164,11 @@ def _argument_target_defects(graph: RecordGraph, record: Record) -> Defects:
             )
         for row in finding["target"].get("claims", []):
             claims.append(row["claim"])
-        for target in finding.get("consequence", {}).get("weakened", []):
+        for target in affected(finding) or []:
             if "element" in target:
                 claims.append(target["element"])
             if "premise" in target:
-                yield Defect("type", record["id"], "a weakened claim cannot select a premise use")
+                yield Defect("type", record["id"], "an affected claim cannot select a premise use")
     for address in claims:
         source = graph.records.get(address["id"])
         if source is not None and contract_of(source).startswith("logismos:"):
@@ -403,10 +408,10 @@ def _file(graph: RecordGraph, file: Record) -> Defects:
         ):
             text = f"{finding['id']} finds {finding['criterion']} not met, but cites no other work"
             yield Defect("prior-work", file["id"], text)
-        for unit in weakened_parts(graph, finding):
+        for unit in affected_parts(graph, finding):
             part = stated.get(unit.name)
             if part is None or part.record != unit.record:
-                yield Defect("weakened", file["id"], f"{unit.name} is not a claim of this version")
+                yield Defect("affected", file["id"], f"{unit.name} is not a claim of this version")
     for entry in file.get("follow_up", []):
         yield from _status(graph, file, entry, findings)
 
@@ -423,12 +428,13 @@ def _lacks_prior_work(criterion: Record, finding: Record) -> bool:
     )
 
 
-def weakened_parts(graph: RecordGraph, finding: Record) -> list[Unit]:
-    """Return the parts of the statements of a work that a finding weakens."""
-    targets = finding.get("consequence", {}).get("weakened", [])
-    addresses = [target["element"] for target in targets if "element" in target]
-    statements = {f"obelos:{kind}@1" for kind in STATEMENTS}
-    return [unit_of(a) for a in addresses if contract_of(graph.get(a)) in statements]
+def affected_parts(graph: RecordGraph, finding: Record) -> list[Unit]:
+    """Return the parts of the statements of a work, of any major, that a finding affects."""
+    addresses = [target["element"] for target in affected(finding) or [] if "element" in target]
+    statements = {f"obelos:{kind}" for kind in STATEMENTS}
+    return [
+        unit_of(a) for a in addresses if contract_of(graph.get(a)).split("@")[0] in statements
+    ]
 
 
 def _status(
@@ -523,7 +529,13 @@ def _cited_statuses(graph: RecordGraph, appraisal: Record, result: Record) -> se
 
 def _results(graph: RecordGraph, appraisal: Record) -> Defects:
     """Yield the results outside the mandate, and the open findings that no result cites."""
-    selected = mandate_criteria(graph, graph.get(appraisal["mandate"]))
+    mandate = graph.get(appraisal["mandate"])
+    selected = mandate_criteria(graph, mandate)
+    thresholds = {
+        entry["criterion"]["unit"]: entry["threshold"]
+        for entry in mandate["criteria"]
+        if "threshold" in entry
+    }
     results = {result["criterion"]: result for result in appraisal.get("criterion_results", [])}
     for name, result in results.items():
         if name not in selected:
@@ -536,6 +548,8 @@ def _results(graph: RecordGraph, appraisal: Record) -> Defects:
         ):
             text = f"{name} is partly met, but its findings are not both met and not met"
             yield Defect("result", appraisal["id"], text)
+        if name in thresholds and (disagreement := _threshold_disagreement(selected[name], thresholds[name], result)):
+            yield Defect("result", appraisal["id"], f"{name} {disagreement}")
     for point, finding in graph.open_points(appraisal).items():
         if point.kind != "finding":
             continue
@@ -550,17 +564,51 @@ def _results(graph: RecordGraph, appraisal: Record) -> Defects:
             yield Defect("result", appraisal["id"], text)
 
 
+def _threshold_disagreement(criterion: Record, threshold: str, result: Record) -> str | None:
+    """Return how a status met or not met contradicts the grade of a result, or None.
+
+    The threshold of the mandate is the lowest grade that satisfies the criterion, on a scale that
+    lists the grades from the lowest to the highest.
+    """
+    ranks = {step["grade"]: rank for rank, step in enumerate(criterion.get("scale", []))}
+    grade, status = result.get("grade"), result.get("criterion_status")
+    if grade not in ranks or threshold not in ranks:
+        return None
+    if status == "met" and ranks[grade] < ranks[threshold]:
+        return f"is met, but its grade {grade} is below the threshold {threshold}"
+    if status == "not-met" and ranks[grade] >= ranks[threshold]:
+        return f"is not met, but its grade {grade} reaches the threshold {threshold}"
+    return None
+
+
 # --- Notes ----------------------------------------------------------------------------------------
 
 
 def notes(graph: RecordGraph) -> Defects:
-    """Yield the open findings that weaken only claims absent from the version evaluated."""
+    """Yield the open findings that affect only claims absent from the version evaluated.
+
+    When a synopsis states the version, also yield each affected passage that no part of the
+    synopsis cites, since no record shows that the passage states a claim.
+    """
     for appraisal in graph.of("appraisal"):
         if "part_of" in appraisal:
             continue
         stated = graph.statement(graph.get(appraisal["source"]), "synopsis")
         for point, content in graph.open_points(appraisal).items():
-            parts = weakened_parts(graph, content)
+            parts = affected_parts(graph, content)
             if parts and not any(unit.name in stated for unit in parts):
-                text = f"{point.name} weakens only claims dropped by this version"
-                yield Defect("weakened", appraisal["id"], text)
+                text = f"{point.name} affects only claims dropped by this version"
+                yield Defect("affected", appraisal["id"], text)
+            if stated:
+                yield from _uncited_passages(appraisal, point.name, content, stated)
+
+
+def _uncited_passages(
+    appraisal: Record, name: str, finding: Record, stated: dict[str, StatedPart]
+) -> Defects:
+    """Yield each passage that a finding affects alone and that no part of the synopsis cites."""
+    cited = {part.content["passage"] for part in stated.values() if "passage" in part.content}
+    for target in affected(finding) or []:
+        if "passage" in target and "element" not in target and target["passage"] not in cited:
+            text = f"{name} affects the passage {target['passage']}, which no part of the synopsis cites"
+            yield Defect("affected", appraisal["id"], text)

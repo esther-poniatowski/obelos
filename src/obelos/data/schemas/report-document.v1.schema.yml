@@ -14,7 +14,7 @@ properties:
     properties: {unit: false}
     title: Round
     description: The round whose report holds the document.
-    x-target-contract: ['obelos:round@1', 'obelos:round@2']
+    x-target-contract: ['obelos:round@1', 'obelos:round@2', 'obelos:round@3']
   document:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
     title: Document
@@ -99,6 +99,8 @@ $defs:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
         title: Text
         description: The text written for the section in the round, printed before its content.
+      locations:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/round.v3.schema.yml#/$defs/section/properties/locations
       entries:
         title: Entries
         description: The entries of the overview, in the order of the appraisal.
@@ -181,14 +183,20 @@ $defs:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
         title: Theme
         description: The title of the theme that the round names, for a section grouped by themes.
+      text:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+        title: Text
+        description: The text written for the theme in the round, printed before its findings.
+      change_labels:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/round.v3.schema.yml#/$defs/section/properties/themes/items/properties/change_labels
       claim:
         $ref: '#/$defs/target'
         title: Claim
-        description: The claim or the contribution that the findings weaken, for a section grouped by concern.
+        description: The claim or the contribution that the findings affect, for a section grouped by concern.
       part_kind:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
         title: Part kind
-        description: The kind of part that the targets of the findings name, such as a term or a symbol, for the findings of a section grouped by concern that weaken no claim.
+        description: The kind of part that the targets of the findings name, such as a term or a symbol, for the findings of a section grouped by concern that affect no claim.
       findings:
         title: Findings
         description: The findings of the group, in their order.
@@ -267,9 +275,9 @@ $defs:
             $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
             title: Statement
             description: The effect on the claims and on the decision.
-          weakened:
-            title: Weakened
-            description: The claims and the contributions that the finding weakens.
+          affected:
+            title: Affected
+            description: The claims and the contributions that lose a support or their value through the finding.
             type: array
             minItems: 1
             items:
@@ -361,6 +369,10 @@ $defs:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
         title: Identifier
         description: The identifier of the change in the round.
+      title:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        title: Title
+        description: The subject of the change in words, printed in bold before the change.
       change:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
         title: Change
@@ -414,7 +426,11 @@ $defs:
               required: [work]
               properties:
                 work:
-                  $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/$defs/evidence_list/items/oneOf/1/properties/work
+                  $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v3.schema.yml#/$defs/evidence_list/items/oneOf/1/properties/work
+                cited_inline:
+                  title: Cited inline
+                  description: Confirms that the statement or the reasoning of the reason cites the work, so that the report prints no separate reference to it.
+                  const: true
             - title: Own check
               type: object
               additionalProperties: false
@@ -430,7 +446,11 @@ $defs:
               required: [reply]
               properties:
                 reply:
-                  $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v1.schema.yml#/$defs/evidence_list/items/oneOf/3/properties/reply
+                  $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v3.schema.yml#/$defs/evidence_list/items/oneOf/3/properties/reply
+                document:
+                  $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v3.schema.yml#/$defs/evidence_list/items/oneOf/3/properties/document
+                location:
+                  $ref: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v3.schema.yml#/$defs/evidence_list/items/oneOf/3/properties/location
       reasoning:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
         title: Reasoning
@@ -482,7 +502,7 @@ $defs:
             const: true
   passage:
     title: Passage
-    description: A passage of the source, with the label that the evaluator gives to it and the label that the source gives to it.
+    description: A passage of the source, with the title that the evaluator gives to it and the label that the source gives to it.
     type: object
     additionalProperties: false
     required: [id, type]
@@ -490,7 +510,9 @@ $defs:
       id:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
         title: Identifier
-        description: The label that the evaluator gives to the passage.
+        description: A descriptive name of the passage.
+      title:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/source.v2.schema.yml#/properties/passages/items/properties/title
       type:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
         title: Type
@@ -524,4 +546,4 @@ $defs:
     required: [id, unit]
     title: Point
     description: The appraisal file that holds the finding or the question, and the point in that file.
-    x-target-contract: ['obelos:appraisal@1', 'obelos:appraisal@2']
+    x-target-contract: ['obelos:appraisal@1', 'obelos:appraisal@2', 'obelos:appraisal@3']

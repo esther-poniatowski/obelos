@@ -19,9 +19,9 @@ from typing import Any, NamedTuple
 
 import yaml
 
-from ..citations import CITATION, cited_finding, citations, substitute
+from ..citations import CITATION, cited_finding, cited_work, citations, substitute, work_citations
 from ..record_graph import RecordGraph, Unit, unit_of
-from ..records import Defect, Record
+from ..records import Defect, Record, affected
 from ..shared_rules import mandate_criteria
 from .selection import questions_to_the_authors, readers, selected, uploaded
 from .severity import SEVERITIES, severities
@@ -144,9 +144,9 @@ class _Resolver:
             consequence = {}
             if "statement" in content["consequence"]:
                 consequence["statement"] = content["consequence"]["statement"]
-            weakened = content["consequence"].get("weakened", [])
-            if weakened:
-                consequence["weakened"] = [self.target(source, t) for t in weakened]
+            targets = affected(content) or []
+            if targets:
+                consequence["affected"] = [self.target(source, t) for t in targets]
             if consequence:
                 resolved["consequence"] = consequence
         resolved["changes"] = [
@@ -207,6 +207,8 @@ class _Resolver:
             raise UnresolvedValue(f"the source {source["id"]} declares no passage {name}")
         passage = declared[name]
         resolved: Record = {"id": name, "type": passage["type"]}
+        if "title" in passage:
+            resolved["title"] = passage["title"]
         if "source_label" in passage:
             resolved["source_label"] = passage["source_label"]
         if "container" in passage:
@@ -215,7 +217,11 @@ class _Resolver:
 
     def change(self, change: Record) -> Record:
         """Return a change of the round, its target given with its labels."""
-        resolved: Record = {"id": change["id"], "change": change["change"]}
+        resolved: Record = {"id": change["id"]}
+        stated = self._stated_change(change)
+        if "title" in change or "title" in stated:
+            resolved["title"] = change.get("title", stated.get("title"))
+        resolved["change"] = stated["change"]
         if "role" in change:
             resolved["role"] = change["role"]
         if "target" in change:
@@ -225,15 +231,40 @@ class _Resolver:
                 resolved[key] = change[key]
         return resolved
 
+    def _stated_change(self, change: Record, seen: frozenset[str] = frozenset()) -> Record:
+        """Return the change that states the text of a change, following each `repeats`."""
+        if "repeats" not in change:
+            return change
+        address = change["repeats"]
+        key = f"{address['id']}#{address['unit']}"
+        earlier = next(
+            (c for c in self.graph.records.get(address["id"], {}).get("changes", [])
+             if c["id"] == address["unit"]),
+            None,
+        )
+        if earlier is None or key in seen:
+            raise UnresolvedValue(f"the change {change['id']} repeats no stated change {key}")
+        return self._stated_change(earlier, seen | {key})
+
     def _reason(self, source: Record, reason: Record) -> Record:
-        """Return a reason with each passage of its evidence given with its labels."""
+        """Return a reason with each passage of its evidence given with its labels.
+
+        A work that the statement or the reasoning cites inline is marked as such.
+        """
+        text = reason["statement"] + "\n" + reason.get("reasoning", "")
+        inline = {name for record, name in work_citations(text) if not record}
+        evidence: list[Record] = []
+        for item in reason["evidence"]:
+            if "passage" in item:
+                evidence.append({"passage": self.passage(source, item["passage"])})
+            elif "work" in item and item["work"].get("id") in inline:
+                evidence.append({"work": item["work"], "cited_inline": True})
+            else:
+                evidence.append(item)
         resolved: Record = {
             "stance": reason["stance"],
             "statement": reason["statement"],
-            "evidence": [
-                {"passage": self.passage(source, item["passage"])} if "passage" in item else item
-                for item in reason["evidence"]
-            ],
+            "evidence": evidence,
         }
         if "reasoning" in reason:
             resolved["reasoning"] = reason["reasoning"]
@@ -292,7 +323,9 @@ class _DocumentBuilder:
             When a citation names no finding, or a finding that the document presents under no
             reference.
         """
-        return _replace(self.sections(), lambda text: substitute(text, self._citation))
+        return _replace(
+            self.sections(), lambda text: substitute(text, self._citation, self._work_citation)
+        )
 
     def _text_of(self, unit: Unit) -> str | None:
         """Return the printed reference of a finding, None when the document gives it none."""
@@ -315,6 +348,13 @@ class _DocumentBuilder:
         """Return the printed reference of the comment that presents a cited finding."""
         return self.references[self._cited_unit(record, name)].text
 
+    def _work_citation(self, record: str, name: str) -> str:
+        """Return the citation of a cited work, followed by its location when it has one."""
+        work = cited_work(self.resolver.graph, self.resolver.appraisal, record, name)
+        if isinstance(work, str):
+            raise UnresolvedValue(work)
+        return work["citation"] + (", " + work["location"] if "location" in work else "")
+
     def _section(self, section: Record) -> Record:
         """Return one resolved section."""
         resolver = self.resolver
@@ -322,8 +362,9 @@ class _DocumentBuilder:
         if "title" in section:
             resolved["title"] = section["title"]
         resolved["content"] = content = section["content"]
-        if "text" in section:
-            resolved["text"] = section["text"]
+        for key in ("text", "locations"):
+            if key in section:
+                resolved[key] = section[key]
         round_ = resolver.round
         if content == "overview":
             resolved["entries"] = [self._entry(e) for e in resolver.appraisal.get("overview", [])]
@@ -398,7 +439,11 @@ class _DocumentBuilder:
             groups = []
             for theme in section["themes"]:
                 members = [unit_of(address) for address in theme["findings"]]
-                groups.append(({"theme": theme["title"]}, members))
+                basis = {"theme": theme["title"]}
+                for key in ("text", "change_labels"):
+                    if key in theme:
+                        basis[key] = theme[key]
+                groups.append((basis, members))
             grouped = {unit for _, members in groups for unit in members}
             rest = [unit for unit in units if unit not in grouped]
             return groups + ([({}, rest)] if rest else [])
@@ -407,9 +452,9 @@ class _DocumentBuilder:
         return [({}, units)] if units else []
 
     def _concerns(self, units: list[Unit]) -> list[tuple[Record, list[Unit]]]:
-        """Group findings by the first claim that each weakens, else by the kind of its target.
+        """Group findings by the first claim that each affects, else by the kind of its target.
 
-        A finding that weakens no claim and targets the whole work joins a last group without a
+        A finding that affects no claim and targets the whole work joins a last group without a
         basis.
         """
         resolver = self.resolver
@@ -418,9 +463,10 @@ class _DocumentBuilder:
             file = resolver.graph.records[unit.record]
             content = resolver.finding_content(unit)
             source = resolver.source_of(file)
-            weakened = content.get("consequence", {}).get("weakened", [])
-            if weakened:
-                basis = {"claim": resolver.target(source, weakened[0])}
+            targets = affected(content) or []
+            basis: Record
+            if targets:
+                basis = {"claim": resolver.target(source, targets[0])}
             elif kind := _part_kind(resolver, source, content["target"]):
                 basis = {"part_kind": kind}
             else:

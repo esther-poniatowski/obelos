@@ -85,7 +85,7 @@ sections:
                 reasoning: The bound uses the eigenvalues of a matrix with equal off-diagonal terms.
             consequence:
               statement: The main claim holds only for equal correlations.
-              weakened:
+              affected:
                 - element:
                     address: {id: synopsis.pooling-of-correlated-noise.submitted, unit: pooling-saturates}
             changes:

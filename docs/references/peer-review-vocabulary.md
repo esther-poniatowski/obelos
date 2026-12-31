@@ -44,4 +44,4 @@ The pages of Nature and Springer Nature refused automated access, so the term *f
 
 ## Names without a term of the sources
 
-The roles `blocking` and `non-blocking` of a change appear in no source read. The severities that follow from them carry the terms *major* and *minor*. The fields that serve the checks of Obelos, such as `omitted`, the concerns, `weighing` and `consequence.weakened`, name no practice of the venues and follow no source.
+The roles `blocking` and `non-blocking` of a change appear in no source read. The severities that follow from them carry the terms *major* and *minor*. The fields that serve the checks of Obelos, such as `omitted`, the concerns, `weighing` and `consequence.affected`, name no practice of the venues and follow no source.

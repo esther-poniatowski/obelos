@@ -610,11 +610,11 @@ def test_notes_name_the_doubtful_points() -> None:
         "earlier-results-on-pooling removes a support, but is only minor"
     ]
     assert found["data-set"] == [
-        "half-of-traces-clipped is major, but weakens no claim",
+        "half-of-traces-clipped is major, but affects no claim",
         "no-error-bars-in-replicate-panel removes a support, but is only minor",
-        "protocol-cannot-be-followed is major, but weakens no claim",
+        "protocol-cannot-be-followed is major, but affects no claim",
     ]
-    assert "wrong-sign-in-second-term weakens only claims dropped" in found["theorem"][0]
+    assert "wrong-sign-in-second-term affects only claims dropped" in found["theorem"][0]
 
 
 # --- Planted defects ------------------------------------------------------------------------------
@@ -737,18 +737,31 @@ def _link_a_question_to_a_result(s: Situation) -> None:
 def _revise_the_approach(s: Situation) -> None:
     """Drop the model on which the methods of the first version still rely."""
     s["approach.pooling.revised"] = {
-        "_schema": "obelos:approach@1",
+        "_schema": "obelos:approach@2",
         "id": "approach.pooling.revised",
         "source": {"id": "source.pooling-of-correlated-noise.revised"},
         "dropped": ["uniform-noise-correlation"],
     }
 
 
+def _usable_signals(situation: Situation) -> Record:
+    """Return the result of the criterion with a threshold in the data-set situation."""
+    results = situation["appraisal.data-set"]["criterion_results"]
+    return next(result for result in results if result["criterion"] == "usable-signals")
+
+
+def _repeat(situation: Situation, address: Record) -> None:
+    """Make the change on novelty of the second journal round repeat the change at an address."""
+    change = _item(situation["round.pooling.second"]["changes"], "correct-novelty")
+    del change["change"]
+    change["repeats"] = address
+
+
 # Each defect names the situation, the edit that plants it, and the rule that reports it.
 DEFECTS: dict[str, tuple[str, Edit, str]] = {
     "consequence-without-list": (
         "journal",
-        lambda s: _finding(s, FIRST, "lower-bound-on-variance")["consequence"].pop("weakened"),
+        lambda s: _finding(s, FIRST, "lower-bound-on-variance")["consequence"].pop("affected"),
         "schema",
     ),
     "criterion-selected-twice": (
@@ -903,12 +916,32 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda s: s["appraisal.conference.first"]["criterion_results"][0].update(grade="superb"),
         "criterion",
     ),
-    "weakened-element-of-the-approach": (
+    "undeclared-passage-of-a-follow-up": (
         "journal",
-        lambda s: _finding(s, FIRST, "lower-bound-on-variance")["consequence"]["weakened"][0][
+        lambda s: s[SECOND]["follow_up"][0].update(passage="missing-passage"),
+        "passage",
+    ),
+    "met-below-the-threshold": (
+        "data-set",
+        lambda s: _usable_signals(s).update(criterion_status="met", reason="The traces suffice."),
+        "result",
+    ),
+    "not-met-at-the-threshold": (
+        "data-set",
+        lambda s: _usable_signals(s).update(grade="good", criterion_status="not-met"),
+        "result",
+    ),
+    "repeat-of-its-own-round": (
+        "journal",
+        lambda s: _repeat(s, {"id": "round.pooling.second", "unit": "correct-abstract"}),
+        "rounds",
+    ),
+    "affected-element-of-the-approach": (
+        "journal",
+        lambda s: _finding(s, FIRST, "lower-bound-on-variance")["consequence"]["affected"][0][
             "element"
         ].update(id=APPROACH, unit="variance-of-the-average"),
-        "weakened",
+        "affected",
     ),
     "open-defect-absent-from-its-result": (
         "journal",
@@ -1090,6 +1123,13 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         ),
         "citation",
     ),
+    "citation-of-an-unknown-work": (
+        "journal",
+        lambda s: _item(s[SECOND]["findings"], "abstract-keeps-the-general-claim")["reasons"][
+            0
+        ].update(reasoning="As [](#work:missing-work) shows."),
+        "citation",
+    ),
     "citation-in-a-round-of-an-unknown-record": (
         "journal",
         lambda s: s[SECOND_ROUND]["changes"][0].update(
@@ -1117,6 +1157,9 @@ def test_citations_of_existing_findings_are_accepted() -> None:
     situation[SECOND_ROUND]["changes"][0][
         "change"
     ] = "Correct the novelty ([](appraisal.pooling-of-correlated-noise#earlier-results-on-pooling))."
+    reason = _item(situation[SECOND]["findings"], "abstract-keeps-the-general-claim")["reasons"][0]
+    reason["evidence"].append({"work": {"id": "invented-2020", "citation": "invented2020"}})
+    reason["reasoning"] = "As [](#work:invented-2020) shows."
     assert not check(situation.values()).defects
 
 
@@ -1204,3 +1247,34 @@ def test_two_records_cannot_share_an_identifier() -> None:
     record = SITUATIONS["theorem"]["mandate.theorem"]
     with pytest.raises(ValueError, match="two records"):
         RecordGraph([record, record])
+
+
+def test_threshold_and_status_agree() -> None:
+    situation = deepcopy(SITUATIONS["data-set"])
+    _usable_signals(situation).update(criterion_status="met", reason="The traces suffice.")
+    texts = [d.text for d in check(situation.values()).defects if d.rule == "result"]
+    assert texts == ["usable-signals is met, but its grade poor is below the threshold good"]
+    _usable_signals(situation).update(grade="good")
+    assert not [d for d in check(situation.values()).defects if d.rule == "result"]
+
+
+def test_repeat_of_an_earlier_round_is_accepted() -> None:
+    situation = deepcopy(SITUATIONS["journal"])
+    _repeat(situation, {"id": "round.pooling.first", "unit": "compare-with-earlier-work"})
+    assert not check(situation.values()).defects
+
+
+def test_passage_affected_alone_needs_a_part_of_the_synopsis() -> None:
+    situation = deepcopy(SITUATIONS["journal"])
+    situation["source.pooling-of-correlated-noise.revised"]["passages"].append(
+        {"id": "discussion", "type": "section"}
+    )
+    finding = _finding(situation, SECOND, "abstract-keeps-the-general-claim")
+    finding["consequence"]["affected"] = [{"passage": "discussion"}]
+    notes = [note.text for note in check(situation.values()).notes if note.rule == "affected"]
+    assert notes == [
+        "abstract-keeps-the-general-claim affects the passage discussion, "
+        "which no part of the synopsis cites"
+    ]
+    finding["consequence"]["affected"] = [{"passage": "restricted-claim"}]
+    assert not [note for note in check(situation.values()).notes if note.rule == "affected"]

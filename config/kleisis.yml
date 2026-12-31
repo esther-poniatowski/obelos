@@ -9,16 +9,22 @@ paths:
 exports:
   - obelos:appraisal@1
   - obelos:appraisal@2
+  - obelos:appraisal@3
   - obelos:approach@1
+  - obelos:approach@2
   - obelos:assignment@1
   - obelos:criteria-set@1
   - obelos:mandate@1
   - obelos:nomenclature@1
+  - obelos:nomenclature@2
   - obelos:report-document@1
   - obelos:round@1
   - obelos:round@2
+  - obelos:round@3
   - obelos:source@1
+  - obelos:source@2
   - obelos:synopsis@1
+  - obelos:synopsis@2
   - obelos:venue@1
 
 dependencies:

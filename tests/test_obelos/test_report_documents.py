@@ -170,6 +170,57 @@ def test_consequence_without_statement_keeps_its_weakened_claims(
     assert all(c is None or "statement" not in c for c in consequences)
 
 
+def test_theme_text_change_title_and_locations_pass_through(situation: dict[str, Record]) -> None:
+    round_ = situation[ROUND]
+    section = next(
+        s for d in round_["documents"] for s in d["sections"] if s["id"] == "remaining-issues"
+    )
+    section["locations"] = "omitted"
+    section["themes"][0]["text"] = "Both issues concern the abstract ([](#abstract-keeps-the-general-claim))."
+    round_["changes"][0]["title"] = "Abstract"
+    assert not errors("round", round_)
+    document = _documents(situation)[0]
+    assert not errors("report-document", document)
+    resolved = _section(document, "remaining-issues")
+    assert resolved["locations"] == "omitted"
+    assert resolved["groups"][0]["text"].startswith("Both issues concern the abstract (")
+    assert "[](#" not in resolved["groups"][0]["text"]
+    changes = [c for f in _findings(resolved) for c in f["changes"]]
+    assert {c.get("title") for c in changes if c["id"] == round_["changes"][0]["id"]} == {"Abstract"}
+
+
+def test_cited_work_prints_its_citation_inline(situation: dict[str, Record]) -> None:
+    finding = next(
+        f for f in situation["appraisal.pooling.revised"]["findings"]
+        if f["id"] == "abstract-keeps-the-general-claim"
+    )
+    reason = finding["reasons"][0]
+    reason["evidence"].append(
+        {"work": {"id": "invented-2020", "citation": "invented2020", "location": "Theorem 1"}}
+    )
+    reason["reasoning"] = "As [](#work:invented-2020) shows, the bound is general."
+    document = _documents(situation)[0]
+    assert not errors("report-document", document)
+    resolved = next(
+        f for f in _findings(_section(document, "remaining-issues"))
+        if f["point"]["unit"] == "abstract-keeps-the-general-claim"
+    )["reasons"][0]
+    assert resolved["reasoning"] == "As invented2020, Theorem 1 shows, the bound is general."
+    assert resolved["evidence"][-1] == {
+        "work": {"id": "invented-2020", "citation": "invented2020", "location": "Theorem 1"},
+        "cited_inline": True,
+    }
+
+
+def test_locations_outside_a_section_of_points_are_rejected(situation: dict[str, Record]) -> None:
+    round_ = situation[ROUND]
+    overview = next(
+        s for d in round_["documents"] for s in d["sections"] if s["content"] == "overview"
+    )
+    overview["locations"] = "omitted"
+    assert errors("round", round_)
+
+
 def test_citation_of_a_finding_without_reference_is_reported(
     situation: dict[str, Record],
 ) -> None:
@@ -193,6 +244,18 @@ def test_passages_follow_the_source_of_each_finding(situation: dict[str, Record]
     change = _section(document, "suggested-literature")["changes"][0]
     # The round evaluates the revised manuscript, whose passage has none.
     assert "container" not in change["target"]["passage"]
+
+
+def test_passage_title_passes_through(situation: dict[str, Record]) -> None:
+    for record in situation.values():
+        for passage in record.get("passages", []):
+            if passage["id"] == "introduction":
+                passage["title"] = "Model of *pooled* responses"
+    assert not any(errors("source", r) for r in situation.values() if "passages" in r)
+    document = _documents(situation)[0]
+    earlier = _findings(_section(document, "remaining-issues"))[0]
+    assert earlier["target"]["passage"]["container"]["title"] == "Model of *pooled* responses"
+    assert not errors("report-document", document)
 
 
 def test_grouping_by_concern(situation: dict[str, Record]) -> None:
@@ -305,3 +368,34 @@ def test_command_rejects_an_unknown_round(situation: dict[str, Record], tmp_path
         str(tmp_path / "documents"),
     ]
     assert runner.invoke(app, arguments).exit_code == 2
+
+
+def _changes(node: object) -> list[Record]:
+    """Return every resolved change below a node of a resolved document."""
+    if isinstance(node, dict):
+        found = list(node.get("changes", [])) if isinstance(node.get("changes"), list) else []
+        return found + [c for value in node.values() for c in _changes(value)]
+    if isinstance(node, list):
+        return [c for value in node for c in _changes(value)]
+    return []
+
+
+def test_repeated_change_prints_the_text_of_the_earlier_change(
+    situation: dict[str, Record],
+) -> None:
+    change = next(c for c in situation[ROUND]["changes"] if c["id"] == "correct-novelty")
+    del change["change"]
+    change["repeats"] = {"id": "round.pooling.first", "unit": "compare-with-earlier-work"}
+    document = _documents(situation)[0]
+    printed = [c for c in _changes(document) if c.get("id") == "correct-novelty"]
+    assert printed
+    assert {c["change"] for c in printed} == {"Compare the corrected result with the analysis of 1994."}
+    assert not errors("report-document", document)
+
+
+def test_repeat_of_a_missing_change_stops_the_resolution(situation: dict[str, Record]) -> None:
+    change = next(c for c in situation[ROUND]["changes"] if c["id"] == "correct-novelty")
+    del change["change"]
+    change["repeats"] = {"id": "round.pooling.first", "unit": "missing-change"}
+    with pytest.raises(UnresolvedValue, match="repeats no stated change"):
+        _documents(situation)

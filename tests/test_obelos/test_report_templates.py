@@ -231,10 +231,74 @@ def test_part_opening_with_a_block_starts_a_paragraph(tmp_path: Path) -> None:
     assert "*Requested change:*\n\n- restrict the claim;" in markdown
 
 
+def test_part_after_a_closing_paragraph_continues_it(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    finding = _first_finding(document, "major-issues")
+    finding["reasons"][0]["reasoning"] = "Two readings remain:\n\n- equal terms only;\n- a new bound.\n\nNeither holds."
+    markdown = _convert(document, tmp_path)
+    # The evidence after the closing paragraph of the reasoning continues that paragraph.
+    assert "- a new bound.\n\nNeither holds. See invented2020, Theorem 1." in markdown
+
+
+def test_part_after_an_indented_continuation_starts_a_paragraph(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    finding = _first_finding(document, "major-issues")
+    finding["reasons"][0]["reasoning"] = "1. the bound;\n2. the limit.\n\n   The limit fails."
+    markdown = _convert(document, tmp_path)
+    assert "   The limit fails.\n\nSee invented2020, Theorem 1." in markdown
+
+
+def test_section_without_locations_prints_the_title_alone(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    _section(document, "major-issues")["locations"] = "omitted"
+    markdown = _convert(document, tmp_path)
+    assert "**M1. General claim beyond equal correlations**. The proof assumes" in markdown
+    # The other sections keep their locations.
+    assert " (Theorem 2 in Section 3)" not in markdown.split("## Major issues")[1].split("##")[0]
+
+
+def test_change_title_and_theme_text_print(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    _section(document, "literature")["changes"][0]["title"] = "Earlier bounds"
+    _first_finding(document, "major-issues")["changes"][0]["title"] = "Scope of the claim"
+    _section(document, "themes")["groups"][0]["text"] = "The exposition omits two steps."
+    markdown = _convert(document, tmp_path)
+    assert "- *Optional.* **Earlier bounds.** " in markdown
+    assert "*Requested change:* **Scope of the claim.** Restrict the claim" in markdown
+    heading = "### " + _section(document, "themes")["groups"][0]["theme"]
+    assert heading + "\n\nThe exposition omits two steps.\n\n**" in markdown
+
+
+def test_work_cited_inline_prints_no_reference(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    evidence = _first_finding(document, "major-issues")["reasons"][0]["evidence"]
+    next(item for item in evidence if "work" in item)["cited_inline"] = True
+    markdown = _convert(document, tmp_path)
+    assert "See invented2020" not in markdown
+    assert "equal off-diagonal terms. The main claim holds" in markdown
+
+
+def test_group_without_change_labels_continues_the_finding(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    _section(document, "major-issues")["groups"][0]["change_labels"] = "omitted"
+    markdown = _convert(document, tmp_path)
+    assert "*Requested change:*" not in markdown.split("## Major issues")[1].split("\n## ")[0]
+    assert "The main claim holds only for equal correlations. Restrict the claim" in markdown
+
+
 def test_passage_without_source_label_prints_the_evaluator_label(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     del _first_finding(document, "major-issues")["target"]["passage"]["source_label"]
     assert "(Saturation theorem in Section 3)." in _convert(document, tmp_path)
+
+
+def test_passage_title_keeps_its_hyphens_and_capitals(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    passage = _first_finding(document, "major-issues")["target"]["passage"]
+    passage["title"] = "Bound of the Fano-type ratio"
+    assert "(Theorem 2 in Section 3)." in _convert(document, tmp_path)
+    del passage["source_label"]
+    assert "(Bound of the Fano-type ratio in Section 3)." in _convert(document, tmp_path)
 
 
 def test_source_label_reads_as_literal_text(tmp_path: Path) -> None:

@@ -69,7 +69,7 @@ expertise:
   level: expert
 competing_interests: []
 ---
-_schema: obelos:round@1
+_schema: obelos:round@3
 id: round.pooling.first
 assignment:
   id: assignment.pooling
@@ -151,7 +151,7 @@ answers:
 completion:
   date: '2027-01-10'
 ---
-_schema: obelos:source@1
+_schema: obelos:source@2
 id: source.pooling-of-correlated-noise.revised
 title: Pooling Reduces Noise in Small Neural Populations
 version:
@@ -168,7 +168,7 @@ passages:
 previous:
   id: source.pooling-of-correlated-noise.submitted
 ---
-_schema: obelos:synopsis@1
+_schema: obelos:synopsis@2
 id: synopsis.pooling.revised
 source:
   id: source.pooling-of-correlated-noise.revised
@@ -179,7 +179,7 @@ main_claims:
   passage: restricted-claim
   statement: The variance is proportional to $1/N$ as long as $N$ is much smaller than $1/\rho$.
 ---
-_schema: obelos:appraisal@1
+_schema: obelos:appraisal@3
 id: appraisal.pooling.revised
 source:
   id: source.pooling-of-correlated-noise.revised
@@ -213,7 +213,7 @@ findings:
     - passage: abstract
   consequence:
     statement: The abstract contradicts the restricted claim, whose derivation remains valid.
-    weakened: []
+    affected: []
 follow_up:
 - point:
     id: appraisal.pooling-of-correlated-noise
@@ -291,7 +291,7 @@ outcome:
   conclusion: The evaluator advises publication after the correction of the abstract and of the statement of novelty.
   reason: The restricted claim is correct. The abstract and the statement of novelty need corrections, on which the advice does not depend.
 ---
-_schema: obelos:round@1
+_schema: obelos:round@3
 id: round.pooling.second
 assignment:
   id: assignment.pooling

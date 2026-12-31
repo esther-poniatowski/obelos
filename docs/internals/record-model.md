@@ -9,8 +9,8 @@
 > [!IMPORTANT] Text of several paragraphs
 > A field of several paragraphs, such as a reasoning or a change, holds Markdown, with its lists, quotations and displayed equations. In YAML, such a text takes a literal block (`|`), because a folded block (`>-`) joins the lines of a list into one line. A field of one line, such as the statement of a reason, holds no block.
 
-> [!IMPORTANT] Citations of findings
-> A text cites a finding with an empty link, such as `[](#unsupported-bridge)`. The target `#name` names a finding of the appraisal, in its main file or in a part file, and the target `record#name` names a finding of another appraisal file, such as an earlier appraisal. A report document replaces each citation by the printed reference of the comment that presents the finding, such as M1. When a YAML value opens with a citation, the value takes quotes or a block, because YAML reads a leading `[` as the start of a list.
+> [!IMPORTANT] Citations of findings and works
+> A text cites a finding with an empty link, such as `[](#unsupported-bridge)`. The target `#name` names a finding of the appraisal, in its main file or in a part file, and the target `record#name` names a finding of another appraisal file, such as an earlier appraisal. A report document replaces each citation by the printed reference of the comment that presents the finding, such as M1. A text cites another work given as evidence with the target `#work:name`, where `name` is the identifier of the work in the appraisal. The report document replaces that citation by the citation of the work and its location, and prints no separate reference to a work that the statement or the reasoning of its reason cites. When a YAML value opens with a citation, the value takes quotes or a block, because YAML reads a leading `[` as the start of a list.
 
 Obelos owns the records that evaluate a work by another author against stated criteria, for a decision. A record belongs to Obelos when its content refers to an evaluated work, or defines the criteria of such evaluations.
 
@@ -30,9 +30,12 @@ The records of a [peer review](#peer-review) extend these shared records. The sh
 
 Each record has an identifier in the `record-id` format of Anagraphe, such as `appraisal.sparse-coding-capacity`. Inside a record, every identifier is a descriptive name in lowercase words joined by hyphens, such as `undefined-error-bars`. A reference to another record is a logical target of Anagraphe, such as `{id: criteria.theoretical-work, unit: controlled-approximations}`.
 
+Each record names its format and the major of that format under `_schema`, such as `obelos:appraisal@3`. Every change of a published schema takes a new major, and Obelos reads the records of each major. This page describes the latest majors: `obelos:appraisal@3`, `obelos:round@3`, `obelos:source@2`, `obelos:synopsis@2`, `obelos:approach@2` and `obelos:nomenclature@2`. The last three differ from their major 1 only in that they admit a source of either major.
+
 A **passage** is an element of the source that another record cites. The source declares each passage once, in the list `passages`. The records that describe or evaluate a work each name one source, so they cite a passage by its identifier alone. A passage has these fields:
 
-- **Identifier:** the label that the evaluator gives to the element, which states its content, such as `choice-of-learning-rate`.
+- **Identifier:** a descriptive name of the element, which states its content, such as `choice-of-learning-rate`.
+- **Title** (optional): the content of the element in words, such as "Choice of the learning rate". A report prints the title of a passage that has no source label, and the identifier in words without a title. The identifier cannot hold capitals, punctuation or a hyphen inside a word, so the title holds them.
 - **Type:** the kind of element, such as a paragraph, an equation or a figure.
 - **Source label** (optional): the label that the source gives to the element, copied exactly, such as `"12"`, `"3.2"` or `"S4"`.
 - **Container** (optional): the passage that encloses the element, such as the section around an unnumbered paragraph, or a supplement in which the source labels of the equations restart.
@@ -84,7 +87,7 @@ The **mandate** selects criteria and states their role in the decision:
 
 - **Criterion:** the criteria set and the criterion in this set. The appraisal then names the criterion by its identifier alone. Therefore, a mandate cannot select two criteria with the same identifier, even from different sets.
 - **Weight:** `required` when a failure is sufficient for a negative outcome, and `contributory` when the criterion is weighed with the others.
-- **Threshold:** for a criterion with a scale, the lowest grade that satisfies the condition. When the decision sets no threshold, the appraisal records the grade alone.
+- **Threshold:** for a criterion with a scale, the lowest grade that satisfies the condition. When the decision sets no threshold, the appraisal records the grade alone. A result `met` with a grade below the threshold, or `not-met` with a grade at or above it, is a defect.
 
 ### Criterion status
 
@@ -128,7 +131,7 @@ A **finding** is a checked judgment on one target under one criterion:
 - **Premise** (optional, inside the target). When the element names a graph reasoning, this address selects a premise used in that reasoning. For example, `element: {id: argument.capacity, unit: bound}` and `premise: {id: argument.capacity, unit: independence}` locate the use of independence in the inference of the bound. A finding on independence itself cites that claim alone.
 - **Criterion** and **criterion status:** the status holds for this target alone, with the value `met`, `not-met` or `undecided`.
 - **Reasons:** the justification of the status, described below.
-- **Consequence:** the effect of the finding, absent for the status `met`. The field `statement` describes the effect on the claims and on the decision. The field `weakened` lists the claims that lose at least one support, and the contributions that lose their novelty or their value. An empty list states that the finding weakens none.
+- **Consequence:** the effect of the finding, absent for the status `met`. The field `statement` describes the effect on the claims and on the decision. The field `affected` lists the claims that lose at least one support, and the contributions that lose their novelty or their value. An empty list states that the finding affects none. The majors 1 and 2 of the appraisal name this list `weakened`.
 - **Questions** (optional): for the status `undecided` alone, the questions whose answers would settle the criterion.
 
 A finding with the status `met` confirms its target, and a finding with the status `not-met` objects to it. No other field repeats this distinction. The target shows how far an objection extends. An objection to a step removes the support that depends on this step. An objection to a support states that this support does not establish its claim, whereas the other supports of the claim can still establish it. An objection to a claim states that the claim itself is false or too broad.
@@ -167,11 +170,11 @@ A **criterion result** gives the status of one criterion for the whole work, or 
 
 ### Overview
 
-The **overview** gives the judgment of the evaluator on each main claim or contribution of the synopsis, or on the whole work, such as its exposition. Each entry states which parts of its target hold and which fail, and names its key findings, under `findings` for the findings of the main file and under `linked_findings` for those of part files and earlier appraisals. Without key findings, a report cites the open findings that weaken the target. When an entry carries a title, a report prints the title as the label of the entry, in place of its target. The overview belongs to the main file, beside the criterion results and the outcome, whereas part files hold findings only.
+The **overview** gives the judgment of the evaluator on each main claim or contribution of the synopsis, or on the whole work, such as its exposition. Each entry states which parts of its target hold and which fail, and names its key findings, under `findings` for the findings of the main file and under `linked_findings` for those of part files and earlier appraisals. Without key findings, a report cites the open findings that affect the target. When an entry carries a title, a report prints the title as the label of the entry, in place of its target. The overview belongs to the main file, beside the criterion results and the outcome, whereas part files hold findings only.
 
 ### Follow-up of an earlier appraisal
 
-An appraisal of a later version, or of the same version after a reply, names the earlier appraisal under `previous`. The field `follow_up` then gives a status to each point left open: each finding `not-met` or `undecided`, each question without an answer, and each concern not yet checked. An entry names its point by an address under `point`, and the earlier appraisal declares the type of the point. [ADR 0004](../adr/0004-appraisal-across-versions.md) defines the statuses. A comment by another evaluator can receive a status as well.
+An appraisal of a later version, or of the same version after a reply, names the earlier appraisal under `previous`. The field `follow_up` then gives a status to each point left open: each finding `not-met` or `undecided`, each question without an answer, and each concern not yet checked. An entry names its point by an address under `point`, and the earlier appraisal declares the type of the point. [ADR 0004](../adr/0004-appraisal-across-versions.md) defines the statuses. A comment by another evaluator can receive a status as well. An entry can give the `passage` of the present source that holds a point still open, since the numbering of the earlier passage can differ. Its reason can rest on `evidence`, such as a reply of the authors, which names the `document` that holds it and the `location` of the statement in that document.
 
 ## Rules between records
 
@@ -192,7 +195,7 @@ Three records describe a review requested by a journal, a conference or a fundin
 
 The evaluator gives each change that removes a defect a role, `blocking` or `non-blocking`, and the severity of the defect follows from this role. These records hold only what the reviewer judges, requests or must do. [ADR 0003](../adr/0003-peer-review-records.md) defines the fields, the severity and the checks before the submission.
 
-The round also describes how the report reaches the venue. Its documents, such as an assessment typeset as a PDF, list their sections in order. Each section selects its content, such as the overview, the findings of some severities, the optional additions or the changes that cite references, and groups its findings by themes that the evaluator names or by the claims that they weaken. By default, a section numbers each of its open findings. With `numbering: groups`, the section numbers its groups instead, and each group forms one comment. An answer uploads each document as a file, in a field of the form that receives files, and the messages exchanged outside the form are listed under `correspondence`. [ADR 0006](../adr/0006-report-documents-and-overview.md) defines these fields and the effect of a finding on the claims beside its severity.
+The round also describes how the report reaches the venue. Its documents, such as an assessment typeset as a PDF, list their sections in order. Each section selects its content, such as the overview, the findings of some severities, the optional additions or the changes that cite references, and groups its findings by themes that the evaluator names or by the claims that they affect. By default, a section numbers each of its open findings. With `numbering: groups`, the section numbers its groups instead, and each group forms one comment. A theme can hold a `text`, which the report prints after the heading of the theme, and `change_labels: omitted`, under which each change continues the text of its finding without a label. A section of findings or questions with `locations: omitted` prints each title without the location of its target. A change can hold a `title`, which the report prints in bold before the change. A change that asks again for a change of an earlier round of the assignment names that change under `repeats` in place of its text, and the report prints the text of the earlier change. A comment of the form that asks one question or requests one change can omit its text, which is then the text of that question or change. An answer uploads each document as a file, in a field of the form that receives files, and the messages exchanged outside the form are listed under `correspondence`. [ADR 0006](../adr/0006-report-documents-and-overview.md) defines these fields and the effect of a finding on the claims beside its severity.
 
 ## Example
 
@@ -273,7 +276,7 @@ findings:
     weighing: The agreement concerns the size 10000 alone, whereas the claim covers every size from 100.
     consequence:
       statement: The derivation does not support the claim at the smallest sizes.
-      weakened:
+      affected:
         - element: {id: argument.capacity, unit: capacity-at-every-size}
 
 criterion_results:

@@ -53,7 +53,7 @@ The command `obelos check` verifies that the comments, the findings and the form
 - a criticism or a question that reaches the editors but not the authors;
 - a document that no answer uploads, or a file that holds no document of the round.
 
-The command also lists two cases to read again: a minor finding that weakens a claim, and a major finding that weakens none. Two checks remain for the reviewer:
+The command also lists three cases to read again: a minor finding that affects a claim, a major finding that affects none, and a passage affected alone that no part of the synopsis cites. Two checks remain for the reviewer:
 
 1. Check that the option selected for the recommendation names the outcome of the round.
 2. **Revision round:** check that each judgment that departs from the earlier report states the reason for the change ([consistency with the first review](https://www.cs.princeton.edu/~jrex/teaching/spring2005/fft/reviewing.html)).

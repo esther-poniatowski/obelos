@@ -1,0 +1,150 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/nomenclature.v2.schema.yml
+title: Nomenclature
+description: States the terms and the symbols of one version of a work, with the meanings that its authors give to them. When the source names an earlier version that has such a record, this one states only the entries that changed.
+type: object
+x-identifier: id
+additionalProperties: false
+required: [_schema, id, source]
+anyOf:
+  - required: [terms]
+  - required: [symbols]
+  - required: [dropped]
+properties:
+  _schema:
+    const: obelos:nomenclature@2
+  id:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+    title: Identifier
+    description: The identifier of the record, unique within its repository.
+    x-kind: label
+    examples: [nomenclature.sparse-coding-capacity.submitted]
+  source:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: Source
+    description: The version of the work described.
+    x-target-contract: ['obelos:source@1', 'obelos:source@2']
+  terms:
+    title: Terms
+    description: The terms that the work defines or uses in a particular sense, with one entry per meaning.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Term
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, definition, forms]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Identifier
+          description: A descriptive name of the meaning, unique in the record.
+        definition:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Definition
+          description: The meaning, as the authors state it or use it.
+        forms:
+          title: Forms
+          description: The forms that the authors use for this meaning, such as an abbreviation or a second notation.
+          type: array
+          minItems: 1
+          items:
+            title: Form
+            type: object
+            additionalProperties: false
+            required: [term]
+            properties:
+              term:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Term
+                description: The term, as the authors write it.
+              scope:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Scope
+                description: The part of the work that uses this form, when the usage changes.
+              passage:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+                title: Passage
+                description: The identifier of a passage declared by the source.
+        correspondence: {$ref: '#/$defs/correspondence'}
+  symbols:
+    title: Symbols
+    description: The symbols of the work, with one entry per meaning.
+    type: array
+    minItems: 1
+    x-rules:
+      - {check: unique-by, key: id}
+    items:
+      title: Symbol
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, definition, forms]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+          title: Identifier
+          description: A descriptive name of the meaning, unique in the record.
+        definition:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/paragraphs
+          title: Definition
+          description: The meaning, as the authors state it or use it.
+        forms:
+          title: Forms
+          description: The forms that the authors use for this meaning, such as an abbreviation or a second notation.
+          type: array
+          minItems: 1
+          items:
+            title: Form
+            type: object
+            additionalProperties: false
+            required: [symbol]
+            properties:
+              symbol:
+                title: Symbol
+                description: The symbol, as the authors write it.
+                type: string
+                pattern: '\S'
+                x-kind: latex
+              scope:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+                title: Scope
+                description: The part of the work that uses this form, when the usage changes.
+              passage:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+                title: Passage
+                description: The identifier of a passage declared by the source.
+        correspondence: {$ref: '#/$defs/correspondence'}
+  dropped:
+    title: Dropped parts
+    description: The named parts stated for an earlier version that this version no longer holds.
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items:
+      $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/identifier
+$defs:
+  correspondence:
+    title: Correspondence
+    description: The term or the symbol that the evaluator uses for a related meaning. This field alone states the usage of the evaluator.
+    type: object
+    additionalProperties: false
+    required: [relation, expression]
+    properties:
+      relation:
+        title: Relation
+        description: The meaning of the evaluator, compared with the meaning of the authors.
+        oneOf:
+          - {const: same, description: Both meanings are identical.}
+          - {const: narrower, description: The meaning of the evaluator covers fewer cases.}
+          - {const: broader, description: The meaning of the evaluator covers more cases.}
+          - {const: different, description: 'The meanings differ, although the expressions are alike.'}
+      expression:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v1.schema.yml#/$defs/line
+        title: Expression
+        description: The term or the symbol of the evaluator, with a link to its definition if one exists.

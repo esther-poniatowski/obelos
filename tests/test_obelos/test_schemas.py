@@ -24,7 +24,7 @@ def documented_records() -> dict[str, Record]:
     source, criteria_set, mandate, appraisal = (yaml.safe_load(block) for block in blocks)
     return {
         "source": {
-            "_schema": "obelos:source@1",
+            "_schema": "obelos:source@2",
             "id": "source.invented-work.submitted",
             "title": "An invented work",
             "version": {"label": "submitted manuscript", "date": "2026-12-19"},
@@ -44,7 +44,7 @@ def documented_records() -> dict[str, Record]:
             **mandate,
         },
         "appraisal": {
-            "_schema": "obelos:appraisal@1",
+            "_schema": "obelos:appraisal@3",
             "id": "appraisal.invented-work",
             "source": {"id": "source.invented-work.submitted"},
             "mandate": {"id": "mandate.invented-decision"},
@@ -56,7 +56,7 @@ def documented_records() -> dict[str, Record]:
 
 RECORDS = documented_records()
 PART: Record = {
-    "_schema": "obelos:appraisal@1",
+    "_schema": "obelos:appraisal@3",
     "id": "appraisal.invented-work.supplement",
     "part_of": {"id": "appraisal.invented-work"},
     "findings": RECORDS["appraisal"]["findings"],
@@ -180,7 +180,7 @@ VALID: dict[str, tuple[str, Edit]] = {
             scale=[SCALE[0], {"grade": "half", "source_label": "2.5"}]
         ),
     ),
-    "consequence-without-weakened-claim": ("appraisal", _consequence(weakened=[])),
+    "consequence-without-affected-claim": ("appraisal", _consequence(affected=[])),
     "consequence-without-statement": (
         "appraisal",
         lambda r: r["findings"][0]["consequence"].pop("statement"),
@@ -341,9 +341,9 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda r: r["findings"][0].pop("consequence"),
         "$.findings[0]",
     ),
-    "consequence-without-weakened-list": (
+    "consequence-without-affected-list": (
         "appraisal",
-        lambda r: r["findings"][0]["consequence"].pop("weakened"),
+        lambda r: r["findings"][0]["consequence"].pop("affected"),
         "$.findings[0].consequence",
     ),
     "grade-without-definition-or-label": (

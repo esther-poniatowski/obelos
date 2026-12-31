@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 
 from ..record_graph import Point, RecordGraph, Unit, unit_of
-from ..records import Defect, Record
+from ..records import Defect, Record, affected
 from ..shared_rules import citation_defects, type_defects, undeclared_passages
 from .selection import (
     by_severity,
@@ -18,7 +18,7 @@ from .severity import severities
 
 RULES = {
     "main-file": "A round names the main file of an appraisal.",
-    "rounds": "The appraisals of two rounds of one assignment are linked.",
+    "rounds": "The appraisals of two rounds of one assignment are linked, and a repeated change belongs to another round of the assignment.",
     "terms": "A round respects the instructions of the venue.",
     "form": "The answers match the report form.",
     "comment": "A comment cites changes and requests of its round.",
@@ -53,6 +53,21 @@ def history_defects(graph: RecordGraph) -> Defects:
         if "part_of" in graph.get(round_["appraisal"]):
             text = f"appraisal names the part file {round_["appraisal"]["id"]}"
             yield Defect("main-file", round_["id"], text)
+        for change in round_.get("changes", []):
+            if "repeats" in change and (problem := _repeat_defect(graph, round_, change)):
+                yield Defect("rounds", round_["id"], problem)
+
+
+def _repeat_defect(graph: RecordGraph, round_: Record, change: Record) -> str | None:
+    """Return why the round that a change repeats is not another round of its assignment."""
+    earlier = graph.records.get(change["repeats"]["id"])
+    if earlier is None:
+        return None
+    if earlier["id"] == round_["id"]:
+        return f"{change['id']} repeats a change of its own round"
+    if earlier.get("assignment", {}).get("id") != round_["assignment"]["id"]:
+        return f"{change['id']} repeats a change of another assignment"
+    return None
 
 
 def relation_defects(graph: RecordGraph) -> Defects:
@@ -246,16 +261,16 @@ def notes(graph: RecordGraph) -> Defects:
     """Yield the findings whose severity and effect on the claims disagree.
 
     The severity follows from the advice of the evaluator, and the effect from the parts that the
-    finding weakens. A minor finding that weakens a claim, or a major finding that weakens none,
+    finding affects. A minor finding that affects a claim, or a major finding that affects none,
     deserves a second reading.
     """
     for round_ in graph.of("round"):
         points = graph.open_points(graph.get(round_["appraisal"]))
         for unit, severity in severities(graph, round_).items():
-            weakened = points[Point("finding", *unit)].get("consequence", {}).get("weakened")
-            if severity == "minor" and weakened:
+            targets = affected(points[Point("finding", *unit)])
+            if severity == "minor" and targets:
                 text = f"{unit.name} removes a support, but is only minor"
                 yield Defect("severity", round_["id"], text)
-            elif severity == "major" and weakened == []:
-                text = f"{unit.name} is major, but weakens no claim"
+            elif severity == "major" and targets == []:
+                text = f"{unit.name} is major, but affects no claim"
                 yield Defect("severity", round_["id"], text)

@@ -1,4 +1,4 @@
-_schema: obelos:appraisal@1
+_schema: obelos:appraisal@3
 id: appraisal.pooling-of-correlated-noise
 source: {id: source.pooling-of-correlated-noise.submitted}
 mandate: {id: mandate.pooling-of-correlated-noise}
@@ -76,7 +76,7 @@ findings:
       statement: >-
         The derivation supports a variance proportional to $1/N$ only for populations much smaller than
         100 neurons.
-      weakened:
+      affected:
         - element: {id: synopsis.pooling-of-correlated-noise.submitted, unit: variance-decreases-without-limit}
 
   - id: lower-bound-on-variance
@@ -112,7 +112,7 @@ findings:
       statement: >-
         The main conclusion is false for the model of the manuscript. Enlarging the population cannot
         bring the variance below the covariance of two neurons.
-      weakened:
+      affected:
         - element: {id: synopsis.pooling-of-correlated-noise.submitted, unit: variance-decreases-without-limit}
 
   - id: simulations-match-exact-variance
@@ -148,7 +148,7 @@ findings:
       statement: >-
         The manuscript alone does not show whether the simulations contradict Equation (4) at the sizes
         tested. The exact variance establishes the objections without them.
-      weakened: []
+      affected: []
     questions: [definition-of-table-uncertainty]
 
   - id: earlier-results-on-pooling
@@ -170,7 +170,7 @@ findings:
       statement: >-
         The statement of novelty is incorrect. A corrected result, with the lower bound, must be compared
         with this earlier analysis.
-      weakened:
+      affected:
         - element: {id: synopsis.pooling-of-correlated-noise.submitted, unit: effect-of-pooling}
 
   - id: code-on-request-only
@@ -185,7 +185,7 @@ findings:
           - passage: code-statement
     consequence:
       statement: A reader cannot find the number of trials or the definition of the uncertainty in the code.
-      weakened: []
+      affected: []
 
 criterion_results:
   - criterion: controlled-approximations

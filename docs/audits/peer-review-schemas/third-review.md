@@ -4,7 +4,7 @@ A third independent agent reviewed the decisions 0001 to 0004 and the [trial](tr
 
 **Verdict of the reviewer:** [0001](../../adr/0001-citations-in-an-appraisal.md) accepted, [0002](../../adr/0002-statement-of-the-evaluated-work.md) and [0004](../../adr/0004-appraisal-across-versions.md) accepted with changes, [0003](../../adr/0003-peer-review-records.md) rejected because of the derived severity.
 
-The column *Verified* states how the author of the proposal checked each objection: *run* on the trial records, *read* in the files, or *not run*. The researcher agreed on 2026-12-19 to the corrections of the severity, of the open points, of the versions, of the files and of the practices. The decisions include them, and the [trial](trial.md) covers them. The two entries below remain proposals: the new name of `weakened`, and the optional text of a comment.
+The column *Verified* states how the author of the proposal checked each objection: *run* on the trial records, *read* in the files, or *not run*. The researcher agreed on 2026-12-19 to the corrections of the severity, of the open points, of the versions, of the files and of the practices. The decisions include them, and the [trial](trial.md) covers them. The two entries below remained proposals until 2026-12-31. On that date, the researcher renamed `weakened` to `affected` in `obelos:appraisal@3`. The researcher also made optional, in `obelos:round@3`, the text of a comment that asks one question or requests one change.
 
 ## Severity
 

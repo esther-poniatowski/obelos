@@ -9,10 +9,13 @@ the labels copied from the source pass through escape_markdown, so they read as 
 {%- endmacro -%}
 
 {#- A passage prints its type and the label of the source, such as Equation 4. Without a label of
-the source, it prints the label of the evaluator, such as Statement of novelty. -#}
+the source, it prints the title of the evaluator, such as Choice of the step-size rule, and
+without a title, its identifier in words. -#}
 {%- macro passage(p) -%}
 {%- if "source_label" in p -%}
 {{ kind(p.type) }} {{ p.source_label | escape_markdown }}
+{%- elif "title" in p -%}
+{{ p.title | trim | trim(".") }}
 {%- else -%}
 {{ kind(p.id) }}
 {%- endif -%}
@@ -42,10 +45,11 @@ Whole work
 {%- endmacro -%}
 
 {#- A label prints the reference of a point, if any, its title, then its location in parentheses. A
-point on the whole work prints no location. -#}
-{%- macro label(point, reference="") -%}
+point on the whole work prints no location, and neither does a point of a section whose locations
+are omitted. -#}
+{%- macro label(point, reference="", locations="printed") -%}
 **{{ reference ~ ". " if reference else "" }}{{ point.title | trim | trim(".") }}**
-{%- if "whole_work" not in point.target %} ({{ location(point.target) }}){% endif -%}
+{%- if locations == "printed" and "whole_work" not in point.target %} ({{ location(point.target) }}){% endif -%}
 {%- endmacro -%}
 
 {#- A text opens with a block when its first line starts a list, a quotation, a displayed equation
@@ -58,27 +62,37 @@ block
 {%- endif -%}
 {%- endmacro -%}
 
+{#- A text ends with a block when its last block is not a paragraph: a list, a quotation, a displayed
+equation, a fence, or the indented continuation of a list item. The macro prints a mark for such a
+text, and nothing otherwise. -#}
+{%- macro ends_block(text) -%}
+{%- set tail = text.split("\n\n")[-1] -%}
+{%- if opens_block(tail) or tail[:1] in [" ", "\t"] or tail[-2:] == "$$" or tail[-3:] == "```" -%}
+block
+{%- endif -%}
+{%- endmacro -%}
+
 {#- The parts of a comment run into one paragraph. A part starts a new paragraph when it opens with
-a block, or when it follows a part with a line break, such as a list, a quotation or a second
-paragraph, so that it does not continue the last block of that part. The macro add appends one part
-to the text of a namespace. -#}
+a block, or when it follows a part that ends with a block, so that it does not continue the last
+block of that part. A part that follows a paragraph continues that paragraph, even when the part
+before holds several paragraphs. The macro add appends one part to the text of a namespace. -#}
 {%- macro add(ns, part) -%}
 {%- set part = part | trim -%}
 {%- if part -%}
-{%- set ns.text = ns.text ~ ("\n\n" if "\n" in ns.last or opens_block(part) else " ") ~ part -%}
+{%- set ns.text = ns.text ~ ("\n\n" if ends_block(ns.last) or opens_block(part) else " ") ~ part -%}
 {%- set ns.last = part -%}
 {%- endif -%}
 {%- endmacro -%}
 
 {#- Each reason adds its statement, its reasoning, then its evidence: the check of the evaluator, or
-the other work cited. -#}
+the other work cited, unless the text of the reason cites that work inline. -#}
 {%- macro add_reasons(ns, finding, stance) -%}
 {%- for r in finding.reasons if r.stance == stance -%}
 {{ add(ns, r.statement) }}
 {%- if "reasoning" in r %}{{ add(ns, r.reasoning) }}{% endif -%}
 {%- for item in r.evidence -%}
 {%- if "check" in item %}{{ add(ns, item.check) }}{% endif -%}
-{%- if "work" in item -%}
+{%- if "work" in item and "cited_inline" not in item -%}
 {{ add(ns, "See " ~ item.work.citation ~ (", " ~ item.work.location if "location" in item.work else "") ~ ".") }}
 {%- endif -%}
 {%- endfor -%}
@@ -90,36 +104,46 @@ the other work cited. -#}
 *{{ "Requested" if c.role == "blocking" else "Suggested" }} change:*
 {%- endmacro -%}
 
+{#- A change with a title prints the title in bold before its text. -#}
+{%- macro change_text(c) -%}
+{%- if "title" in c %}**{{ c.title | trim | trim(".") }}.** {% endif -%}
+{{ c.change | trim }}
+{%- endmacro -%}
+
 {#- An open finding prints its label, the reasons against it, the weighing, the consequence, then
 each change that the comment has not printed yet, whose identifiers `printed` lists. The consequence
 is omitted when every change of the finding is non-blocking, as the comment form of the guide
-states, and when the finding records no statement of it. -#}
-{%- macro open_finding(f, printed=[]) -%}
+states, and when the finding records no statement of it. When the change labels are omitted, each
+change continues the text of the finding without a label. -#}
+{%- macro open_finding(f, printed=[], locations="printed", change_labels="printed") -%}
 {%- set blocking = f.changes | selectattr("role", "equalto", "blocking") | list -%}
-{%- set ns = namespace(text=label(f, f.reference if "reference" in f else "") ~ ".", last="") -%}
+{%- set ns = namespace(text=label(f, f.reference if "reference" in f else "", locations) ~ ".", last="") -%}
 {{ add_reasons(ns, f, "against") }}
 {%- if "weighing" in f %}{{ add(ns, f.weighing) }}{% endif -%}
 {%- if "statement" in f.consequence | default({}) and (blocking or not f.changes) %}{{ add(ns, f.consequence.statement) }}{% endif -%}
+{%- if change_labels == "omitted" -%}
+{%- for change in f.changes if change.id not in printed %}{{ add(ns, change_text(change)) }}{% endfor -%}
+{%- endif -%}
 {{ ns.text }}
 {% if "no_change_reason" in f %}
 *No change removes the defect:* {{ f.no_change_reason | trim }}
 {% endif -%}
-{% for change in f.changes if change.id not in printed %}
-{{ change_label(change) }}{{ "\n\n" if opens_block(change.change | trim) else " " }}{{ change.change | trim }}
+{% for change in f.changes if change.id not in printed and change_labels == "printed" %}
+{{ change_label(change) }}{{ "\n\n" if opens_block(change_text(change)) else " " }}{{ change_text(change) }}
 {% endfor -%}
 {%- endmacro -%}
 
-{%- macro strength(f) -%}
-{%- set ns = namespace(text=label(f) ~ ".", last="") -%}
+{%- macro strength(f, locations="printed") -%}
+{%- set ns = namespace(text=label(f, "", locations) ~ ".", last="") -%}
 {{ add_reasons(ns, f, "for") }}
 {{- ns.text }}
 {%- endmacro -%}
 
-{%- macro finding(f, printed=[]) -%}
+{%- macro finding(f, printed=[], locations="printed", change_labels="printed") -%}
 {%- if f.criterion_status == "met" -%}
-{{ strength(f) }}
+{{ strength(f, locations) }}
 {%- else -%}
-{{ open_finding(f, printed) }}
+{{ open_finding(f, printed, locations, change_labels) }}
 {%- endif -%}
 {%- endmacro -%}
 
@@ -161,12 +185,12 @@ statement does not cite inline follow it in parentheses, before its final period
 {%- endif -%}
 {%- endmacro -%}
 
-{%- macro question(q) -%}
-- {{ label(q) }}. {{ q.question | trim | indent(2) }}
+{%- macro question(q, locations="printed") -%}
+- {{ label(q, "", locations) }}. {{ q.question | trim | indent(2) }}
 {%- endmacro -%}
 
 {%- macro change(c) -%}
-- {% if "role" not in c %}*Optional.* {% endif %}{{ c.change | trim | indent(2) }}
+- {% if "role" not in c %}*Optional.* {% endif %}{{ change_text(c) | indent(2) }}
 {%- if "benefit" in c %} {{ c.benefit | trim | indent(2) }}{% endif %}
 {%- if "references" in c %}
 {%- for work in c.references %}
