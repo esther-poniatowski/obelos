@@ -55,18 +55,30 @@ def test_graph_and_detail_targets_distinguish_the_reasoning_from_its_premises() 
     proof["posits"] = [{"id": "uniform", "statement": "Convergence is uniform."}]
     premise = {"id": proof["id"], "unit": "uniform"}
     graph = {
-        "_schema": "logismos:argument-graph@1", "id": "argument.proof",
+        "_schema": "logismos:argument-graph@1",
+        "id": "argument.proof",
         "claims": [{"id": "claim", "kind": "proposition", "statement": "The series converges."}],
         "reasonings": [
-            {"id": "exchange-of-limits", "relation": "supports", "presentation": "formal",
-             "premises": [{"premise": premise, "role": "assumption", "origin": "supplied"}],
-             "conclusion": {"id": proof["id"], "unit": "limit"}},
-            {"id": "convergence", "relation": "supports",
-             "premises": [{"premise": {"id": proof["id"], "unit": "limit"}}],
-             "conclusion": {"id": proof["id"], "unit": "convergence"}},
-            {"id": "bridge", "relation": "supports", "presentation": "prose",
-             "premises": [{"premise": {"id": proof["id"], "unit": "convergence"}}],
-             "conclusion": "claim"},
+            {
+                "id": "exchange-of-limits",
+                "relation": "supports",
+                "presentation": "formal",
+                "premises": [{"premise": premise, "role": "assumption", "origin": "supplied"}],
+                "conclusion": {"id": proof["id"], "unit": "limit"},
+            },
+            {
+                "id": "convergence",
+                "relation": "supports",
+                "premises": [{"premise": {"id": proof["id"], "unit": "limit"}}],
+                "conclusion": {"id": proof["id"], "unit": "convergence"},
+            },
+            {
+                "id": "bridge",
+                "relation": "supports",
+                "presentation": "prose",
+                "premises": [{"premise": {"id": proof["id"], "unit": "convergence"}}],
+                "conclusion": "claim",
+            },
         ],
     }
     situation[graph["id"]] = graph
@@ -88,7 +100,9 @@ def test_graph_and_detail_targets_distinguish_the_reasoning_from_its_premises() 
     assert any("not a claim" in d.text for d in check(situation.values()).defects)
     weakened["unit"] = "claim"
     situation["synopsis.proof"] = {
-        "_schema": "obelos:synopsis@1", "id": "synopsis.proof", "source": appraisal["source"],
+        "_schema": "obelos:synopsis@1",
+        "id": "synopsis.proof",
+        "source": appraisal["source"],
         "main_claims": [{"id": "convergence", "claim": {"id": graph["id"], "unit": "claim"}}],
     }
     assert not check(situation.values()).defects
@@ -109,16 +123,27 @@ def test_claim_criteria_follow_the_recorded_support(contract: str) -> None:
     argument = {"_schema": f"logismos:{contract}@1", "id": address["id"], "claims": [claim]}
     situation[argument["id"]] = argument
     if contract == "argument":
-        support = {"id": "basis", "type": "empirical", "inputs": [{"citation": {"source": "Table 1"}}]}
+        support = {
+            "id": "basis",
+            "type": "empirical",
+            "inputs": [{"citation": {"source": "Table 1"}}],
+        }
         claim["supports"] = [support]
         type_key = "type"
     else:
         claim["kind"] = "proposition"
         argument["claims"].append({"id": "data", "kind": "measurement", "statement": "Data."})
-        support = {"id": "basis", "method": "empirical", "relation": "supports",
-                   "premises": ["data"], "conclusion": "result"}
-        argument["reasonings"] = [support, {**support, "id": "test", "relation": "tests",
-                                            "method": "numerical"}]
+        support = {
+            "id": "basis",
+            "method": "empirical",
+            "relation": "supports",
+            "premises": ["data"],
+            "conclusion": "result",
+        }
+        argument["reasonings"] = [
+            support,
+            {**support, "id": "test", "relation": "tests", "method": "numerical"},
+        ]
         type_key = "method"
 
     defects = check(situation.values()).defects
@@ -157,11 +182,17 @@ def split_review() -> Situation:
     round_ = situation["round.proof"]
     round_["_schema"] = "obelos:round@2"
     claims = {
-        "_schema": "logismos:claims@1", "id": "claims.proof", "cases": {"id": "cases.proof"},
+        "_schema": "logismos:claims@1",
+        "id": "claims.proof",
+        "cases": {"id": "cases.proof"},
         "claims": [
             {
-                "id": "data", "kind": "measurement", "statement": "The errors decrease.",
-                "quantity": "Ratio of successive errors", "value": 0.5, "unit": "dimensionless",
+                "id": "data",
+                "kind": "measurement",
+                "statement": "The errors decrease.",
+                "quantity": "Ratio of successive errors",
+                "value": 0.5,
+                "unit": "dimensionless",
             },
             {"id": "result", "kind": "proposition", "statement": "The estimate converges."},
         ],
@@ -170,19 +201,27 @@ def split_review() -> Situation:
     appraisal["findings"][0]["target"] = {"element": address.copy()}
     appraisal["findings"][0]["consequence"]["weakened"] = [{"element": address.copy()}]
     graph = {
-        "_schema": "logismos:argument-graph@3", "id": "argument.proof",
+        "_schema": "logismos:argument-graph@3",
+        "id": "argument.proof",
         "claim_set": {"id": claims["id"]},
-        "reasonings": [{
-            "id": "estimate", "relation": "supports", "method": "empirical",
-            "premises": [{"premise": {"id": claims["id"], "unit": "data"}}],
-            "conclusion": address,
-        }],
+        "reasonings": [
+            {
+                "id": "estimate",
+                "relation": "supports",
+                "method": "empirical",
+                "premises": [{"premise": {"id": claims["id"], "unit": "data"}}],
+                "conclusion": address,
+            }
+        ],
     }
     situation[claims["id"]] = claims
     situation[graph["id"]] = graph
     situation["cases.proof"] = {
-        "_schema": "logismos:case-definitions@1", "id": "cases.proof",
-        "variables": [], "objects": [], "conditions": [],
+        "_schema": "logismos:case-definitions@1",
+        "id": "cases.proof",
+        "variables": [],
+        "objects": [],
+        "conditions": [],
     }
     return situation
 
@@ -196,10 +235,17 @@ def impact_repository(tmp_path: Path) -> Path:
     schemas = Path(logismos.__file__).parent / "schemas"
     if not schemas.exists():
         schemas = schemas.parents[2] / "schemas"
-    registry = {"_schema": "kleisis:schema-registry@2", "exports": [], "schemas": {},
-                "resources": {ADDRESSING_ID: "addressing.yml"}}
-    for name in ("argument-graph.v3.schema.yml", "claims.v1.schema.yml",
-                 "case-definitions.v1.schema.yml"):
+    registry = {
+        "_schema": "kleisis:schema-registry@2",
+        "exports": [],
+        "schemas": {},
+        "resources": {ADDRESSING_ID: "addressing.yml"},
+    }
+    for name in (
+        "argument-graph.v3.schema.yml",
+        "claims.v1.schema.yml",
+        "case-definitions.v1.schema.yml",
+    ):
         path = schemas / name
         schema = yaml.safe_load(path.read_text())
         contract = schema["properties"]["_schema"]["const"]
@@ -207,10 +253,15 @@ def impact_repository(tmp_path: Path) -> Path:
         (tmp_path / path.name).write_bytes(path.read_bytes())
     (tmp_path / "addressing.yml").write_text(yaml.safe_dump(addressing_schema()))
     (tmp_path / "registry.yml").write_text(yaml.safe_dump(registry))
-    (tmp_path / "anagraphe.yml").write_text(yaml.safe_dump({
-        "_schema": "anagraphe:configuration@4", "repository": {"id": "test"},
-        "targets": {"records": {"registry": "registry.yml"}},
-    }))
+    (tmp_path / "anagraphe.yml").write_text(
+        yaml.safe_dump(
+            {
+                "_schema": "anagraphe:configuration@4",
+                "repository": {"id": "test"},
+                "targets": {"records": {"registry": "registry.yml"}},
+            }
+        )
+    )
     return tmp_path
 
 
@@ -238,7 +289,8 @@ def test_finding_impact_is_independent_of_recorded_consequences(impact_repositor
 
     # The saved appraisal names both claims, but the exchange supports convergence alone.
     assert [row["element"]["unit"] for row in original["weakened"]] == [
-        "convergence", "error-bound",
+        "convergence",
+        "error-bound",
     ]
     initial = report()
     assert [row["value"] for row in initial] == ["Blocked · convergence · exchange-limits"]
@@ -246,11 +298,15 @@ def test_finding_impact_is_independent_of_recorded_consequences(impact_repositor
     # The open form takes precedence over the saved appraisal.
     finding["rejected"]["unit"] = "direct-bound"
     changed = report()
-    assert changed == [{
-        "kind": "context", "path": "findings[0].rejected",
-        "label": "If direct-bound is rejected", "value": "Blocked · error-bound · direct-bound",
-        "target": {"id": "argument.proof", "unit": "direct-bound"},
-    }]
+    assert changed == [
+        {
+            "kind": "context",
+            "path": "findings[0].rejected",
+            "label": "If direct-bound is rejected",
+            "value": "Blocked · error-bound · direct-bound",
+            "target": {"id": "argument.proof", "unit": "direct-bound"},
+        }
+    ]
     assert finding["consequence"] == original
 
     # Keep the disagreement when editing both the wording and the list.
@@ -279,12 +335,16 @@ def test_finding_impact_reports_surviving_supports(impact_repository: Path) -> N
         ("separate", "alternative", ["data"]),
         ("pair", "parallel", ["other", "data"]),
     ):
-        graph["reasonings"].append({
-            "id": name, "relation": "supports", "method": "analytical",
-            "premises": [{"premise": {"id": claims["id"], "unit": unit}} for unit in premises],
-            "conclusion": {"id": claims["id"], "unit": conclusion},
-            **({"use": "combine"} if name in {"combine", "pair"} else {}),
-        })
+        graph["reasonings"].append(
+            {
+                "id": name,
+                "relation": "supports",
+                "method": "analytical",
+                "premises": [{"premise": {"id": claims["id"], "unit": unit}} for unit in premises],
+                "conclusion": {"id": claims["id"], "unit": conclusion},
+                **({"use": "combine"} if name in {"combine", "pair"} else {}),
+            }
+        )
     round_ = situation["round.proof"]
     round_["documents"] = [{"sections": [{"argument": {"id": graph["id"]}}]}]
     for record in (round_, graph, claims, situation["cases.proof"]):
@@ -308,8 +368,9 @@ def test_finding_impact_reports_surviving_supports(impact_repository: Path) -> N
         "Still available · parallel · pair",
     ]
     assert all(row["path"] == "findings[0].rejected" for row in rows)
-    assert all(row["target"] == {"id": graph["id"], "unit": row["value"].split(" · ")[-1]}
-               for row in rows)
+    assert all(
+        row["target"] == {"id": graph["id"], "unit": row["value"].split(" · ")[-1]} for row in rows
+    )
     finding["target"]["claims"].append({"claim": {"id": claims["id"], "unit": "other"}})
     finding["rejected"] = {"id": claims["id"], "unit": "result"}
     rows = report()
@@ -335,10 +396,14 @@ def test_claim_list_tracks_each_support_after_removal(tmp_path: Path) -> None:
     graph = situation["argument.proof"]
     round_ = situation["round.proof"]
     round_["documents"] = [{"sections": [{"argument": {"id": graph["id"]}}]}]
-    graph["reasonings"].append({
-        "id": "observation", "relation": "supports", "method": "empirical",
-        "conclusion": {"id": "claims.proof", "unit": "data"},
-    })
+    graph["reasonings"].append(
+        {
+            "id": "observation",
+            "relation": "supports",
+            "method": "empirical",
+            "conclusion": {"id": "claims.proof", "unit": "data"},
+        }
+    )
     target = app["findings"][0]["target"] = {
         "claims": [{"claim": {"id": "claims.proof", "unit": "result"}}]
     }
@@ -417,11 +482,20 @@ def test_round_selects_the_graph_and_preserves_the_premise_address() -> None:
     other["id"] = "argument.other"
     other["reasonings"][0]["method"] = "numerical"
     situation[other["id"]] = other
-    situation["round.proof"]["documents"] = [{
-        "id": "reconstruction", "title": "Reconstruction",
-        "sections": [{"id": "proof", "title": "Proof", "content": "argument",
-                      "argument": {"id": graph["id"]}}],
-    }]
+    situation["round.proof"]["documents"] = [
+        {
+            "id": "reconstruction",
+            "title": "Reconstruction",
+            "sections": [
+                {
+                    "id": "proof",
+                    "title": "Proof",
+                    "content": "argument",
+                    "argument": {"id": graph["id"]},
+                }
+            ],
+        }
+    ]
     situation["venue.mathematics"]["report_form"][0]["files"] = True
     situation["round.proof"]["answers"][0]["files"] = [
         {"location": "proof.pdf", "document": "reconstruction"}
@@ -432,10 +506,16 @@ def test_round_selects_the_graph_and_preserves_the_premise_address() -> None:
     assert list(result.graph.supporting_reasonings(finding["target"]["element"], appraisal)) == [
         (graph, graph["reasonings"][0])
     ]
-    for rejected in ({"id": graph["id"], "unit": "estimate"}, {"id": "claims.proof", "unit": "data"}):
+    for rejected in (
+        {"id": graph["id"], "unit": "estimate"},
+        {"id": "claims.proof", "unit": "data"},
+    ):
         finding["rejected"] = rejected
         assert not check(situation.values()).defects
-    for rejected in ({"id": other["id"], "unit": "estimate"}, {"id": "claims.proof", "unit": "result"}):
+    for rejected in (
+        {"id": other["id"], "unit": "estimate"},
+        {"id": "claims.proof", "unit": "result"},
+    ):
         finding["rejected"] = rejected
         assert any(d.rule == "type" for d in check(situation.values()).defects)
     finding["rejected"] = {"id": graph["id"], "unit": "estimate"}
@@ -470,7 +550,8 @@ def test_finding_scope_follows_the_round_before_a_claim_is_chosen(tmp_path: Path
         items = finding_context(app, file=str(tmp_path / "appraisal.proof.yml"))
         assert items[0]["path"] == "findings[0].target.element"
         assert items[0]["choice_scope"] == {
-            "contracts": ["logismos:claims@1"], "records": [selected["claim_set"]["id"]]
+            "contracts": ["logismos:claims@1"],
+            "records": [selected["claim_set"]["id"]],
         }
         assert items[1]["choice_scope"] == {
             "contracts": ["logismos:argument-graph", "logismos:argument"],
@@ -485,9 +566,13 @@ def test_support_links_follow_the_round_and_the_open_finding(tmp_path: Path) -> 
     alternate = deepcopy(graph)
     alternate["id"] = "argument.other"
     alternate["reasonings"][0].update(id="simulation", method="numerical")
-    graph["reasonings"].append({
-        **graph["reasonings"][0], "id": "test", "relation": "tests",
-    })
+    graph["reasonings"].append(
+        {
+            **graph["reasonings"][0],
+            "id": "test",
+            "relation": "tests",
+        }
+    )
     round_ = situation["round.proof"]
     section = {"argument": {"id": graph["id"]}}
     round_["documents"] = [{"sections": [section]}]
@@ -509,8 +594,10 @@ def test_part_links_use_the_selected_graph_or_report_its_absence(tmp_path: Path)
     situation = split_review()
     main = situation["appraisal.proof"]
     part = {
-        "_schema": "obelos:appraisal@2", "id": "appraisal.part",
-        "part_of": {"id": main["id"]}, "findings": main.pop("findings"),
+        "_schema": "obelos:appraisal@2",
+        "id": "appraisal.part",
+        "part_of": {"id": main["id"]},
+        "findings": main.pop("findings"),
     }
     graph = situation["argument.proof"]
     other = deepcopy(graph)

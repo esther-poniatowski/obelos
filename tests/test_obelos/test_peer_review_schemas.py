@@ -109,7 +109,11 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         _change("restrict-claim", repeats={"id": "round.pooling.zero", "unit": "restrict-claim"}),
         "$.changes[0]",
     ),
-    "change-without-text-or-repeat": ("round", lambda r: r["changes"][0].pop("change"), "$.changes[0]"),
+    "change-without-text-or-repeat": (
+        "round",
+        lambda r: r["changes"][0].pop("change"),
+        "$.changes[0]",
+    ),
     "comment-without-text-on-two-changes": (
         "round",
         lambda r: r["answers"][0]["comments"][2].pop("text"),
@@ -157,8 +161,11 @@ def test_follow_up_locates_the_point_and_the_reply() -> None:
     entry = record["follow_up"][0]
     entry["passage"] = "restricted-claim"
     entry["evidence"] = [
-        {"reply": "The claim now holds below 101 neurons.", "document": "Invented reply",
-         "location": "Answer to comment 1"}
+        {
+            "reply": "The claim now holds below 101 neurons.",
+            "document": "Invented reply",
+            "location": "Answer to comment 1",
+        }
     ]
     assert not errors("appraisal", record)
 
@@ -169,6 +176,8 @@ def test_each_major_names_its_own_list_of_affected_elements() -> None:
     consequence["weakened"] = consequence.pop("affected")
     assert errors("appraisal", record)
     record["_schema"] = "obelos:appraisal@2"
-    record["follow_up"] = [{k: v for k, v in e.items() if k not in ("passage", "evidence")}
-                           for e in record["follow_up"]]
+    record["follow_up"] = [
+        {k: v for k, v in e.items() if k not in ("passage", "evidence")}
+        for e in record["follow_up"]
+    ]
     assert not errors("appraisal", record)

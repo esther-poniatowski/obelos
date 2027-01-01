@@ -13,13 +13,19 @@ from .records import Record
 
 def _link(path: str, label: str, value: str, graph: str, reasoning: str) -> Record:
     return {
-        "kind": "context", "path": path, "label": label, "value": value,
+        "kind": "context",
+        "path": path,
+        "label": label,
+        "value": value,
         "target": {"id": graph, "unit": reasoning},
     }
 
 
 def _report(
-    path: str, graph: Record, failed: Target, impacts: tuple[ClaimImpact, ...],
+    path: str,
+    graph: Record,
+    failed: Target,
+    impacts: tuple[ClaimImpact, ...],
 ) -> Iterator[Record]:
     """Describe each lost or surviving route, then locate the other inputs to joint conclusions."""
     identifier = graph["id"]
@@ -28,7 +34,8 @@ def _report(
     by_id = {row["id"]: row for row in graph["reasonings"]}
     inputs_by_reasoning = {
         row["id"]: {
-            premise["unit"] for entry in row["premises"]
+            premise["unit"]
+            for entry in row["premises"]
             if isinstance(premise := premise_reference(entry), dict)
             and premise["id"] == graph["claim_set"]["id"]
         }
@@ -68,7 +75,8 @@ def _report(
     for impact in selected:
         claim = impact.claim.unit if impact.claim else f"Claim {impact.claim_index + 1}"
         for state, routes in (
-            ("Blocked", impact.lost), ("Still available", impact.available),
+            ("Blocked", impact.lost),
+            ("Still available", impact.available),
             ("Unresolved", impact.unresolved),
         ):
             for route in routes:
@@ -84,16 +92,22 @@ def _report(
 
 
 def impact_context(
-    records: RecordGraph, appraisal: Record, file: str, configuration: str,
+    records: RecordGraph,
+    appraisal: Record,
+    file: str,
+    configuration: str,
 ) -> list[Record]:
     """Trace only the unit explicitly rejected by each adverse finding."""
     contexts: list[Record] = []
     arguments = records.round_arguments(appraisal)
     workspaces: dict[str, ArgumentWorkspace] = {}
-    claim_sets = sorted({
-        records.records[key]["claim_set"]["id"] for key in arguments
-        if key in records.records and "claim_set" in records.records[key]
-    })
+    claim_sets = sorted(
+        {
+            records.records[key]["claim_set"]["id"]
+            for key in arguments
+            if key in records.records and "claim_set" in records.records[key]
+        }
+    )
     for index, finding in enumerate(appraisal.get("findings", [])):
         if "rejected" not in finding or finding.get("criterion_status") != "not-met":
             continue
@@ -102,10 +116,15 @@ def impact_context(
             ("logismos:claims@1", claim_sets),
             ("logismos:argument-graph@3", sorted(arguments)),
         ):
-            contexts.append({
-                "kind": "context", "path": path, "label": "Round", "value": ", ".join(choices),
-                "choice_scope": {"contracts": [contract], "records": choices},
-            })
+            contexts.append(
+                {
+                    "kind": "context",
+                    "path": path,
+                    "label": "Round",
+                    "value": ", ".join(choices),
+                    "choice_scope": {"contracts": [contract], "records": choices},
+                }
+            )
         rejected = finding["rejected"]
         if not isinstance(rejected, dict) or not rejected.get("id") or not rejected.get("unit"):
             continue
@@ -113,16 +132,21 @@ def impact_context(
             failed = Target.parse(rejected)
             graphs = list(records.rejection_graphs(appraisal, rejected))
             if not graphs:
-                raise ValueError(f"{failed.unit} is not a premise or reasoning of the selected argument.")
+                raise ValueError(
+                    f"{failed.unit} is not a premise or reasoning of the selected argument."
+                )
             root = next(
-                (p for p in Path(file).resolve().parents if (p / configuration).is_file()), None,
+                (p for p in Path(file).resolve().parents if (p / configuration).is_file()),
+                None,
             )
             if root is None:
                 raise ValueError(f"Cannot locate {configuration}.")
             for graph in graphs:
                 if graph["id"] not in workspaces:
                     workspaces[graph["id"]] = load_argument_workspace(
-                        root, Target(id=graph["id"]), config=root / configuration,
+                        root,
+                        Target(id=graph["id"]),
+                        config=root / configuration,
                     )
                 impacts = workspaces[graph["id"]].support_impact(failed, include_unchanged=True)
                 contexts.extend(_report(path, graph, failed, impacts))

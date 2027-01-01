@@ -266,8 +266,11 @@ class _Resolver:
         address = change["repeats"]
         key = f"{address['id']}#{address['unit']}"
         earlier = next(
-            (c for c in self.graph.records.get(address["id"], {}).get("changes", [])
-             if c["id"] == address["unit"]),
+            (
+                c
+                for c in self.graph.records.get(address["id"], {}).get("changes", [])
+                if c["id"] == address["unit"]
+            ),
             None,
         )
         if earlier is None or key in seen:

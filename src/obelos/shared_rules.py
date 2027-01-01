@@ -159,7 +159,8 @@ def _argument_target_defects(graph: RecordGraph, record: Record) -> Defects:
     for finding in record.get("findings", []):
         if "rejected" in finding and not any(graph.rejection_graphs(record, finding["rejected"])):
             yield Defect(
-                "type", record["id"],
+                "type",
+                record["id"],
                 f"{finding['rejected']['unit']} is not a premise or reasoning of the selected argument",
             )
         for row in finding["target"].get("claims", []):
@@ -433,9 +434,7 @@ def affected_parts(graph: RecordGraph, finding: Record) -> list[Unit]:
     """Return the parts of the statements of a work, of any major, that a finding affects."""
     addresses = [target["element"] for target in affected(finding) or [] if "element" in target]
     statements = {f"obelos:{kind}" for kind in STATEMENTS}
-    return [
-        unit_of(a) for a in addresses if contract_of(graph.get(a)).split("@")[0] in statements
-    ]
+    return [unit_of(a) for a in addresses if contract_of(graph.get(a)).split("@")[0] in statements]
 
 
 def _status(
@@ -549,7 +548,9 @@ def _results(graph: RecordGraph, appraisal: Record) -> Defects:
         ):
             text = f"{name} is partly met, but its findings are not both met and not met"
             yield Defect("result", appraisal["id"], text)
-        if name in thresholds and (disagreement := _threshold_disagreement(selected[name], thresholds[name], result)):
+        if name in thresholds and (
+            disagreement := _threshold_disagreement(selected[name], thresholds[name], result)
+        ):
             yield Defect("result", appraisal["id"], f"{name} {disagreement}")
     for point, finding in graph.open_points(appraisal).items():
         if point.kind != "finding":

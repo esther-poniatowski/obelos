@@ -285,7 +285,9 @@ def test_part_opening_with_a_block_starts_a_paragraph(tmp_path: Path) -> None:
 def test_part_after_a_closing_paragraph_continues_it(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     finding = _first_finding(document, "major-issues")
-    finding["reasons"][0]["reasoning"] = "Two readings remain:\n\n- equal terms only;\n- a new bound.\n\nNeither holds."
+    finding["reasons"][0][
+        "reasoning"
+    ] = "Two readings remain:\n\n- equal terms only;\n- a new bound.\n\nNeither holds."
     markdown = _convert(document, tmp_path)
     # The evidence after the closing paragraph of the reasoning continues that paragraph.
     assert "- a new bound.\n\nNeither holds. See invented2020, Theorem 1." in markdown
@@ -381,7 +383,8 @@ def test_document_converts_to_latex(tmp_path: Path) -> None:
     latex = _convert(DOCUMENT, tmp_path, to="latex")
     assert latex.startswith("\\section{Assessment}")
     assert (
-        "\\textbf{M1. General claim beyond equal correlations.} (Theorem 2 in Section 3) The" in latex
+        "\\textbf{M1. General claim beyond equal correlations.} (Theorem 2 in Section 3) The"
+        in latex
     )
     assert "$I_N$" in latex
 
@@ -396,7 +399,8 @@ def test_label_keeps_its_form_when_lead_ins_are_read(tmp_path: Path) -> None:
     latex = convert_file(path, config={"read": read}, base_dir=tmp_path, to="latex")
     # The default lead-in template of Metaplasmos prints the same label as the template.
     assert (
-        "\\textbf{M1. General claim beyond equal correlations.} (Theorem 2 in Section 3) The" in latex
+        "\\textbf{M1. General claim beyond equal correlations.} (Theorem 2 in Section 3) The"
+        in latex
     )
 
 

@@ -89,7 +89,9 @@ def test_units_resolve_and_are_cited(example: Path) -> None:
     assert passages == set(units["passages"])
     items = appraisal["concerns"] + appraisal["questions"]
     assert {name for item in items for name in item.get("findings", [])} <= set(units["findings"])
-    results = {name for result in appraisal["criterion_results"] for name in result.get("findings", [])}
+    results = {
+        name for result in appraisal["criterion_results"] for name in result.get("findings", [])
+    }
     assert results == set(units["findings"])
 
 

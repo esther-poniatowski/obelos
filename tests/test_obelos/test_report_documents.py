@@ -177,7 +177,9 @@ def test_theme_text_change_title_and_locations_pass_through(situation: dict[str,
         s for d in round_["documents"] for s in d["sections"] if s["id"] == "remaining-issues"
     )
     section["locations"] = "omitted"
-    section["themes"][0]["text"] = "Both issues concern the abstract ([](#abstract-keeps-the-general-claim))."
+    section["themes"][0][
+        "text"
+    ] = "Both issues concern the abstract ([](#abstract-keeps-the-general-claim))."
     round_["changes"][0]["title"] = "Abstract"
     assert not errors("round", round_)
     document = _documents(situation)[0]
@@ -187,12 +189,15 @@ def test_theme_text_change_title_and_locations_pass_through(situation: dict[str,
     assert resolved["groups"][0]["text"].startswith("Both issues concern the abstract (")
     assert "[](#" not in resolved["groups"][0]["text"]
     changes = [c for f in _findings(resolved) for c in f["changes"]]
-    assert {c.get("title") for c in changes if c["id"] == round_["changes"][0]["id"]} == {"Abstract"}
+    assert {c.get("title") for c in changes if c["id"] == round_["changes"][0]["id"]} == {
+        "Abstract"
+    }
 
 
 def test_cited_work_prints_its_citation_inline(situation: dict[str, Record]) -> None:
     finding = next(
-        f for f in situation["appraisal.pooling.revised"]["findings"]
+        f
+        for f in situation["appraisal.pooling.revised"]["findings"]
         if f["id"] == "abstract-keeps-the-general-claim"
     )
     reason = finding["reasons"][0]
@@ -203,7 +208,8 @@ def test_cited_work_prints_its_citation_inline(situation: dict[str, Record]) -> 
     document = _documents(situation)[0]
     assert not errors("report-document", document)
     resolved = next(
-        f for f in _findings(_section(document, "remaining-issues"))
+        f
+        for f in _findings(_section(document, "remaining-issues"))
         if f["point"]["unit"] == "abstract-keeps-the-general-claim"
     )["reasons"][0]
     assert resolved["reasoning"] == "As invented2020, Theorem 1 shows, the bound is general."
@@ -315,7 +321,9 @@ def test_passage_without_label_or_title_is_listed(situation: dict[str, Record]) 
     before = _unnamed(situation)
     assert UnnamedPassage(SUBMITTED, "introduction") not in before
     _untitle(situation, SUBMITTED, "introduction")
-    assert sorted(_unnamed(situation)) == sorted([*before, UnnamedPassage(SUBMITTED, "introduction")])
+    assert sorted(_unnamed(situation)) == sorted(
+        [*before, UnnamedPassage(SUBMITTED, "introduction")]
+    )
 
 
 def test_passages_of_two_sources_with_one_identifier_are_listed_apart(
@@ -434,7 +442,9 @@ def test_repeated_change_prints_the_text_of_the_earlier_change(
     document = _documents(situation)[0]
     printed = [c for c in _changes(document) if c.get("id") == "correct-novelty"]
     assert printed
-    assert {c["change"] for c in printed} == {"Compare the corrected result with the analysis of 1994."}
+    assert {c["change"] for c in printed} == {
+        "Compare the corrected result with the analysis of 1994."
+    }
     assert not errors("report-document", document)
 
 

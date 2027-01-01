@@ -69,7 +69,9 @@ class RecordGraph:
 
     def of(self, kind: str) -> list[Record]:
         """Return the records of one type of Obelos."""
-        return [r for r in self.records.values() if contract_of(r).split("@")[0] == f"obelos:{kind}"]
+        return [
+            r for r in self.records.values() if contract_of(r).split("@")[0] == f"obelos:{kind}"
+        ]
 
     def get(self, address: Record) -> Record:
         """Return the record that an address names."""
@@ -100,7 +102,8 @@ class RecordGraph:
                 yield graph
             elif Target.parse(graph["claim_set"]) == Target(id=address.id) and any(
                 Target.parse(entry["premise"]) == address
-                for row in graph["reasonings"] for entry in row["premises"]
+                for row in graph["reasonings"]
+                for entry in row["premises"]
             ):
                 yield graph
 
