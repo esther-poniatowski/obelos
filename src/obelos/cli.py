@@ -34,7 +34,7 @@ from .record_files import read_records, with_shipped
 from .report import defect_line, report
 from .scaffold import DeclarationError, ExistingFiles, ScaffoldError, scaffold, write
 
-app = typer.Typer(add_completion=False, no_args_is_help=True)
+app = typer.Typer(add_completion=False, no_args_is_help=True, rich_markup_mode="markdown")
 scaffold_app = typer.Typer(no_args_is_help=True, help="Write the records of a new review or venue.")
 app.add_typer(scaffold_app, name="scaffold")
 

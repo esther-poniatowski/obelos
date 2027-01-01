@@ -76,3 +76,25 @@ def test_check_reports_an_unreadable_file(tmp_path: Path) -> None:
 def test_check_refuses_a_path_without_record(tmp_path: Path) -> None:
     for path in (tmp_path, tmp_path / "missing"):
         assert runner.invoke(app, ["check", str(path)]).exit_code == 2
+
+
+@pytest.mark.parametrize(
+    ("arguments", "sentence"),
+    [
+        (["check"], "are read beside the records, so a mandate can cite them. Exit with status 1"),
+        (
+            ["report-documents"],
+            "with their severity and their printed reference, under the contract",
+        ),
+        (
+            ["scaffold", "review"],
+            "and the folder round-01 holds the source, the appraisal and the round",
+        ),
+    ],
+)
+def test_help_keeps_each_sentence_of_a_docstring_on_one_line(
+    arguments: list[str], sentence: str
+) -> None:
+    result = runner.invoke(app, [*arguments, "--help"], env={"COLUMNS": "240"})
+    assert result.exit_code == 0
+    assert sentence in result.stdout
