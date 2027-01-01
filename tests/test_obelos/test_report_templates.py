@@ -99,9 +99,10 @@ def test_reference_form_outside_the_choices_is_rejected(tmp_path: Path) -> None:
 
 def test_open_finding_follows_the_comment_form(tmp_path: Path) -> None:
     markdown = _convert(DOCUMENT, tmp_path)
-    # The title names the defect, and the location follows it in parentheses.
+    # The title names the defect and ends with its period inside the bold, and the location
+    # follows it in parentheses.
     assert (
-        "**M1. General claim beyond equal correlations** (Theorem 2 in Section 3). The proof assumes"
+        "**M1. General claim beyond equal correlations.** (Theorem 2 in Section 3) The proof assumes"
         in markdown
     )
     assert "See invented2020, Theorem 1. The main claim holds only for equal correlations." in (
@@ -156,13 +157,13 @@ def test_reference_cited_inline_is_not_repeated(tmp_path: Path) -> None:
 def test_strengths_print_the_reasons_for(tmp_path: Path) -> None:
     markdown = _convert(DOCUMENT, tmp_path)
     assert (
-        "**Derivation of the saturation for equal correlations** (Section 3). Each step" in markdown
+        "**Derivation of the saturation for equal correlations.** (Section 3) Each step" in markdown
     )
 
 
 def test_point_on_the_whole_work_prints_no_location(tmp_path: Path) -> None:
     markdown = _convert(DOCUMENT, tmp_path)
-    assert "- **Sizes of the simulated populations**. Which population sizes" in markdown
+    assert "- **Sizes of the simulated populations.** Which population sizes" in markdown
     assert "Whole work" not in markdown
 
 
@@ -198,7 +199,7 @@ def test_numbered_group_carries_the_reference_in_its_heading(tmp_path: Path) -> 
     _numbered_major_group(document)
     markdown = _convert(document, tmp_path)
     assert "\n### M1. Pooling saturates under correlated noise\n" in markdown
-    assert "\n**General claim beyond equal correlations** (Theorem 2 in Section 3). The" in markdown
+    assert "\n**General claim beyond equal correlations.** (Theorem 2 in Section 3) The" in markdown
     assert "**M1. General claim" not in markdown
 
 
@@ -258,7 +259,7 @@ def test_part_after_a_block_starts_a_paragraph(tmp_path: Path) -> None:
     finding["changes"][0]["change"] = "Either:\n\n- restrict the claim;\n- prove the general case."
     markdown = _convert(document, tmp_path)
     # The parts before the block still run into the paragraph of the label.
-    assert "(Theorem 2 in Section 3). The proof assumes equal correlations. The proof reads:\n" in (
+    assert "(Theorem 2 in Section 3) The proof assumes equal correlations. The proof reads:\n" in (
         markdown
     )
     assert "\n> All off-diagonal terms equal $\\rho$.\n" in markdown
@@ -302,7 +303,7 @@ def test_section_without_locations_prints_the_title_alone(tmp_path: Path) -> Non
     document = deepcopy(DOCUMENT)
     _section(document, "major-issues")["locations"] = "omitted"
     markdown = _convert(document, tmp_path)
-    assert "**M1. General claim beyond equal correlations**. The proof assumes" in markdown
+    assert "**M1. General claim beyond equal correlations.** The proof assumes" in markdown
     # The other sections keep their locations.
     assert " (Theorem 2 in Section 3)" not in markdown.split("## Major issues")[1].split("##")[0]
 
@@ -339,7 +340,7 @@ def test_group_without_change_labels_continues_the_finding(tmp_path: Path) -> No
 def test_passage_without_source_label_prints_the_evaluator_label(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     del _first_finding(document, "major-issues")["target"]["passage"]["source_label"]
-    assert "(Saturation theorem in Section 3)." in _convert(document, tmp_path)
+    assert "(Saturation theorem in Section 3) The" in _convert(document, tmp_path)
 
 
 def test_identifier_in_words_keeps_its_capitals(tmp_path: Path) -> None:
@@ -348,18 +349,18 @@ def test_identifier_in_words_keeps_its_capitals(tmp_path: Path) -> None:
     del passage["source_label"]
     passage.pop("title", None)
     passage["id"] = "SVD-step"
-    assert "(SVD step in Section 3)." in _convert(document, tmp_path)
+    assert "(SVD step in Section 3) The" in _convert(document, tmp_path)
     passage["id"] = "saturation-theorem"
-    assert "(Saturation theorem in Section 3)." in _convert(document, tmp_path)
+    assert "(Saturation theorem in Section 3) The" in _convert(document, tmp_path)
 
 
 def test_passage_title_keeps_its_hyphens_and_capitals(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     passage = _first_finding(document, "major-issues")["target"]["passage"]
     passage["title"] = "Bound of the Fano-type ratio"
-    assert "(Theorem 2 in Section 3)." in _convert(document, tmp_path)
+    assert "(Theorem 2 in Section 3) The" in _convert(document, tmp_path)
     del passage["source_label"]
-    assert "(Bound of the Fano-type ratio in Section 3)." in _convert(document, tmp_path)
+    assert "(Bound of the Fano-type ratio in Section 3) The" in _convert(document, tmp_path)
 
 
 def test_source_label_reads_as_literal_text(tmp_path: Path) -> None:
@@ -374,9 +375,23 @@ def test_document_converts_to_latex(tmp_path: Path) -> None:
     latex = _convert(DOCUMENT, tmp_path, to="latex")
     assert latex.startswith("\\section{Assessment}")
     assert (
-        "\\textbf{M1. General claim beyond equal correlations} (Theorem 2 in Section 3)." in latex
+        "\\textbf{M1. General claim beyond equal correlations.} (Theorem 2 in Section 3) The" in latex
     )
     assert "$I_N$" in latex
+
+
+def test_label_keeps_its_form_when_lead_ins_are_read(tmp_path: Path) -> None:
+    path = tmp_path / "assessment.yml"
+    path.write_text(yaml.safe_dump(DOCUMENT, sort_keys=False), encoding="utf-8")
+    read = {
+        "records": {"templates": {CONTRACT: DEFAULT}},
+        "paragraphs": {"lead_ins": True, "lead_in_qualifiers": ["(.+)"]},
+    }
+    latex = convert_file(path, config={"read": read}, base_dir=tmp_path, to="latex")
+    # The default lead-in template of Metaplasmos prints the same label as the template.
+    assert (
+        "\\textbf{M1. General claim beyond equal correlations.} (Theorem 2 in Section 3) The" in latex
+    )
 
 
 def test_template_of_the_consumer_replaces_the_default(tmp_path: Path) -> None:

@@ -38,7 +38,7 @@ The answers are assigned to their fields first, then written in the order of the
 
 In the invented example, the first comment presents the finding `neglected-covariances-at-large-size` and its blocking change in the five parts of the comment form:
 
-> **1. Neglected covariances in large populations** (Section 3, Equation (4)). The derivation of Equation (4) neglects the covariance terms of Equation (3). With the uniform covariance of Supplement A, the neglected sum exceeds the retained sum in every population of more than 101 neurons. The claim that the variance falls without limit therefore lacks support beyond this size. A restriction of the claim to populations much smaller than $1/\rho$, or a derivation of the lower bound of the variance, would remove the defect.
+> **1. Neglected covariances in large populations.** (Section 3, Equation (4)) The derivation of Equation (4) neglects the covariance terms of Equation (3). With the uniform covariance of Supplement A, the neglected sum exceeds the retained sum in every population of more than 101 neurons. The claim that the variance falls without limit therefore lacks support beyond this size. A restriction of the claim to populations much smaller than $1/\rho$, or a derivation of the lower bound of the variance, would remove the defect.
 
 ## Consistency checks
 

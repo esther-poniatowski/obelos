@@ -47,11 +47,12 @@ Whole work
 {%- endif -%}
 {%- endmacro -%}
 
-{#- A label prints the reference of a point, if any, its title, then its location in parentheses. A
-point on the whole work prints no location, and neither does a point of a section whose locations
-are omitted. -#}
+{#- A label prints in bold the reference of a point, if any, and its title, which ends with its
+period inside the bold. The location of the point follows in parentheses, as in M1. Title. (Section
+3). A point on the whole work prints no location, and neither does a point of a section whose
+locations are omitted. -#}
 {%- macro label(point, reference="", locations="printed") -%}
-**{{ reference ~ ". " if reference else "" }}{{ point.title | trim | trim(".") }}**
+**{{ reference ~ ". " if reference else "" }}{{ point.title | trim | trim(".") }}.**
 {%- if locations == "printed" and "whole_work" not in point.target %} ({{ location(point.target) }}){% endif -%}
 {%- endmacro -%}
 
@@ -120,7 +121,7 @@ states, and when the finding records no statement of it. When the change labels 
 change continues the text of the finding without a label. -#}
 {%- macro open_finding(f, printed=[], locations="printed", change_labels="printed") -%}
 {%- set blocking = f.changes | selectattr("role", "equalto", "blocking") | list -%}
-{%- set ns = namespace(text=label(f, f.reference if "reference" in f else "", locations) ~ ".", last="") -%}
+{%- set ns = namespace(text=label(f, f.reference if "reference" in f else "", locations), last="") -%}
 {{ add_reasons(ns, f, "against") }}
 {%- if "weighing" in f %}{{ add(ns, f.weighing) }}{% endif -%}
 {%- if "statement" in f.consequence | default({}) and (blocking or not f.changes) %}{{ add(ns, f.consequence.statement) }}{% endif -%}
@@ -137,7 +138,7 @@ change continues the text of the finding without a label. -#}
 {%- endmacro -%}
 
 {%- macro strength(f, locations="printed") -%}
-{%- set ns = namespace(text=label(f, "", locations) ~ ".", last="") -%}
+{%- set ns = namespace(text=label(f, "", locations), last="") -%}
 {{ add_reasons(ns, f, "for") }}
 {{- ns.text }}
 {%- endmacro -%}
@@ -197,7 +198,7 @@ the final period of the statement, or as a sentence after the unchanged statemen
 {%- endmacro -%}
 
 {%- macro question(q, locations="printed") -%}
-- {{ label(q, "", locations) }}. {{ q.question | trim | indent(2) }}
+- {{ label(q, "", locations) }} {{ q.question | trim | indent(2) }}
 {%- endmacro -%}
 
 {%- macro change(c) -%}
