@@ -280,7 +280,7 @@ Three names fail by collision:
 
 ## Decisions
 
-The implementing agent derived a recommended answer to each question from the review. The researcher approved the answers D1 to D13 on 2027-01-01 ("I approve."). The same day, the researcher chose the recommended answers D14 and D15 among the options of two questions.
+The implementing agent derived a recommended answer to each question from the review. The researcher approved the answers D1 to D13 on 2027-01-01 ("I approve."). The same day, the researcher chose the recommended answers D14 and D15 among the options of two questions. The [decision record 0008](../adr/0008-wording-of-the-report-templates.md) of Obelos records, for the Obelos templates, the decisions D7, D10 and D15 and the parts of D3 and D14 that concern Obelos.
 
 | # | Decision | Answer |
 | --- | --- | --- |
