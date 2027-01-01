@@ -12,8 +12,8 @@ from obelos.peer_review.report_document import (
     UnresolvedValue,
     dump,
     report_documents,
+    UnnamedPassage,
     shipped_patterns,
-    unnamed_passages,
 )
 from obelos.record_graph import RecordGraph
 from obelos.records import Defect, Record
@@ -27,7 +27,7 @@ runner = CliRunner()
 
 def _documents(situation: dict[str, Record]) -> list[Record]:
     graph = RecordGraph(situation.values())
-    return report_documents(graph, situation[ROUND], [], shipped_patterns())
+    return report_documents(graph, situation[ROUND], [], shipped_patterns()).documents
 
 
 def _section(document: Record, name: str) -> Record:
@@ -71,7 +71,7 @@ def test_report_resolves_each_claim_in_a_finding(situation: dict[str, Record]) -
 def test_round_without_documents_gives_none(situation: dict[str, Record]) -> None:
     graph = RecordGraph(situation.values())
     first = situation["round.pooling.first"]
-    assert not report_documents(graph, first, [], shipped_patterns())
+    assert not report_documents(graph, first, [], shipped_patterns()).documents
 
 
 def test_readers_are_those_of_the_uploading_field(situation: dict[str, Record]) -> None:
@@ -295,20 +295,38 @@ def test_critical_finding_carries_the_reason_against_any_change(
     assert abstract["no_change_reason"] == "No revision restores it."
 
 
-def _untitle(situation: dict[str, Record], name: str) -> None:
-    for record in situation.values():
-        for passage in record.get("passages", []):
-            if passage["id"] == name:
-                passage.pop("title", None)
-                passage.pop("source_label", None)
+SUBMITTED = "source.pooling-of-correlated-noise.submitted"
+REVISED = "source.pooling-of-correlated-noise.revised"
+
+
+def _untitle(situation: dict[str, Record], source: str, name: str) -> None:
+    for passage in situation[source]["passages"]:
+        if passage["id"] == name:
+            passage.pop("title", None)
+            passage.pop("source_label", None)
+
+
+def _unnamed(situation: dict[str, Record]) -> list[UnnamedPassage]:
+    graph = RecordGraph(situation.values())
+    return report_documents(graph, situation[ROUND], [], shipped_patterns()).unnamed_passages
 
 
 def test_passage_without_label_or_title_is_listed(situation: dict[str, Record]) -> None:
-    before = unnamed_passages(_documents(situation)[0])
-    assert "introduction" not in before
-    _untitle(situation, "introduction")
-    after = unnamed_passages(_documents(situation)[0])
-    assert sorted(after) == sorted([*before, "introduction"])
+    before = _unnamed(situation)
+    assert UnnamedPassage(SUBMITTED, "introduction") not in before
+    _untitle(situation, SUBMITTED, "introduction")
+    assert sorted(_unnamed(situation)) == sorted([*before, UnnamedPassage(SUBMITTED, "introduction")])
+
+
+def test_passages_of_two_sources_with_one_identifier_are_listed_apart(
+    situation: dict[str, Record],
+) -> None:
+    # The two versions of the manuscript each declare a passage statement-of-novelty.
+    _untitle(situation, SUBMITTED, "statement-of-novelty")
+    unnamed = _unnamed(situation)
+    assert UnnamedPassage(SUBMITTED, "statement-of-novelty") in unnamed
+    assert UnnamedPassage(REVISED, "statement-of-novelty") in unnamed
+    assert len(unnamed) == len(set(unnamed))
 
 
 def test_undeclared_passage_is_reported(situation: dict[str, Record]) -> None:
@@ -320,7 +338,7 @@ def test_undeclared_passage_is_reported(situation: dict[str, Record]) -> None:
 def test_each_document_lists_the_defects(situation: dict[str, Record]) -> None:
     graph = RecordGraph(situation.values())
     defect = Defect("report", ROUND, "the question q is neither shown nor omitted")
-    document = report_documents(graph, situation[ROUND], [defect], shipped_patterns())[0]
+    document = report_documents(graph, situation[ROUND], [defect], shipped_patterns()).documents[0]
     assert document["defects"] == [{"code": "report", "message": f"{ROUND}: {defect.text}"}]
 
 
@@ -350,10 +368,10 @@ def test_command_writes_one_file_per_document(situation: dict[str, Record], tmp_
 def test_command_warns_of_a_passage_without_label_or_title(
     situation: dict[str, Record], tmp_path: Path
 ) -> None:
-    _untitle(situation, "introduction")
+    _untitle(situation, SUBMITTED, "introduction")
     code, output, _ = _run(situation, tmp_path)
     assert code == 0, output
-    assert "Warning: the passage introduction of the document assessment" in output
+    assert f"Warning: the passage introduction of the source {SUBMITTED} has neither" in output
 
 
 def test_command_writes_and_warns_on_other_defects(

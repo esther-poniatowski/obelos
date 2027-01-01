@@ -27,7 +27,6 @@ from .peer_review.report_document import (
     report_documents,
     shipped_patterns,
     stopping_defects,
-    unnamed_passages,
 )
 from .record_files import read_records, with_shipped
 from .report import defect_line, report
@@ -101,20 +100,19 @@ def cli_report_documents(
         typer.echo("No document written: a document would show an omitted point or hide a point.")
         raise typer.Exit(1)
     try:
-        documents = report_documents(graph, round_, examination.defects, shipped_patterns())
+        resolved = report_documents(graph, round_, examination.defects, shipped_patterns())
     except UnresolvedValue as error:
         typer.echo(f"No document written: {error}.")
         raise typer.Exit(1) from error
     for defect in examination.defects:
         typer.echo(f"Warning: {defect_line(defect, found.places)}")
-    for document in documents:
-        for passage in unnamed_passages(document):
-            typer.echo(
-                f"Warning: the passage {passage} of the document {document["document"]} has neither"
-                " a source label nor a title, so it prints its identifier in words; give it a title."
-            )
+    for unnamed in resolved.unnamed_passages:
+        typer.echo(
+            f"Warning: the passage {unnamed.passage} of the source {unnamed.source} has neither a"
+            " source label nor a title, so a report prints its identifier in words; give it a title."
+        )
     output.mkdir(parents=True, exist_ok=True)
-    for document in documents:
+    for document in resolved.documents:
         path = output / f"{document["document"]}.yml"
         path.write_text(dump(document), encoding="utf-8")
         typer.echo(f"Wrote {path}")

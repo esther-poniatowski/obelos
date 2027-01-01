@@ -38,37 +38,22 @@ class UnresolvedValue(Exception):
     """A value that a resolved document requires and that the records do not give."""
 
 
-def unnamed_passages(document: Record) -> list[str]:
-    """Return the identifier of each passage of a resolved document without a label or a title.
+class UnnamedPassage(NamedTuple):
+    """Passage cited by a resolved document without a source label or a title.
 
     A template prints such a passage by its identifier in words. An identifier keeps no capitals
     and no hyphen of a compound word, so the printed words may differ from those of the passage.
-
-    Parameters
-    ----------
-    document : Record
-        A resolved document, as `report_documents` returns it.
-
-    Returns
-    -------
-    list of str
-        The identifiers, each once, in the order of their first appearance.
     """
-    found: dict[str, None] = {}
 
-    def visit(node: object) -> None:
-        if isinstance(node, dict):
-            for key, value in node.items():
-                if key in ("passage", "container") and isinstance(value, dict):
-                    if "source_label" not in value and "title" not in value:
-                        found[value["id"]] = None
-                visit(value)
-        elif isinstance(node, list):
-            for item in node:
-                visit(item)
+    source: str
+    passage: str
 
-    visit(document)
-    return list(found)
+
+class ReportDocuments(NamedTuple):
+    """Resolved documents of a round, with the passages that they print by their identifier."""
+
+    documents: list[Record]
+    unnamed_passages: list[UnnamedPassage]
 
 
 class _Reference(NamedTuple):
@@ -92,7 +77,7 @@ def stopping_defects(defects: Iterable[Defect], round_: Record) -> list[Defect]:
 
 def report_documents(
     graph: RecordGraph, round_: Record, defects: Iterable[Defect], patterns: dict[str, str]
-) -> list[Record]:
+) -> ReportDocuments:
     """Return the resolved record of each document that an answer of a round uploads.
 
     Parameters
@@ -106,6 +91,12 @@ def report_documents(
     patterns : dict of str to str
         The reference pattern of each severity, before the overrides of a document.
 
+    Returns
+    -------
+    ReportDocuments
+        The resolved documents, and each cited passage without a source label or a title, once
+        for each source, in the order of the first citation.
+
     Raises
     ------
     UnresolvedValue
@@ -118,7 +109,7 @@ def report_documents(
     for answer, document in uploaded(round_):
         holders.setdefault(document["id"], []).extend(readers(graph, round_, answer))
         documents[document["id"]] = document
-    return [
+    resolved = [
         {
             "_schema": CONTRACT,
             "round": {"id": round_["id"]},
@@ -132,6 +123,7 @@ def report_documents(
         }
         for name, document in documents.items()
     ]
+    return ReportDocuments(resolved, [UnnamedPassage(*key) for key in resolver.unnamed])
 
 
 class _Resolver:
@@ -146,6 +138,7 @@ class _Resolver:
             unit_of(entry["finding"]): entry["argument"]
             for entry in round_.get("critical_flaws", [])
         }
+        self.unnamed: dict[tuple[str, str], None] = {}
 
     # --- Points ---
 
@@ -240,6 +233,8 @@ class _Resolver:
             raise UnresolvedValue(f"the source {source["id"]} declares no passage {name}")
         passage = declared[name]
         resolved: Record = {"id": name, "type": passage["type"]}
+        if "source_label" not in passage and "title" not in passage:
+            self.unnamed[(source["id"], name)] = None
         if "title" in passage:
             resolved["title"] = passage["title"]
         if "source_label" in passage:
