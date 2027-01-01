@@ -28,6 +28,24 @@ jobs:
         run: |
           python -m kleisis materialize --root .
           git diff --exit-code specs/schema-registry.yml
+      - name: Check out Ekphrasis for form tests
+        uses: actions/checkout@v4
+        with:
+          repository: esther-poniatowski/ekphrasis
+          ref: 9e9344ff0ae5f0c503aad262efd8e83ce8dd872a
+          path: .agent-tmp/ekphrasis
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Ekphrasis test dependencies
+        working-directory: .agent-tmp/ekphrasis
+        run: npm ci
+      - name: Check form labels and guidance
+        env:
+          EKPHRASIS_ROOT: ${{ github.workspace }}/.agent-tmp/ekphrasis
+        run: node --test tests/forms/field-labels.test.mjs
       - name: Check formatting (black)
         run: black --check --config config/tools/black.toml src/ tests/
       - name: Run linter (pylint)
