@@ -8,12 +8,14 @@ version:
 passages:
   - {id: introduction, type: section, source_label: "1"}
   - id: statement-of-novelty
+    title: Statement of novelty
     type: paragraph
     container: introduction
     quotation: No earlier work has quantified the effect of pooling on noise.
   - {id: variance-derivation, type: section, source_label: "3"}
   - {id: variance-with-covariances, type: equation, source_label: "3"}
   - id: neglect-of-covariances
+    title: Neglect of covariances
     type: paragraph
     container: variance-derivation
     quotation: The second sum is therefore neglected
@@ -22,10 +24,12 @@ passages:
   - {id: variance-by-population-size, type: table, source_label: "1"}
   - {id: discussion, type: section, source_label: "5"}
   - id: unlimited-precision
+    title: Unlimited precision
     type: paragraph
     container: discussion
     quotation: Any precision can be reached by enlarging the population
   - id: code-statement
+    title: Statement on the availability of the code
     type: section
     quotation: The simulation code is available from the authors on request.
   - {id: parameters, type: supplement, source_label: "A"}
