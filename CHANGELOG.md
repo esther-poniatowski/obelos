@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Command `obelos scaffold`, which writes the linked records of a new peer review, or of a new venue and its criteria set, each at the latest major of its type.
 - Example of a complete evaluation, the review of an invented manuscript.
 - Approach and nomenclature of three published studies.
+- Schema `obelos:approach@3`: a component can cite a list of distinct passages in place of one passage. An appraisal of major 3 cannot cite a part of such a record.
 - Documents of a report in the round, with their sections, the files that answers upload and the messages outside the form; references of a change; overview of an appraisal; a note for a major finding that weakens no claim.
 - Identity transparency of a venue, with a check that the source names no author at a double- or triple-anonymized venue; actions required of a reviewer who suspects misconduct.
 - Criteria on prior work, with a check that a finding of an unmet criterion of this kind cites another work.

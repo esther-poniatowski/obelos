@@ -19,6 +19,7 @@ These records describe the approach and the vocabulary of three published studie
 | A value absent from the source | `network-training` in the approach of Johnston and Fusi |
 | A fitting procedure that changes one setting of another | `training-from-three-initializations` in the approach of Johnston and Fusi |
 | Observed subjects, sample, sessions and selection | `ibl-recordings` in the approach of Posani et al. |
+| A component stated by two passages | `difference-in-learning-speed` in the approach of Johnston and Fusi |
 | A method with a justified step | `activity-preprocessing` in the approach of Posani et al. |
 | A limit stated as an assumption | `infinite-width-network` in the approach of Chizat and Bach |
 | Two notations for one quantity | `number-of-tasks` in the nomenclature of Johnston and Fusi |

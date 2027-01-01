@@ -1,6 +1,6 @@
 # ADR 0005: Approach and Nomenclature
 
-**Status**: Accepted by the researcher and implemented on 2026-12-19, after an adversarial review of a first set of fields and the [transcription of three studies](../../examples/published-studies/README.md).
+**Status**: Accepted by the researcher and implemented on 2026-12-19, after an adversarial review of a first set of fields and the [transcription of three studies](../../examples/published-studies/README.md). On 2027-01-01, the passage of a component became one identifier or a list of distinct identifiers in the major `obelos:approach@3`. Thus, a component stated by two panels of one figure cites both. An appraisal of major 3 cannot cite a part of such an approach.
 
 ---
 

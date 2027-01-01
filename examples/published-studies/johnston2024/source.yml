@@ -16,6 +16,7 @@ passages:
   - {id: dimensionality-of-the-required-output, type: figure, source_label: 4e}
   - {id: isolated-input-components, type: figure, source_label: 5b}
   - {id: difference-between-components, type: figure, source_label: 5c}
+  - {id: difference-between-components-second-panel, type: figure, source_label: 5d}
   - {id: generalization-schematic, type: figure, source_label: 6b}
   - {id: shattering-schematic, type: figure, source_label: 6e}
   - {id: zero-shot-schematic, type: figure, source_label: 7a}

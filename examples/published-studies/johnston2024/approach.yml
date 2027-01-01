@@ -1,4 +1,4 @@
-_schema: obelos:approach@1
+_schema: obelos:approach@3
 id: approach.johnston2024
 source: {id: source.johnston2024}
 models:
@@ -236,7 +236,7 @@ methods:
     purpose: Locate the input geometry where the unstructured component provides faster learning.
     uses: [training-on-one-input-component, contextual-fraction]
     output: The sign of the difference gives the faster component. The zero marks the critical level of non-linear mixing.
-    passage: difference-between-components
+    passage: [difference-between-components, difference-between-components-second-panel]
   - id: participation-ratio
     description: Dimensionality of a representation, from its covariance matrix $Z$ across all stimuli.
     citation: Litwin-Kumar et al. (2017)

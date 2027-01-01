@@ -1,4 +1,4 @@
-_schema: obelos:approach@1
+_schema: obelos:approach@3
 id: approach.chizat-bach2020
 source: {id: source.chizat-bach2020}
 models:

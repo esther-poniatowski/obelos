@@ -12,6 +12,7 @@ exports:
   - obelos:appraisal@3
   - obelos:approach@1
   - obelos:approach@2
+  - obelos:approach@3
   - obelos:assignment@1
   - obelos:criteria-set@1
   - obelos:mandate@1

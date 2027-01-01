@@ -30,7 +30,7 @@ The records of a [peer review](#peer-review) extend these shared records. The sh
 
 Each record has an identifier in the `record-id` format of Anagraphe, such as `appraisal.sparse-coding-capacity`. Inside a record, every identifier is a descriptive name in lowercase words joined by hyphens, such as `undefined-error-bars`. A reference to another record is a logical target of Anagraphe, such as `{id: criteria.theoretical-work, unit: controlled-approximations}`.
 
-Each record names its format and the major of that format under `_schema`, such as `obelos:appraisal@3`. Every change of a published schema takes a new major, and Obelos reads the records of each major. This page describes the latest majors: `obelos:appraisal@3`, `obelos:round@3`, `obelos:source@2`, `obelos:synopsis@2`, `obelos:approach@2` and `obelos:nomenclature@2`. The last three differ from their major 1 only in that they admit a source of either major.
+Each record names its format and the major of that format under `_schema`, such as `obelos:appraisal@3`. Every change of a published schema takes a new major, and Obelos reads the records of each major. This page describes the latest majors: `obelos:appraisal@3`, `obelos:round@3`, `obelos:source@2`, `obelos:synopsis@2`, `obelos:approach@3` and `obelos:nomenclature@2`. The synopsis and the nomenclature differ from their major 1 only in that they admit a source of either major. The major 3 of the approach differs from its major 1 in two points only. First, the major 3 admits a source of either major. Second, each of its components can cite a list of distinct passages. An appraisal of major 3 cannot cite a part of an approach of major 3. Therefore, an approach must stay at major 1 or 2 while an appraisal cites its parts.
 
 A **passage** is an element of the source that another record cites. The source declares each passage once, in the list `passages`. The records that describe or evaluate a work each name one source, so they cite a passage by its identifier alone. A passage has these fields:
 
@@ -57,7 +57,7 @@ The **approach** describes the components on which the results of a work rest, i
 - **Data:** the observations, with the observed system or subjects, the sample, the sessions, the measurements and the selection.
 - **Methods:** the operations that produce a result from the other components, with their steps, their output and their baselines.
 
-A component names the other components on which it relies under `uses`. A **specification** states a detail that no other field holds, with the value chosen, the values explored, or both. The word `unstated` records that the source gives no value. Each assumption has its own identifier, so a finding can cite it.
+A component names the other components on which it relies under `uses`. A **specification** states a detail that no other field holds, with the value chosen, the values explored, or both. The word `unstated` records that the source gives no value. Each assumption has its own identifier, so a finding can cite it. A component can name under `passage` the passage that states it, or a list of the distinct passages that state it, for example two panels of one figure.
 
 A component that varies another one states only the difference. For example, a comparison of three initializations uses the main training procedure and states the initialization alone.
 

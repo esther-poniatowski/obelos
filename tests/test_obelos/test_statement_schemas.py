@@ -102,6 +102,21 @@ DEFECTS: dict[str, tuple[str, Edit, str]] = {
         lambda r: r["methods"][0]["steps"][0].pop("operation"),
         "$.methods[0].steps[0]",
     ),
+    "empty-list-of-passages": (
+        "approach",
+        lambda r: r["methods"][0].update(passage=[]),
+        "$.methods[0].passage",
+    ),
+    "malformed-passage-in-list": (
+        "approach",
+        lambda r: r["methods"][0].update(passage=["Activity Panel"]),
+        "$.methods[0].passage",
+    ),
+    "repeated-passage": (
+        "approach",
+        lambda r: r["methods"][0].update(passage=["activity-panel", "activity-panel"]),
+        "$.methods[0].passage",
+    ),
     "nomenclature-without-content": (
         "nomenclature",
         lambda r: [r.pop(key) for key in ("terms", "symbols")],
@@ -143,6 +158,14 @@ def test_record_is_valid(kind: str) -> None:
 @pytest.mark.parametrize("kind", RECORDS)
 def test_unknown_field_is_reported(kind: str) -> None:
     assert errors(kind, {**RECORDS[kind], "verdict": "pass"})
+
+
+def test_a_list_of_passages_requires_the_third_major() -> None:
+    record = deepcopy(RECORDS["approach"])
+    record["methods"][0]["passage"] = ["activity-panel", "selectivity-panel"]
+    assert not errors("approach", record)
+    record["_schema"] = "obelos:approach@2"
+    assert errors("approach", record)
 
 
 @pytest.mark.parametrize("case", DEFECTS)

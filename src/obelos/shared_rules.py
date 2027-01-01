@@ -270,7 +270,8 @@ def undeclared_passages(record: Record, source: Record) -> Defects:
     """Yield the passages that a record cites and that its source does not declare."""
     declared = {passage["id"] for passage in source.get("passages", [])}
     for field, node in _nodes(record):
-        if field in ("passage", "container") and node not in declared:
+        # A list of passages is skipped: `_nodes` yields each of its items under the same field.
+        if field in ("passage", "container") and isinstance(node, str) and node not in declared:
             yield Defect("passage", record["id"], f"the source does not declare {node}")
 
 

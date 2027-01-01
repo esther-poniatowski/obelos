@@ -28,5 +28,15 @@ def test_records_satisfy_every_rule(study: Path) -> None:
 def test_declared_passages_are_cited(study: Path) -> None:
     records = read_records([study]).records
     declared = {p["id"] for record in records for p in record.get("passages", [])}
-    cited = {name for record in records for name in values(record, "passage")}
+    found = [value for record in records for value in values(record, "passage")]
+    cited = {name for value in found for name in (value if isinstance(value, list) else [value])}
     assert cited == declared
+
+
+def test_an_undeclared_passage_in_a_list_is_reported() -> None:
+    records = read_records([ROOT / "examples" / "published-studies" / "johnston2024"]).records
+    approach = next(record for record in records if record["id"] == "approach.johnston2024")
+    method = next(m for m in approach["methods"] if m["id"] == "difference-in-learning-speed")
+    method["passage"].append("undeclared-panel")
+    found = [d.text for d in check(records).defects if d.rule == "passage"]
+    assert found == ["the source does not declare undeclared-panel"]
