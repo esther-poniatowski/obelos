@@ -7,6 +7,8 @@ Commands
 --------
 check : Validate the records of an evaluation, and display the severity of its findings.
 report-documents : Write the resolved record of each document of the report of a round.
+scaffold review : Write the linked records of a new peer review.
+scaffold venue : Write the records of a new venue and of its criteria set.
 info : Display diagnostic information.
 
 See Also
@@ -30,8 +32,11 @@ from .peer_review.report_document import (
 )
 from .record_files import read_records, with_shipped
 from .report import defect_line, report
+from .scaffold import DeclarationError, ExistingFiles, ScaffoldError, scaffold, write
 
 app = typer.Typer(add_completion=False, no_args_is_help=True)
+scaffold_app = typer.Typer(no_args_is_help=True, help="Write the records of a new review or venue.")
+app.add_typer(scaffold_app, name="scaffold")
 
 
 @app.command("check")
@@ -42,7 +47,7 @@ def cli_check(
 ) -> None:
     """Validate the records of an evaluation, and display the severity of its findings.
 
-    The criteria sets that Obelos ships are read beside the records given, so a mandate can cite them.
+    The criteria sets that Obelos ships are read beside the records, so a mandate can cite them.
     Exit with status 1 when a rule is violated, and with status 2 when no path holds a record.
     """
     found = read_records(paths)
@@ -109,13 +114,76 @@ def cli_report_documents(
     for unnamed in resolved.unnamed_passages:
         typer.echo(
             f"Warning: the passage {unnamed.passage} of the source {unnamed.source} has neither a"
-            " source label nor a title, so a report prints its identifier in words; give it a title."
+            " source label nor a title, so a report prints its identifier in words;"
+            " give it a title."
         )
     output.mkdir(parents=True, exist_ok=True)
     for document in resolved.documents:
         path = output / f"{document["document"]}.yml"
         path.write_text(dump(document), encoding="utf-8")
         typer.echo(f"Wrote {path}")
+
+
+def _scaffold(kind: str, values: dict[str, str], output_dir: Path, force: bool) -> None:
+    """Write the records of a kind of scaffold, and display each file and its fields to fill."""
+    try:
+        built = scaffold(kind, values)
+        paths = write(built, output_dir, force)
+    except ScaffoldError as error:
+        raise typer.BadParameter(str(error)) from error
+    except DeclarationError as error:
+        message = f"No file written: the scaffold {kind} of Obelos is defective: {error}."
+        typer.echo(message, err=True)
+        raise typer.Exit(4) from error
+    except ExistingFiles as error:
+        typer.echo(f"No file written: these files exist, and --force replaces them: {error}.")
+        raise typer.Exit(2) from error
+    except OSError as error:
+        typer.echo(f"No file written: {error}.", err=True)
+        raise typer.Exit(3) from error
+    for path, item in zip(paths, built, strict=True):
+        typer.echo(f"Wrote {path}")
+        if item.missing:
+            typer.echo(f"  To fill: {", ".join(item.missing)}")
+
+
+_OUTPUT_DIR = typer.Option(
+    Path("."), "--output-dir", file_okay=False, help="Folder that receives the files."
+)
+_FORCE = typer.Option(False, "--force", help="Replace the files of the scaffold that exist.")
+
+
+@scaffold_app.command("review")
+def cli_scaffold_review(
+    name: str = typer.Argument(..., metavar="NAME", help="Name of the review, in kebab case."),
+    venue: str = typer.Option(..., "--venue", help="Identifier of the record of the venue."),
+    output_dir: Path = _OUTPUT_DIR,
+    force: bool = _FORCE,
+) -> None:
+    """Write the linked records of a new peer review into the folder NAME.
+
+    The folder holds the assignment and the mandate, and the folder round-01 holds the source, the
+    appraisal and the round of the first round. Each record holds its identifier and its links to
+    the other records, and omits the fields filled by the reviewer. Exit with status 2 when the
+    name or the venue is no identifier, or when a file exists without --force, with status 3 when a
+    file cannot be written, and with status 4 when the scaffold of Obelos is defective.
+    """
+    _scaffold("review", {"name": name, "venue": venue}, output_dir, force)
+
+
+@scaffold_app.command("venue")
+def cli_scaffold_venue(
+    name: str = typer.Argument(..., metavar="NAME", help="Name of the venue, in kebab case."),
+    output_dir: Path = _OUTPUT_DIR,
+    force: bool = _FORCE,
+) -> None:
+    """Write the record of a new venue, NAME.yml, and its criteria set, NAME.criteria.yml.
+
+    Both files are shared by the reviews for the venue. Exit with status 2 when the name is no
+    identifier, or when a file exists without --force, with status 3 when a file cannot be written,
+    and with status 4 when the scaffold of Obelos is defective.
+    """
+    _scaffold("venue", {"name": name}, output_dir, force)
 
 
 @app.command("info")

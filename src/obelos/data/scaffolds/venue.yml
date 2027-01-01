@@ -1,0 +1,11 @@
+# Files of a new venue: the venue record and the criteria set that holds its criteria. Several
+# Both files are shared by the reviews for the venue. {name} stands for the name of the venue.
+- path: '{name}.yml'
+  type: obelos:venue
+  record:
+    id: 'venue.{name}'
+    criteria: {id: 'criteria.{name}'}
+- path: '{name}.criteria.yml'
+  type: obelos:criteria-set
+  record:
+    id: 'criteria.{name}'

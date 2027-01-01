@@ -1,0 +1,29 @@
+# Files of a new peer review, in the layout of a review folder: the assignment and the mandate
+# serve every round, and the folder round-01 holds the records of the first round. Each string
+# can name a value of the command between braces: {name} for the review, {venue} for the record
+# of the venue. The command gives each record the latest major of its type.
+- path: '{name}/assignment.yml'
+  type: obelos:assignment
+  record:
+    id: 'assignment.{name}'
+    venue: {id: '{venue}'}
+- path: '{name}/mandate.yml'
+  type: obelos:mandate
+  record:
+    id: 'mandate.{name}'
+- path: '{name}/round-01/source.yml'
+  type: obelos:source
+  record:
+    id: 'source.{name}.first'
+- path: '{name}/round-01/appraisal.yml'
+  type: obelos:appraisal
+  record:
+    id: 'appraisal.{name}.first'
+    source: {id: 'source.{name}.first'}
+    mandate: {id: 'mandate.{name}'}
+- path: '{name}/round-01/round.yml'
+  type: obelos:round
+  record:
+    id: 'round.{name}.first'
+    assignment: {id: 'assignment.{name}'}
+    appraisal: {id: 'appraisal.{name}.first'}

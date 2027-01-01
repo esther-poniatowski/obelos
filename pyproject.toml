@@ -65,6 +65,7 @@ obelos = [
     "data/criteria/*.yml",
     "data/report-document/*.yml",
     "data/report-document/templates/*.j2",
+    "data/scaffolds/*.yml",
 ]
 
 # --- CLI Entry Points -----------------------------------------------------------------------------

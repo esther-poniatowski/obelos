@@ -11,7 +11,8 @@ tags: [tasks]
 - [x] Publish the [review of an invented manuscript](examples/pooling-of-correlated-noise/README.md). 🆔 invented-review ⛔ evaluation-schemas
 - [ ] Publish the assessment of a published study. 🆔 published-study-assessment ⛔ evaluation-schemas
 - [x] Provide a command that validates the records of a folder. It applies the schemas and the [rules between records](src/obelos/shared_rules.py). It also displays the severity of each finding beside the outcome and the option selected. 🆔 evaluation-checker ⛔ evaluation-schemas
-- [ ] Provide a command that creates the files of a new evaluation, since a minimal review takes seven files. 🆔 evaluation-scaffold ⛔ evaluation-schemas
+- [x] Provide a command that creates the files of a new evaluation, since a minimal review takes seven files. 🆔 evaluation-scaffold ⛔ evaluation-schemas
+- [ ] Let `obelos scaffold` add the next round of a review: a source and an appraisal that each name their earlier record under `previous`, and a round, in the folder of the round. 🆔 scaffold-round ⛔ evaluation-scaffold
 - [x] Settle the [open points of the trial](docs/audits/peer-review-schemas/trial.md#open-points) and the two remaining proposals of the [third review](docs/audits/peer-review-schemas/third-review.md): the name of the field `weakened`, and a comment without its own text. 🆔 open-record-points
 
 ## Peer review

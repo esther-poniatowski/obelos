@@ -79,6 +79,42 @@ read:
 
 The default template declares the template contract `metaplasmos:record-template@2`. The optional dependencies `templates` install a Metaplasmos revision that reads this contract. An older Metaplasmos stops the conversion with an error on the contract.
 
+### `scaffold`
+
+Write the records of a new peer review or of a new venue, linked by their identifiers.
+
+Each record receives its identifier, its links to the other records, and its contract at the latest major of its type. The fields filled by the reviewer are left out. The records of each kind are written by one of these commands:
+
+```text
+obelos scaffold venue NAME [--output-dir FOLDER] [--force]
+obelos scaffold review NAME --venue VENUE [--output-dir FOLDER] [--force]
+```
+
+A name must hold lowercase letters and digits, joined by single hyphens, such as `invented-journal`. The kind `venue` consists of two files: the venue record `NAME.yml`, of identifier `venue.NAME`, and its criteria set `NAME.criteria.yml`, of identifier `criteria.NAME`. Both files are shared by the reviews for the venue. The kind `review` consists of five records in the folder `NAME`:
+
+| File | Identifier | Links |
+| --- | --- | --- |
+| `assignment.yml` | `assignment.NAME` | the venue named by `--venue` |
+| `mandate.yml` | `mandate.NAME` | none |
+| `round-01/source.yml` | `source.NAME.first` | none |
+| `round-01/appraisal.yml` | `appraisal.NAME.first` | the source and the mandate |
+| `round-01/round.yml` | `round.NAME.first` | the assignment and the appraisal |
+
+The required fields left out of a record are printed after the path of its file. Until they are filled by the reviewer, they are reported as defects by the command `check`. An existing file of the scaffold is replaced only under `--force`: without it, no file is written. A failure to write one file also leaves every file of the scaffold unwritten.
+
+| Option | Description |
+| ------ | ----------- |
+| `--venue` | Identifier of the venue record linked by the assignment, for the kind `review`. |
+| `--output-dir` | Folder that receives the files, by default the current folder. |
+| `--force` | Replace the files of the scaffold that exist. |
+
+| Status | Meaning |
+| ------ | ------- |
+| 0 | The files are written. |
+| 2 | No file is written: the name or the venue is no identifier, or a file of the scaffold exists without `--force`. |
+| 3 | No file is written: a file cannot be written, such as a target that is a folder. |
+| 4 | No file is written: a scaffold shipped by Obelos is defective. |
+
 ### `info`
 
 Display the version of the package and the platform.

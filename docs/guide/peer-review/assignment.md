@@ -1,6 +1,6 @@
 # Review Assignment
 
-No step of this phase requires reading the work. The decision on the invitation uses the invitation, the abstract and the terms of the venue. After acceptance, the phase fills the venue record, the assignment, the source, the mandate and the first round.
+No step of this phase requires reading the work. The decision on the invitation uses the invitation, the abstract and the terms of the venue. After acceptance, the phase fills the venue record, the assignment, the source, the mandate and the first round. These records can be written with their identifiers and their links by the command `obelos scaffold`, as shown in the [usage guide](../usage.md#start-a-peer-review).
 
 ## Invitation
 

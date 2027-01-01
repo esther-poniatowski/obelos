@@ -2,7 +2,7 @@
 
 ## Current package
 
-The command `obelos` and the module call `python -m obelos` both start the Typer application of the module `obelos.cli`. The command `check` reads the records, applies the rules in stages, and writes a report. The command `report-documents` applies the same stages, then writes the resolved record of each document uploaded by an answer of a round:
+The command `obelos` and the module call `python -m obelos` both start the Typer application of the module `obelos.cli`. The command `check` reads the records, applies the rules in stages, and writes a report. The command `report-documents` applies the same stages, then writes the resolved record of each document uploaded by an answer of a round. The linked records of a new review or of a new venue are written by the command `scaffold`. The modules divide these tasks as follows:
 
 | Module | Responsibility |
 | --- | --- |
@@ -14,6 +14,7 @@ The command `obelos` and the module call `python -m obelos` both start the Typer
 | [peer_review](../../src/obelos/peer_review/) | severity of the findings, rules and report documents of a round |
 | [check](../../src/obelos/check.py) | order of the stages, over the shared records and the peer-review records |
 | [report](../../src/obelos/report.py) | text of the defects, the notes and the evaluations |
+| [scaffold](../../src/obelos/scaffold.py) | records of a new review or venue, built from the sets declared in [data/scaffolds](../../src/obelos/data/scaffolds/) |
 
 The shared modules never import `peer_review`. Only `check`, `report` and `cli` use both.
 
