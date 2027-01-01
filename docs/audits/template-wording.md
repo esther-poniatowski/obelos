@@ -242,12 +242,12 @@ The verdict is X1+R7, the highest total. The reviewing agent made R7 conditional
 
 Decision D14 removes C6. The verdict leaves four couplings in place:
 
-- C3 remains until step S6 gives the lead-in of the Markdown writer a template;
+- C3 remains until step W6 of the [Metaplasmos decision 0003](https://github.com/esther-poniatowski/metaplasmos/blob/7d08f4a/docs/adr/0003-records-reader.md#implications) gives the lead-in of the Markdown writer a template;
 - C5 remains, since no step lists the Jinja built-ins guaranteed by a contract;
 - C7 remains, since the field `role` of a change still selects its label;
 - C11 remains, since it is forced.
 
-The reviewing agent proposed the following slot names for the Obelos templates. No decision fixes them, and step S7 settles them:
+The reviewing agent proposed the following slot names for the Obelos templates. No decision fixes them, and the Obelos task `template-wording` settles them:
 
 - `evidence` and `references_sentence`, two slots by D7;
 - `references_parenthesized`;
@@ -302,21 +302,9 @@ The implementing agent derived a recommended answer to each question from the re
 
 ## Migration steps
 
-| Step | Depends on | Affects | Publishes | Gate, with a known-bad input rejected by the gate |
-| --- | --- | --- | --- | --- |
-| S1 Metaplasmos amends its architecture decision record 0003 with contract @3 and the decisions | the decisions | the decision records of Metaplasmos | a decision | each name passes the neutrality test; the gate rejects a draft that names a producer or ships a domain word |
-| S2 Metaplasmos catches `LookupError` in the rendering of a record | none | the reader of records | a fix under @1 and @2 | when a template formats an unknown field, the run stops with a `RecordError` that names the template, not with a traceback |
-| S3 Metaplasmos reads contract @3, and keeps @1 and @2 | S1 | the reader of records and its tests, with a new fixture from a second domain, a glossary, under @3, beside the fixtures under @1 | `metaplasmos:record-template@3`, with an identifier of the slot interface in the declaration; the wording values; the language key at the root of the specification, shared with the writers; the values of other languages, read from the specification or from a producer file named by `{package, path}`; slots whose value is a table keyed by identifier, by D14 | Before any write, the run stops on `See {refs}.` for a slot that declares `references`, on a value without a required placeholder, and on `{references.__class__}`, `{0}` and `{references!r}`. The run also stops on a misspelled slot, on a declaration without an identifier, and on a `{package, path}` that names no file. A value `*x*` prints its asterisks. When a template @2 reads `wording`, the run fails on its version. A producer file supplies the French values of the glossary fixture. Under the language `fr`, a slot without a French value prints its default with a warning that names the slot, and a run that prints the default without that warning fails the gate. A table slot returns the entry of a listed identifier and no value for an unlisted one, and a table entry that is not a string stops the run. |
-| S4 Metaplasmos adds `join_list`, `collapse_ranges` and their two slots | S3 | the filters of the reader | filters under @3 | a non-integer ordinal raises `RecordError`; a run of two stays uncollapsed under `minimum=3`; `range_separator: "-"` prints `1-4` |
-| S5 Metaplasmos documents the wording and publishes a revision | S3, S4 | the guide of Metaplasmos | a revision | the examples of the guide run as tests |
-| S6 Metaplasmos adds templates for the lead-in and the quotes of the Markdown writer, with the current text as defaults | S3 | the Markdown writer | writer keys | the existing Markdown outputs stay unchanged |
-| S7 Obelos declares @3 and its slots with English defaults, keeps `reference_form`, and raises its pin | S5 | the two Obelos templates; the test `test_each_template_declares_the_contract`, whose expected contracts move from @2 and @1 to @3; the Metaplasmos pin of Obelos | the slot interface of the Obelos templates, versioned by the identifier of its declaration | The default output stays byte-identical to the output before the step. A French specification changes every word slot, and a misspelled slot is rejected. A value of the slot `evidence` leaves the lead word of the reference list unchanged, and a value of the slot `references_sentence` leaves the evidence unchanged. A French table of passage types prints "Théorème 2", and an unlisted identifier prints in words. Every bold label ends with its period inside the bold. |
-| S8 Obelos documents the slots and their defaults in the CLI reference | S7 | the CLI reference of Obelos | documentation | a test compares the documented defaults with the declared ones |
-| S9 Metaplasmos checks the contract of imported templates | S3 | the reader of records | a check of the reader | an imported file that declares another contract is rejected |
-
-No specification of the Geonexus vault names an Obelos template, so no consumer changes with these steps. In the [Obelos tasks](../../TODO.md), the task `template-wording` tracks S7, and the task `template-wording-docs` tracks S8.
+Each step that carries out the decisions has one owner. The [implications of the Metaplasmos decision 0003](https://github.com/esther-poniatowski/metaplasmos/blob/7d08f4a/docs/adr/0003-records-reader.md#implications) hold the steps W1 to W6 of Metaplasmos. The [implications of the decision record 0008](../adr/0008-wording-of-the-report-templates.md#implications) hold the steps of Obelos and name the task that tracks each of them. No specification of the Geonexus vault names an Obelos template, so no consumer changes with these steps.
 
 ## Defects found during the review
 
-- **Uncaught lookup errors in Metaplasmos:** when Metaplasmos renders a record, it catches `TemplateError`, `TypeError` and `ValueError`, but not `KeyError` or `LookupError`. Therefore, when a template formats an unknown field, the run ends in a traceback. Step S2 corrects it.
+- **Uncaught lookup errors in Metaplasmos:** when Metaplasmos renders a record, it catches `TemplateError`, `TypeError` and `ValueError`, but not `KeyError` or `LookupError`. Therefore, when a template formats an unknown field, the run ends in a traceback. Step W1 of the Metaplasmos decision 0003 corrected it in commit 53fe16f.
 - **Lowered capitals in Obelos:** the filter `capitalize` printed the identifier `SVD-step` as "Svd step". Commit 3aee6da corrected it.

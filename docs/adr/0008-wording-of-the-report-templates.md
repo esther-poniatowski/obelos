@@ -6,7 +6,7 @@
 
 ## Problem Statement
 
-The default templates of Obelos print fixed text absent from every field of the resolved record. This text includes the lead word "See" of a reference list, the label "Requested change:" and the period that ends a bold label. A consumer who wants this text in another language or another style must copy the whole template, and the copy also copies the algorithms of the template. The [review of the fixed text of record templates](../audits/template-wording.md) places the generic mechanism in Metaplasmos. Each template declares its fixed text as wording slots. A wording slot is a named string with a default, and a specification may replace the default. Metaplasmos checks and prints the values. The [decision of Metaplasmos on the reader of YAML records](https://github.com/esther-poniatowski/metaplasmos/blob/4b784da/docs/adr/0003-records-reader.md) owns the contract of the templates. Step S1 of the review amends that decision with the contract @3, and Metaplasmos has not yet published the amendment. The present record fixes the part that Obelos owns: the slots of its templates, their values and the layout around them.
+The default templates of Obelos print fixed text absent from every field of the resolved record. This text includes the lead word "See" of a reference list, the label "Requested change:" and the period that ends a bold label. A consumer who wants this text in another language or another style must copy the whole template, and the copy also copies the algorithms of the template. The [review of the fixed text of record templates](../audits/template-wording.md) places the generic mechanism in Metaplasmos. Each template declares its fixed text as wording slots. A wording slot is a named string with a default, and a specification may replace the default. Metaplasmos checks and prints the values. The [decision of Metaplasmos on the reader of YAML records](https://github.com/esther-poniatowski/metaplasmos/blob/7d08f4a/docs/adr/0003-records-reader.md) owns the contract of the templates. Its amendment of 2027-01-01 adds the contract @3 and the steps W1 to W6 that implement it. The present record fixes the part that Obelos owns: the slots of its templates, their values and the layout around them.
 
 **Questions to be addressed**:
 
@@ -74,11 +74,12 @@ The review compares the designs of the mechanism in its [candidates](../audits/t
 
 ## Implications
 
-- **Contract @3**: once Metaplasmos publishes the contract, the two templates declare `metaplasmos:record-template@3` and their slots with English defaults. After this move, the test `test_each_template_declares_the_contract` expects @3, and the Metaplasmos pin rises in `pyproject.toml` and in `environment.yml`. The task `template-wording` of the [tasks](../../TODO.md) tracks this step.
+- **Contract @3**: once Metaplasmos publishes the contract in its step W5, the two templates declare `metaplasmos:record-template@3` and their slots with English defaults. After this move, the test `test_each_template_declares_the_contract` expects @3, and the Metaplasmos pin rises in `pyproject.toml` and in `environment.yml`. The task `template-wording` of the [tasks](../../TODO.md) tracks this step.
 - **Default output**: with the English values, the output of each template stays byte-identical to its output before the move.
+- **Tests of the move**: a French specification changes every word slot, and the run rejects a misspelled slot. A value of the slot `evidence` leaves the lead word of the reference list unchanged, and a value of the slot `references_sentence` leaves the evidence unchanged. A French table of passage types prints "Théorème 2", and an unlisted identifier prints in words. Every bold label ends with its period inside the bold.
 - **CLI reference**: the [CLI reference](../guide/cli-reference.md) lists each slot with its English default, and a test compares the list with the declarations. The task `template-wording-docs` tracks this step.
 - **Record schemas**: the schemas stay unchanged, since no field of a record sets a word of a template.
-- **Slot names**: the [verdict](../audits/template-wording.md#verdict) of the review proposes the names, and step S7 of the [migration steps](../audits/template-wording.md#migration-steps) fixes them. Step S7 also settles three choices that no decision fixes:
+- **Slot names**: the [verdict](../audits/template-wording.md#verdict) of the review proposes the names, and the task `template-wording` fixes them. The same task settles three choices that no decision fixes:
   - which punctuation marks, if any, a slot value carries, such as the colon of "Requested change:";
   - whether passage types and part kinds share one table slot;
   - the default of each table slot.
@@ -90,4 +91,4 @@ The review compares the designs of the mechanism in its [candidates](../audits/t
 ### Related Decisions
 
 - [ADR 0006](0006-report-documents-and-overview.md): Extends, with the wording of the documents that a round describes.
-- [Decision 0003 of Metaplasmos](https://github.com/esther-poniatowski/metaplasmos/blob/4b784da/docs/adr/0003-records-reader.md): Relates to, since it owns the contract of the templates. Step S1 of the review amends it with the contract @3.
+- [Decision 0003 of Metaplasmos](https://github.com/esther-poniatowski/metaplasmos/blob/7d08f4a/docs/adr/0003-records-reader.md): Relates to, since it owns the contract of the templates and the steps W1 to W6 of the contract @3.
