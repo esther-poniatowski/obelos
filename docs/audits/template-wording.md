@@ -233,16 +233,15 @@ The verdict is X1+R7, the highest total. The reviewing agent made R7 conditional
   - one language key at the root of the specification, shared with the writers, that selects a set of values;
   - loading the values of other languages from the specification or from files packaged by a producer;
   - the filters `join_list` and `collapse_ranges`, and their slots `list_separator` and `range_separator`;
-  - the lead-in template and the quotation template of the Markdown writer, by R7.
+  - the quotation template of the Markdown writer, by R7. The lead-in of that writer copies its terminator as written, by the [Metaplasmos decision on lead-ins](https://github.com/esther-poniatowski/metaplasmos/blob/9546003/docs/adr/0005-lead-ins-of-paragraphs.md#final-answers).
 - **Obelos** owns:
   - its slot names and their English defaults;
   - the layout of the comment form;
   - the layout parameter `reference_form`.
 - **The consumer** owns the language and the overrides of each slot.
 
-Decision D14 removes C6. The verdict leaves four couplings in place:
+Decision D14 removes C6. The [Metaplasmos decision on lead-ins](https://github.com/esther-poniatowski/metaplasmos/blob/9546003/docs/adr/0005-lead-ins-of-paragraphs.md#final-answers) removes C3. Under that decision, the template writes the terminator of a lead-in, and the reader carries the terminator as written. Each writer prints the terminator, unless a LaTeX template of the consumer imposes its own mark. Three couplings remain:
 
-- C3 remains until step W6 of the [Metaplasmos decision 0003](https://github.com/esther-poniatowski/metaplasmos/blob/7d08f4a/docs/adr/0003-records-reader.md#implications) gives the lead-in of the Markdown writer a template;
 - C5 remains, since no step lists the Jinja built-ins guaranteed by a contract;
 - C7 remains, since the field `role` of a change still selects its label;
 - C11 remains, since it is forced.
@@ -284,7 +283,7 @@ The implementing agent derived a recommended answer to each question from the re
 
 | # | Decision | Owner of the answer |
 | --- | --- | --- |
-| D1 | Does the design cover the fixed text of the writers, such as the period of a lead-in and the quotes of the Markdown writer? | [Metaplasmos decision 0003][m-impl], step W6 |
+| D1 | Does the design cover the fixed text of the writers, such as the period of a lead-in and the quotes of the Markdown writer? | [Metaplasmos decision 0003][m-impl], step W6; [Metaplasmos decision 0005][m5-answers] |
 | D2 | Does Metaplasmos ship generic words per language, such as "see" and "in"? | [Metaplasmos decision 0003][m-answers], answer 9 |
 | D3 | Who supplies the values of other languages? | [Metaplasmos decision 0003][m-answers], answer 6; [decision record 0008][o-answers], answer 1 |
 | D4 | Where does the language key live? | [Metaplasmos decision 0003][m-answers], answer 6 |
@@ -300,13 +299,14 @@ The implementing agent derived a recommended answer to each question from the re
 | D14 | Who owns the printed word of an identifier declared by a record, such as a passage type or a part kind? | [Metaplasmos decision 0003][m-answers], answer 9; [decision record 0008][o-answers], answer 4 |
 | D15 | Where does the final period of a bold label sit? | [decision record 0008][o-answers], answer 5 |
 
-[m-answers]: https://github.com/esther-poniatowski/metaplasmos/blob/7d08f4a/docs/adr/0003-records-reader.md#final-answers
-[m-impl]: https://github.com/esther-poniatowski/metaplasmos/blob/7d08f4a/docs/adr/0003-records-reader.md#implications
+[m-answers]: https://github.com/esther-poniatowski/metaplasmos/blob/9546003/docs/adr/0003-records-reader.md#final-answers
+[m-impl]: https://github.com/esther-poniatowski/metaplasmos/blob/9546003/docs/adr/0003-records-reader.md#implications
+[m5-answers]: https://github.com/esther-poniatowski/metaplasmos/blob/9546003/docs/adr/0005-lead-ins-of-paragraphs.md#final-answers
 [o-answers]: ../adr/0008-wording-of-the-report-templates.md#final-answers
 
 ## Migration steps
 
-Each step that carries out the decisions has one owner. The [implications of the Metaplasmos decision 0003](https://github.com/esther-poniatowski/metaplasmos/blob/7d08f4a/docs/adr/0003-records-reader.md#implications) hold the steps W1 to W6 of Metaplasmos. The [implications of the decision record 0008](../adr/0008-wording-of-the-report-templates.md#implications) hold the steps of Obelos and name the task that tracks each of them. No specification of the Geonexus vault names an Obelos template, so no consumer changes with these steps.
+Each step that carries out the decisions has one owner. The [implications of the Metaplasmos decision 0003](https://github.com/esther-poniatowski/metaplasmos/blob/9546003/docs/adr/0003-records-reader.md#implications) hold the steps W1 to W6 of Metaplasmos. The [implications of the decision record 0008](../adr/0008-wording-of-the-report-templates.md#implications) hold the steps of Obelos and name the task that tracks each of them. No specification of the Geonexus vault names an Obelos template, so no consumer changes with these steps.
 
 ## Defects found during the review
 
