@@ -1,4 +1,7 @@
-{# metaplasmos:record-template@1 #}
+{# metaplasmos:record-template@2 #}
+{#- parameters:
+  reference_form: {default: parenthesized, choices: [parenthesized, sentence]}
+#}
 {#- Default template of a report document of Obelos, under the contract obelos:report-document@1.
 
 The document title is a heading of level 1, each section title a heading of level 2, and each group
@@ -7,7 +10,8 @@ comment form of the Obelos guide: its reference, title and location, the reasons
 weighing, the consequence, then each change or the reason for which no change removes the defect.
 A section whose locations are omitted prints no location. In a numbered group, the heading carries
 the reference of the comment, and a change cited by several findings prints once, after the first
-of them. -#}
+of them. The parameter reference_form sets the form of the references that follow an overview
+entry: parenthesized, as in (M1, M2), or sentence, as in See M1, M2. -#}
 {%- import "parts.md.j2" as parts %}
 {{ record.title | heading(1) }}
 {% for section in record.sections %}
@@ -19,7 +23,7 @@ of them. -#}
 {% endif %}
 {% if section.content == "overview" %}
 {% for e in section.entries %}
-{{ parts.entry(e) }}
+{{ parts.entry(e, parameters.reference_form) }}
 {% endfor %}
 {% elif section.content == "strengths" %}
 {% for f in section.findings %}

@@ -16,6 +16,7 @@ pytest.importorskip("metaplasmos.conversion.records")
 
 # pylint: disable=wrong-import-position  # imported after the check that the reader exists
 from metaplasmos import convert_file  # noqa: E402
+from metaplasmos.conversion.records import RecordError  # noqa: E402
 
 CONTRACT = "obelos:report-document@1"
 TEMPLATES = "data/report-document/templates"
@@ -24,11 +25,19 @@ FIXTURE = Path(__file__).parents[1] / "report-documents" / "invented-assessment.
 DOCUMENT: dict[str, Any] = yaml.safe_load(FIXTURE.read_text(encoding="utf-8"))
 
 
-def _convert(document: dict[str, Any], folder: Path, to: str = "markdown", template=None) -> str:
+def _convert(
+    document: dict[str, Any],
+    folder: Path,
+    to: str = "markdown",
+    template=None,
+    parameters: dict[str, Any] | None = None,
+) -> str:
     path = folder / "assessment.yml"
     path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
-    config = {"read": {"records": {"templates": {CONTRACT: template or DEFAULT}}}}
-    return convert_file(path, config=config, base_dir=folder, to=to)
+    records: dict[str, Any] = {"templates": {CONTRACT: template or DEFAULT}}
+    if parameters is not None:
+        records["parameters"] = {CONTRACT: parameters}
+    return convert_file(path, config={"read": {"records": records}}, base_dir=folder, to=to)
 
 
 def _section(document: dict[str, Any], name: str) -> dict[str, Any]:
@@ -40,11 +49,52 @@ def _first_finding(document: dict[str, Any], name: str) -> dict[str, Any]:
 
 
 def test_each_template_declares_the_contract() -> None:
+    """The document template reads parameters, so it declares @2; the imported parts read none."""
+    contracts = {"report-document.md.j2": "@2", "parts.md.j2": "@1"}
     templates = [t for t in (files("obelos") / TEMPLATES).iterdir() if t.name.endswith(".j2")]
-    assert len(templates) == 2
+    assert sorted(t.name for t in templates) == sorted(contracts)
     for template in templates:
         text = template.read_text(encoding="utf-8")
-        assert text.startswith("{# metaplasmos:record-template@1 #}"), template.name
+        declaration = f"{{# metaplasmos:record-template{contracts[template.name]} #}}"
+        assert text.startswith(declaration), template.name
+
+
+def test_default_reference_form_is_parenthesized(tmp_path: Path) -> None:
+    default = _convert(DOCUMENT, tmp_path)
+    assert default == _convert(DOCUMENT, tmp_path, parameters={"reference_form": "parenthesized"})
+    assert not default.startswith("\n")
+
+
+def test_sentence_form_follows_the_unchanged_statement(tmp_path: Path) -> None:
+    markdown = _convert(DOCUMENT, tmp_path, parameters={"reference_form": "sentence"})
+    assert "but the general claim does not follow. See M1.\n" in markdown
+    assert "does not follow (M1)" not in markdown
+
+
+def test_sentence_form_keeps_the_ranges(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    entry = _section(document, "overview")["entries"][0]
+    entry["findings"] = []
+    for rank in (1, 2, 3):
+        _cite(entry, f"m{rank}", "minor", rank)
+    _cite(entry, "M1", "major", 1)
+    markdown = _convert(document, tmp_path, parameters={"reference_form": "sentence"})
+    assert "does not follow. See m1–m3, M1.\n" in markdown
+
+
+def test_sentence_form_prints_nothing_without_references(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    entry = _section(document, "overview")["entries"][0]
+    entry["statement"] = "The saturation holds (M1), but the general claim does not follow."
+    entry["findings"][0]["cited_inline"] = True
+    markdown = _convert(document, tmp_path, parameters={"reference_form": "sentence"})
+    assert "but the general claim does not follow.\n" in markdown
+    assert "See M1" not in markdown
+
+
+def test_reference_form_outside_the_choices_is_rejected(tmp_path: Path) -> None:
+    with pytest.raises(RecordError, match="bracketed"):
+        _convert(DOCUMENT, tmp_path, parameters={"reference_form": "bracketed"})
 
 
 def test_open_finding_follows_the_comment_form(tmp_path: Path) -> None:

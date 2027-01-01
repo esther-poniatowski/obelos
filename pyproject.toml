@@ -47,7 +47,7 @@ dependencies = [
 # The default templates of the report documents, and their tests, use the reader of YAML records
 # of Metaplasmos. No other code of the package depends on Metaplasmos.
 templates = [
-    "metaplasmos @ git+https://github.com/esther-poniatowski/metaplasmos.git@aeb52e93f04cf14294f07d9d835c7c107a46dd88",
+    "metaplasmos @ git+https://github.com/esther-poniatowski/metaplasmos.git@4b784da60de82b4733c46abb55e28e7d99ef8817",
 ]
 
 

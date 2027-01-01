@@ -68,6 +68,17 @@ chapters:
 
 A template of the consumer replaces the default template: the specification file names the path of that template in place of the package entry.
 
+The parameter `reference_form` of the default template sets the form of the references after the statement of an overview entry. The value `parenthesized`, the default, prints the references between parentheses before the final period of the statement: `the claim does not follow (M1, M2).` The value `sentence` prints them in a sentence after the unchanged statement: `the claim does not follow. See M1, M2.` The specification file sets the value under the contract of the record:
+
+```yaml
+read:
+  records:
+    parameters:
+      obelos:report-document@1: {reference_form: sentence}
+```
+
+The default template declares the template contract `metaplasmos:record-template@2`. The optional dependencies `templates` install a Metaplasmos revision that reads this contract. An older Metaplasmos stops the conversion with an error on the contract.
+
 ### `info`
 
 Display the version of the package and the platform.

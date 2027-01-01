@@ -147,9 +147,10 @@ change continues the text of the finding without a label. -#}
 {%- endif -%}
 {%- endmacro -%}
 
-{#- A list of references prints each reference once, in its order, between parentheses. Three or
-more consecutive ranks of one severity print as a range, such as (m1–m3). -#}
-{%- macro references(cited) -%}
+{#- A list of references prints each reference once, in its order. Three or more consecutive ranks
+of one severity print as a range, such as m1–m3. The form `parenthesized` prints the list between
+parentheses, as in (m1–m3, M1); the form `sentence` prints it as the sentence See m1–m3, M1. -#}
+{%- macro references(cited, form) -%}
 {%- set ns = namespace(runs=[]) -%}
 {%- for c in cited | unique(case_sensitive=true, attribute="reference") -%}
 {%- set last = ns.runs[-1][-1] if ns.runs else none -%}
@@ -167,21 +168,28 @@ more consecutive ranks of one severity print as a range, such as (m1–m3). -#}
 {%- set printed.items = printed.items + (run | map(attribute="reference") | list) -%}
 {%- endif -%}
 {%- endfor -%}
+{%- if form == "sentence" -%}
+See {{ printed.items | join(", ") }}.
+{%- else -%}
 ({{ printed.items | join(", ") }})
+{%- endif -%}
 {%- endmacro -%}
 
 {#- An entry prints its title, else its target, then its statement. The references that the
-statement does not cite inline follow it in parentheses, before its final period. -#}
-{%- macro entry(e) -%}
+statement does not cite inline follow it in the form `reference_form`: between parentheses before
+the final period of the statement, or as a sentence after the unchanged statement. -#}
+{%- macro entry(e, reference_form) -%}
 {%- set cited = e.findings | selectattr("reference", "defined") | rejectattr("cited_inline", "defined") | list -%}
 {%- set statement = e.statement | trim -%}
 **{{ e.title | trim | trim(".") if "title" in e else location(e.target) }}.**{{ " " }}
 {%- if not cited -%}
 {{ statement }}
+{%- elif reference_form == "sentence" -%}
+{{ statement }} {{ references(cited, reference_form) }}
 {%- elif statement.endswith(".") -%}
-{{ statement[:-1] }} {{ references(cited) }}.
+{{ statement[:-1] }} {{ references(cited, reference_form) }}.
 {%- else -%}
-{{ statement }} {{ references(cited) }}
+{{ statement }} {{ references(cited, reference_form) }}
 {%- endif -%}
 {%- endmacro -%}
 
