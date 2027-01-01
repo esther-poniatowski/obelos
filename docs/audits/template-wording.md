@@ -280,25 +280,29 @@ Three names fail by collision:
 
 ## Decisions
 
-The implementing agent derived a recommended answer to each question from the review. The researcher approved the answers D1 to D13 on 2027-01-01 ("I approve."). The same day, the researcher chose the recommended answers D14 and D15 among the options of two questions. The [decision record 0008](../adr/0008-wording-of-the-report-templates.md) of Obelos records, for the Obelos templates, the decisions D7, D10 and D15 and the parts of D3 and D14 that concern Obelos.
+The implementing agent derived a recommended answer to each question from the review. The researcher approved the answers D1 to D13 on 2027-01-01 ("I approve."). The same day, the researcher chose the recommended answers D14 and D15 among the options of two questions. Each answer now belongs to the decision record that owns it, and the table names that record. D13 concerns the review alone, so the review keeps its answer.
 
-| # | Decision | Answer |
+| # | Decision | Owner of the answer |
 | --- | --- | --- |
-| D1 | Does the design cover the fixed text of the writers, such as the period of a lead-in and the quotes of the Markdown writer? | yes, in a step after the reader of @3 |
-| D2 | Does Metaplasmos ship generic words per language, such as "see" and "in"? | no |
-| D3 | Who supplies the values of other languages? | the specification, or files packaged by a producer and named by `{package, path}`; Obelos ships English only |
-| D4 | Where does the language key live? | at the root of the specification, shared with the writers |
-| D5 | Does a slot hold literal text or Markdown? | literal text only; emphasis stays in the template |
-| D6 | What prints when a slot has no value for the selected language? | its default, with a warning that names the slot |
-| D7 | Does one slot serve the evidence and the reference list? | no: the evidence and the reference list take two slots |
-| D8 | Which identifier versions the slots of a template? | an identifier in the declaration of the template |
-| D9 | Is the collapse of ranges generic? | yes: a filter of Metaplasmos |
-| D10 | Can a venue or a round record set the domain words? | no: the specification of each document covers a venue style |
-| D11 | Do the slots need plural or agreement forms? | no |
-| D12 | Does Metaplasmos check the contract of imported templates? | yes |
-| D13 | Does dependency cost weigh in the choice? | no; the record reports it |
-| D14 | Who owns the printed word of an identifier declared by a record, such as a passage type or a part kind? | the specification, through a wording slot whose value is a table keyed by identifier, set per document and language; an identifier absent from the table prints in words |
-| D15 | Where does the final period of a bold label sit? | inside the bold, for every label; a location follows in parentheses, as in the default LaTeX lead-in of Metaplasmos |
+| D1 | Does the design cover the fixed text of the writers, such as the period of a lead-in and the quotes of the Markdown writer? | [Metaplasmos decision 0003][m-impl], step W6 |
+| D2 | Does Metaplasmos ship generic words per language, such as "see" and "in"? | [Metaplasmos decision 0003][m-answers], answer 9 |
+| D3 | Who supplies the values of other languages? | [Metaplasmos decision 0003][m-answers], answer 6; [decision record 0008][o-answers], answer 1 |
+| D4 | Where does the language key live? | [Metaplasmos decision 0003][m-answers], answer 6 |
+| D5 | Does a slot hold literal text or Markdown? | [Metaplasmos decision 0003][m-answers], answer 9 |
+| D6 | What prints when a slot has no value for the selected language? | [Metaplasmos decision 0003][m-answers], answer 9 |
+| D7 | Does one slot serve the evidence and the reference list? | [decision record 0008][o-answers], answer 2 |
+| D8 | Which identifier versions the slots of a template? | [Metaplasmos decision 0003][m-answers], answer 9 |
+| D9 | Is the collapse of ranges generic? | [Metaplasmos decision 0003][m-answers], answer 9 |
+| D10 | Can a venue or a round record set the domain words? | [decision record 0008][o-answers], answer 3 |
+| D11 | Do the slots need plural or agreement forms? | [Metaplasmos decision 0003][m-answers], answer 9 |
+| D12 | Does Metaplasmos check the contract of imported templates? | [Metaplasmos decision 0003][m-answers], answer 9 |
+| D13 | Does dependency cost weigh in the choice? | this review: no, and the review reports the cost |
+| D14 | Who owns the printed word of an identifier declared by a record, such as a passage type or a part kind? | [Metaplasmos decision 0003][m-answers], answer 9; [decision record 0008][o-answers], answer 4 |
+| D15 | Where does the final period of a bold label sit? | [decision record 0008][o-answers], answer 5 |
+
+[m-answers]: https://github.com/esther-poniatowski/metaplasmos/blob/7d08f4a/docs/adr/0003-records-reader.md#final-answers
+[m-impl]: https://github.com/esther-poniatowski/metaplasmos/blob/7d08f4a/docs/adr/0003-records-reader.md#implications
+[o-answers]: ../adr/0008-wording-of-the-report-templates.md#final-answers
 
 ## Migration steps
 
