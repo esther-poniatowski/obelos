@@ -1,6 +1,6 @@
 # ADR 0001: Citation of Argument Units and Criteria
 
-**Status**: Accepted and implemented on 2026-12-19. [ADR 0002](0002-statement-of-the-evaluated-work.md) renames the field `argument_unit` to `element`.
+**Status**: Accepted and implemented on 2026-12-19. [ADR 0002](0002-statement-of-the-evaluated-work.md) renames the field `argument_unit` to `element`. On 2027-01-01, the command `check` was added to the implications "Resolution" and "Uniqueness rule", since it reports an address without a matching unit and applies the rule `unique-by`.
 
 ---
 
@@ -64,6 +64,6 @@ For the criteria:
 
 ## Implications
 
-- **Resolution**: the schema checks the form of an address. The tests report an address without a matching unit, and no command of Obelos does so yet.
+- **Resolution**: the form of an address is checked by the schema, and an address that names no unit of its record is reported by the command `check`.
 - **Scope of the field**: since [ADR 0002](0002-statement-of-the-evaluated-work.md), an element can also be a named part of a synopsis, such as a contribution.
-- **Uniqueness rule**: JSON Schema validators ignore the rule `unique-by`. Only Ekphrasis and the tests apply it now.
+- **Uniqueness rule**: the rule `unique-by` is ignored by JSON Schema validators, and applied by Ekphrasis and by the command `check`.

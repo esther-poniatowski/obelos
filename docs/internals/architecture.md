@@ -2,7 +2,7 @@
 
 ## Current package
 
-The command `obelos` and the module call `python -m obelos` both start the Typer application of the module `obelos.cli`. The command `check` reads the records, applies the rules in stages, and writes a report. The command `report-documents` applies the same stages, then writes the resolved record of each document of a round:
+The command `obelos` and the module call `python -m obelos` both start the Typer application of the module `obelos.cli`. The command `check` reads the records, applies the rules in stages, and writes a report. The command `report-documents` applies the same stages, then writes the resolved record of each document uploaded by an answer of a round:
 
 | Module | Responsibility |
 | --- | --- |
