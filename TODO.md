@@ -40,7 +40,7 @@ tags: [tasks]
 ## Argument of the authors
 
 - [x] Write the schema of the synopsis, which replaces the planned reconstruction, as the [decision on the evaluated work](docs/adr/0002-statement-of-the-evaluated-work.md) describes it. 🆔 synopsis-schema ⛔ evaluation-schemas
-- [ ] Report the claims affected by a failed step, with joint supports distinguished from independent ones. 🆔 affected-claims ⛔ evaluation-checker
+- [x] Report affected claims in Ekphrasis when the reviewer rejects a premise or inference. [Test joint supports, independent supports and the recorded consequences](https://github.com/esther-poniatowski/obelos/blob/62da891542458619483e0772bc33297e7ba9bca4/tests/test_obelos/test_record_rules.py#L217-L325). 🆔 affected-claims ⛔ evaluation-checker
 
 ## Literature assessment
 
