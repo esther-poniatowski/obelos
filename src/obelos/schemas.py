@@ -32,7 +32,7 @@ class Link(NamedTuple):
 
 @cache
 def documents() -> dict[str, Record]:
-    """Return each schema by name, retaining the version for later editions."""
+    """Return each schema by its file name, without the suffix `.v1` of a major 1."""
     folder = files(__package__) / "data" / "schemas"
     return {
         file.name.removesuffix(".schema.yml").removesuffix(".v1"): yaml.safe_load(
@@ -166,7 +166,9 @@ def links(record: Record) -> list[Link]:
 
 
 def admits(admitted: tuple[str, ...], contract: str) -> bool:
-    """Return whether a contract belongs to a list, in which an entry can omit the version.
+    """Return whether a list admits a contract.
+
+    An entry without a major admits each major of its type.
 
     Examples
     --------
