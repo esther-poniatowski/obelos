@@ -1,6 +1,6 @@
 # ADR 0002: Statement of the Evaluated Work
 
-**Status**: Accepted by the researcher and implemented on 2026-12-19, after the [second review](../audits/peer-review-schemas/second-review.md), the [third review](../audits/peer-review-schemas/third-review.md) and a [trial](../audits/peer-review-schemas/trial.md). [ADR 0005](0005-approach-and-nomenclature.md) later moved the approach to its own record.
+**Status**: Accepted by the researcher and implemented on 2026-12-19, after the [second review](../audits/peer-review-schemas/second-review.md), the [third review](../audits/peer-review-schemas/third-review.md) and a [trial](../audits/peer-review-schemas/trial.md). [ADR 0005](0005-approach-and-nomenclature.md) later moved the approach to its own record. On 2026-12-31, each passage of the source received an optional `title` in the major `obelos:source@2`. A report prints that title for a passage without a source label. On the same date, the synopsis of major 2 began to admit a source of either major. The synopsis keeps the other fields of its major 1.
 
 ---
 
