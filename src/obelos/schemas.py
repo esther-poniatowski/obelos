@@ -103,7 +103,12 @@ def _branch_message(error: ValidationError) -> str | None:
         names = " or ".join(" and ".join(branch["required"]) for branch in branches)
         return f"the fields must include {names}"
     best = best_match([error])
-    return None if best is None or best is error else f"{best.json_path}: {_message(best)}"
+    if best is None or best is error:
+        return None
+    # The caller names the field of the alternatives, so only a deeper field is named here.
+    if best.json_path == error.json_path:
+        return _message(best)
+    return f"{best.json_path}: {_message(best)}"
 
 
 def _message(error: ValidationError) -> str:

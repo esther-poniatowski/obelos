@@ -176,3 +176,21 @@ def test_planted_defect_is_reported(case: str) -> None:
     found = errors(kind, record)
     assert found
     assert {message.split(": ", 1)[0] for message in found} == {location}
+
+
+@pytest.mark.parametrize(
+    ("passage", "message"),
+    [
+        ([], "$.methods[0].passage: [] should be non-empty"),
+        (
+            ["Activity Panel"],
+            "$.methods[0].passage: $.methods[0].passage[0]: 'Activity Panel' does not match"
+            " '^[a-z0-9]+(-[a-z0-9]+)*$'",
+        ),
+    ],
+    ids=["same-field", "item-of-the-field"],
+)
+def test_the_message_of_an_alternative_names_each_field_once(passage: object, message: str) -> None:
+    record = deepcopy(RECORDS["approach"])
+    record["methods"][0]["passage"] = passage
+    assert errors("approach", record) == [message]
