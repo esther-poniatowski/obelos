@@ -323,6 +323,7 @@ def test_passages_of_two_sources_with_one_identifier_are_listed_apart(
 ) -> None:
     # The two versions of the manuscript each declare a passage statement-of-novelty.
     _untitle(situation, SUBMITTED, "statement-of-novelty")
+    _untitle(situation, REVISED, "statement-of-novelty")
     unnamed = _unnamed(situation)
     assert UnnamedPassage(SUBMITTED, "statement-of-novelty") in unnamed
     assert UnnamedPassage(REVISED, "statement-of-novelty") in unnamed

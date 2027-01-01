@@ -162,8 +162,10 @@ passages:
   type: section
   source_label: '3'
 - id: abstract
+  title: Abstract
   type: section
 - id: statement-of-novelty
+  title: Statement of novelty
   type: paragraph
 previous:
   id: source.pooling-of-correlated-noise.submitted
