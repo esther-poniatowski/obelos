@@ -215,8 +215,8 @@ test("example forms preserve labels and guidance", (t) => {
   t.diagnostic(`${examples.length} example records`);
 });
 
-test("local titles protect appraisal fields from the shared target label", () => {
-  const contract = "obelos:appraisal@3";
+for (const contract of ["obelos:appraisal@3", "obelos:appraisal@4"]) {
+  test(`${contract}: local titles protect appraisal fields from the shared target label`, () => {
   const trial = structuredClone(omitted);
   const properties = trial.get(registry.schemas[contract]).properties;
   for (const key of ["part_of", "source"]) {
@@ -229,9 +229,10 @@ test("local titles protect appraisal fields from the shared target label", () =>
   assert.equal(fields.get("/properties/source")[0], "Logical target");
   assert.ok(formSchemaIssues(SchemaView.root(set)).some(({ path }) => path === "source"));
 });
+}
 
-test("the title of a change overrides the shared line label", () => {
-  const contract = "obelos:round@3";
+for (const contract of ["obelos:round@3", "obelos:round@4"]) {
+  test(`${contract}: the title of a change overrides the shared line label`, () => {
   const trial = structuredClone(omitted);
   const field = trial.get(registry.schemas[contract]).properties.changes.items.properties.title;
   assert.equal(field.title, "title");
@@ -245,8 +246,9 @@ test("the title of a change overrides the shared line label", () => {
     .find(({ key }) => key === "title");
   assert.equal(title.schema.title, "Line");
 });
+}
 
-for (const contract of ["obelos:round@2", "obelos:round@3"]) {
+for (const contract of ["obelos:round@2", "obelos:round@3", "obelos:round@4"]) {
   test(`${contract} distinguishes the four reference patterns when the shared title is omitted`, () => {
     const record = parseAllDocuments(read("tests/records/journal.yml"))
       .map((document) => document.toJSON())

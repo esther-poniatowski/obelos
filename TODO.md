@@ -36,7 +36,7 @@ tags: [tasks]
 
 - [x] Write the schemas of the approach and of the nomenclature, as the [decision on both records](docs/adr/0005-approach-and-nomenclature.md) describes them, and test them on three [published studies](examples/published-studies/README.md). 🆔 approach-schemas ⛔ evaluation-schemas
 - [ ] Link a method of the approach to its derivation in Logismos. 🆔 derivation-link ⛔ approach-schemas
-- [ ] Admit a component of an approach of major 3 as the target of an appraisal, through new majors of the appraisal, the round and the report document. Decide whether these majors name the record types of Obelos without a major, as in `obelos:approach`. The function `admits` already accepts such a name for every major. 🆔 approach-v3-targets ⛔ approach-schemas
+- [x] Admit a component of an approach of major 3 as the target of an appraisal, through new majors of the appraisal, the round and the report document. Decide whether these majors name the record types of Obelos without a major, as in `obelos:approach`. The function `admits` already accepts such a name for every major. 🆔 approach-v3-targets ⛔ approach-schemas
 - [x] Compare the records of the published studies with the articles. 🆔 published-study-check ⛔ approach-schemas
 - [ ] Update the records of the published studies to the latest versions of the preprints: version 3 of Johnston and Fusi, and version 5 of Posani et al. 🆔 published-study-update ⛔ published-study-check
 

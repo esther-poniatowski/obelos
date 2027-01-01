@@ -1351,6 +1351,42 @@ def test_repeat_of_an_earlier_round_is_accepted() -> None:
     assert not check(situation.values()).defects
 
 
+@pytest.mark.parametrize(
+    ("appraisal", "round_", "admitted"),
+    [
+        ("obelos:appraisal@3", "obelos:round@3", False),
+        ("obelos:appraisal@4", "obelos:round@3", False),
+        ("obelos:appraisal@4", "obelos:round@4", True),
+    ],
+)
+def test_a_component_with_a_list_of_passages_is_cited_from_the_majors_4(
+    appraisal: str, round_: str, admitted: bool
+) -> None:
+    """A finding targets a component of an approach of major 3 only from the majors of ADR 0009."""
+    situation = deepcopy(SITUATIONS["journal"])
+    situation["approach.pooling.revised"] = {
+        "_schema": "obelos:approach@3",
+        "id": "approach.pooling.revised",
+        "source": {"id": "source.pooling-of-correlated-noise.revised"},
+        "models": [
+            {
+                "id": "pooled-model",
+                "description": "A pooled model.",
+                "passage": ["restricted-claim", "abstract"],
+            }
+        ],
+    }
+    for record in situation.values():
+        family = record["_schema"].split("@")[0]
+        record["_schema"] = {"obelos:appraisal": appraisal, "obelos:round": round_}.get(
+            family, record["_schema"]
+        )
+    finding = situation["appraisal.pooling.revised"]["findings"][0]
+    finding["target"] = {"element": {"id": "approach.pooling.revised", "unit": "pooled-model"}}
+    rules = [defect.rule for defect in check(situation.values()).defects]
+    assert rules == [] if admitted else rules and set(rules) == {"reference"}
+
+
 def test_passage_affected_alone_needs_a_part_of_the_synopsis() -> None:
     situation = deepcopy(SITUATIONS["journal"])
     situation["source.pooling-of-correlated-noise.revised"]["passages"].append(

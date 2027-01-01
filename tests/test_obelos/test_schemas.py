@@ -3,12 +3,14 @@
 import re
 from collections.abc import Callable
 from copy import deepcopy
+from urllib.parse import urljoin
 from typing import Any
 
 import pytest
 import yaml
 from jsonschema import Draft202012Validator
 
+from obelos import schemas
 from obelos.records import Record
 
 from .schema_validation import DOCUMENTS, ROOT, errors
@@ -44,7 +46,7 @@ def documented_records() -> dict[str, Record]:
             **mandate,
         },
         "appraisal": {
-            "_schema": "obelos:appraisal@3",
+            "_schema": "obelos:appraisal@4",
             "id": "appraisal.invented-work",
             "source": {"id": "source.invented-work.submitted"},
             "mandate": {"id": "mandate.invented-decision"},
@@ -56,7 +58,7 @@ def documented_records() -> dict[str, Record]:
 
 RECORDS = documented_records()
 PART: Record = {
-    "_schema": "obelos:appraisal@3",
+    "_schema": "obelos:appraisal@4",
     "id": "appraisal.invented-work.supplement",
     "part_of": {"id": "appraisal.invented-work"},
     "findings": RECORDS["appraisal"]["findings"],
@@ -462,3 +464,72 @@ def test_planted_defect_is_reported(case: str) -> None:
     found = errors(kind, record)
     assert found
     assert {message.split(": ", 1)[0] for message in found} == {location}
+
+
+def _latest_majors() -> dict[str, str]:
+    """Return the latest contract of each record type of Obelos, by the type without its major."""
+    latest: dict[str, str] = {}
+    for contract in schemas.contracts():
+        family, major = contract.split("@")
+        if family not in latest or int(major) > int(latest[family].split("@")[1]):
+            latest[family] = contract
+    return latest
+
+
+# Latest majors published before Obelos entries named their type without a major (ADR 0009).
+PINNED_BEFORE_THE_RULE = {
+    "obelos:approach@3",
+    "obelos:assignment@1",
+    "obelos:mandate@1",
+    "obelos:nomenclature@2",
+    "obelos:source@2",
+    "obelos:synopsis@2",
+    "obelos:venue@1",
+}
+
+
+def _admitted_lists(schema: Record) -> list[list[str]]:
+    """Return every list of admitted contracts that a schema reaches, through its references."""
+    by_id = {document["$id"]: document for document in DOCUMENTS.values()}
+    found: list[list[str]] = []
+    seen: set[tuple[int, str]] = set()
+
+    def visit(node: Any, document: Record) -> None:
+        if isinstance(node, list):
+            for value in node:
+                visit(value, document)
+        if not isinstance(node, dict):
+            return
+        if "x-target-contract" in node:
+            found.append(node["x-target-contract"])
+        reference = node.get("$ref", "")
+        base, _, pointer = reference.partition("#")
+        target = document if not base else by_id.get(urljoin(document["$id"], base))
+        if reference and target is not None and (id(target), pointer) not in seen:
+            seen.add((id(target), pointer))
+            part: Any = target
+            for key in filter(None, pointer.split("/")):
+                part = part[int(key)] if isinstance(part, list) else part[key]
+            visit(part, target)
+        for key, value in node.items():
+            if key != "$ref":
+                visit(value, document)
+
+    visit(schema, schema)
+    return found
+
+
+@pytest.mark.parametrize("citing", sorted(_latest_majors().values()))
+def test_the_latest_major_admits_the_latest_major_of_each_cited_type(citing: str) -> None:
+    """A cited record of the latest major of its type can be cited by each latest major."""
+    latest = _latest_majors()
+    for admitted in _admitted_lists(schemas.contracts()[citing]):
+        for family in {entry.split("@")[0] for entry in admitted if entry.startswith("obelos:")}:
+            assert schemas.admits(tuple(admitted), latest[family]), (citing, admitted)
+
+
+@pytest.mark.parametrize("citing", sorted(set(_latest_majors().values()) - PINNED_BEFORE_THE_RULE))
+def test_the_latest_major_names_each_type_of_obelos_without_a_major(citing: str) -> None:
+    """A major published after ADR 0009 names each cited type of Obelos without a major."""
+    for admitted in _admitted_lists(schemas.contracts()[citing]):
+        assert not [entry for entry in admitted if entry.startswith("obelos:") and "@" in entry]

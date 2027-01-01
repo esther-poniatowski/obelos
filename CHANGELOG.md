@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Example of a complete evaluation, the review of an invented manuscript.
 - Approach and nomenclature of three published studies.
 - Schema `obelos:approach@3`: a component can cite a list of distinct passages in place of one passage. An appraisal of major 3 cannot cite a part of such a record.
+- Schemas `obelos:appraisal@4`, `obelos:round@4` and `obelos:report-document@2`: each field names a cited record type of Obelos without a major, as in `obelos:approach`, and admits every shipped major of that type. An appraisal of major 4 can cite a part of an approach of major 3.
 - Documents of a report in the round, with their sections, the files that answers upload and the messages outside the form; references of a change; overview of an appraisal; a note for a major finding that weakens no claim.
 - Identity transparency of a venue, with a check that the source names no author at a double- or triple-anonymized venue; actions required of a reviewer who suspects misconduct.
 - Criteria on prior work, with a check that a finding of an unmet criterion of this kind cites another work.
@@ -29,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Changed
 
+- The command `obelos report-documents` writes records of `obelos:report-document@2`. A specification file of Metaplasmos names the default template and its parameters under that contract.
 - The roles of a change are `blocking` and `non-blocking`, in place of `condition` and `correction`.
 - The critical findings of a round are listed under `critical_flaws`, in place of `without_remedy`, and their severity is `critical`, in place of `decisive`.
 - The names of the peer-review records follow the terms of the sources of peer review: the reader `editors`, the levels `knowledgeable` and `passing-knowledge`, the `threshold` of a criterion, the `completion` of a round, the follow-up statuses `addressed`, `partly-addressed` and `not-addressed`, the `criterion_results` of an appraisal, and the material types of Crossref and JATS4R.
