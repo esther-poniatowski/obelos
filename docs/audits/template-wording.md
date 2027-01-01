@@ -6,7 +6,7 @@ A record template of Metaplasmos prints fixed text absent from every field of th
 - A2, one string parameter per phrase;
 - A3, one pattern per construct.
 
-**Verdict:** each template declares its fixed text as wording slots, under a new contract `metaplasmos:record-template@3`. Metaplasmos supplies the contract and the reader that checks and prints each value. In a later step, the writers of Metaplasmos receive template keys for their own fixed text, such as the period of a lead-in. Obelos declares only its slot names and their English defaults. The researcher approved the verdict and the thirteen [decisions](#decisions) on 2027-01-01.
+**Verdict:** each template declares its fixed text as wording slots, under a new contract `metaplasmos:record-template@3`. Metaplasmos supplies the contract and the reader that checks and prints each value. In a later step, the writers of Metaplasmos receive template keys for their own fixed text, such as the period of a lead-in. Obelos declares only its slot names and their English defaults. The researcher approved the verdict and the [decisions](#decisions) on 2027-01-01.
 
 The reviewing agent verified the factual claims of this record in the code or with read-only commands, run under Jinja 3.1.6 and Python 3.12. A claim marked *from memory* remains unverified. Among the reference frameworks, each claim carries its status: verified, from memory, or a design assumption.
 
@@ -54,7 +54,7 @@ The line numbers refer to `src/obelos/data/report-document/templates/parts.md.j2
 | F36 | 82 and 132 | a space or a blank line | continues a paragraph or starts a new one, and so decides whether the lead-in reader finds a bold label at the start of a paragraph (C3) | markup |
 | F37 | 157 and 165 | a run of more than two consecutive ranks of one severity | decides when references print as a range | house-style rule |
 
-The evidence sentence of F17 and F18 needs either two slots or an optional placeholder, since the record may omit the location of a cited work. The final period sits inside the bold in F19 and F27, and outside it in F20, F21 and F30. The declaration of the slots must settle this difference, and the [open questions](#open-questions) record it.
+The evidence sentence of F17 and F18 needs either two slots or an optional placeholder, since the record may omit the location of a cited work. The final period sits inside the bold in F19 and F27, and outside it in F20, F21 and F30. [Decision](#decisions) D15 settles this difference: every bold label ends with its period inside the bold.
 
 The filter `capitalize` of F10 lowered every letter after the first. Commit 3aee6da has since replaced it, so that an identifier such as `SVD-step` keeps its capitals and prints as "SVD step".
 
@@ -89,7 +89,7 @@ Each row states one coupling among Metaplasmos, the Obelos templates and a consu
 | C3 | the lead-in `**X.**` of the template, the lead-in reader, the LaTeX `lead_in_template` and the Markdown writer | meaning and value: two or three units own the period of a lead-in | medium | the template emits the lead-in, and each writer owns its punctuation through a template key |
 | C4 | the range dash of the template, the reference patterns of Obelos and the rank fields | value: one convention kept in two places with two override routes | medium | one owner for the display of references |
 | C5 | Obelos templates and the Jinja built-ins `upper`, `trim`, `unique` and `indent` | name and algorithm through an interface undeclared by any contract | medium | a contract that lists its guaranteed filters |
-| C6 | the enumeration values of a schema and the printed words of F10 | meaning: an identifier doubles as an English word | medium to high | a table of display terms keyed by value |
+| C6 | the identifiers that a record declares, such as passage types and part kinds, and the printed words of F10 | meaning: an identifier doubles as an English word | medium to high | a table of display terms keyed by value |
 | C7 | the enumeration `role` and the words of F11 and F12 | meaning: the schema forces the selection of a word, but not its wording | low | a selection keyed by role |
 | C8 | a parameter value, the Markdown reader and the template | type: a value reads as Markdown, and no declaration states its kind | medium | a declared kind, literal by default |
 | C9 | `report-document.md.j2` and the macros of `parts.md.j2` | position: each value passes through macro arguments, because the render context reaches the main template only, and a macro imported without context cannot read the variable `parameters` | medium, growing with each string | a value exposed as a global of the environment |
@@ -240,11 +240,10 @@ The verdict is X1+R7, the highest total. The reviewing agent made R7 conditional
   - the layout parameter `reference_form`.
 - **The consumer** owns the language and the overrides of each slot.
 
-The verdict leaves five couplings in place:
+Decision D14 removes C6. The verdict leaves four couplings in place:
 
 - C3 remains until step S6 gives the lead-in of the Markdown writer a template;
 - C5 remains, since no step lists the Jinja built-ins guaranteed by a contract;
-- C6 remains, since no decision assigns the display words of passage types and part kinds;
 - C7 remains, since the field `role` of a change still selects its label;
 - C11 remains, since it is forced.
 
@@ -281,7 +280,7 @@ Three names fail by collision:
 
 ## Decisions
 
-The implementing agent derived a recommended answer to each question from the review. The researcher approved each answer below on 2027-01-01 ("I approve.").
+The implementing agent derived a recommended answer to each question from the review. The researcher approved the answers D1 to D13 on 2027-01-01 ("I approve."). The same day, the researcher chose the recommended answers D14 and D15 among the options of two questions.
 
 | # | Decision | Answer |
 | --- | --- | --- |
@@ -298,13 +297,8 @@ The implementing agent derived a recommended answer to each question from the re
 | D11 | Do the slots need plural or agreement forms? | no |
 | D12 | Does Metaplasmos check the contract of imported templates? | yes |
 | D13 | Does dependency cost weigh in the choice? | no; the record reports it |
-
-### Open questions
-
-No decision answers the two questions below. Step S7 declares the slots of Obelos only after the researcher answers them:
-
-- **Display words of identifiers:** F10 turns the passage types and the part kinds into words. Do these words take wording slots, a table of display terms keyed by value (C6), or the identifier in words, as today?
-- **Final period of a bold label:** entries and change titles print the period inside the bold (F19 and F27), and findings, strengths and questions print it outside (F20, F21 and F30). Which position holds for every label?
+| D14 | Who owns the printed word of an identifier declared by a record, such as a passage type or a part kind? | the specification, through a wording slot whose value is a table keyed by identifier, set per document and language; an identifier absent from the table prints in words |
+| D15 | Where does the final period of a bold label sit? | inside the bold, for every label; a location follows in parentheses, as in the default LaTeX lead-in of Metaplasmos |
 
 ## Migration steps
 
@@ -312,11 +306,11 @@ No decision answers the two questions below. Step S7 declares the slots of Obelo
 | --- | --- | --- | --- | --- |
 | S1 Metaplasmos amends its architecture decision record 0003 with contract @3 and the decisions | the decisions | the decision records of Metaplasmos | a decision | each name passes the neutrality test; the gate rejects a draft that names a producer or ships a domain word |
 | S2 Metaplasmos catches `LookupError` in the rendering of a record | none | the reader of records | a fix under @1 and @2 | when a template formats an unknown field, the run stops with a `RecordError` that names the template, not with a traceback |
-| S3 Metaplasmos reads contract @3, and keeps @1 and @2 | S1 | the reader of records and its tests, with a new fixture from a second domain, a glossary, under @3, beside the fixtures under @1 | `metaplasmos:record-template@3`, with an identifier of the slot interface in the declaration; the wording values; the language key at the root of the specification, shared with the writers; the values of other languages, read from the specification or from a producer file named by `{package, path}` | Before any write, the run stops on `See {refs}.` for a slot that declares `references`, on a value without a required placeholder, and on `{references.__class__}`, `{0}` and `{references!r}`. The run also stops on a misspelled slot, on a declaration without an identifier, and on a `{package, path}` that names no file. A value `*x*` prints its asterisks. When a template @2 reads `wording`, the run fails on its version. A producer file supplies the French values of the glossary fixture. Under the language `fr`, a slot without a French value prints its default with a warning that names the slot, and a run that prints the default without that warning fails the gate. |
+| S3 Metaplasmos reads contract @3, and keeps @1 and @2 | S1 | the reader of records and its tests, with a new fixture from a second domain, a glossary, under @3, beside the fixtures under @1 | `metaplasmos:record-template@3`, with an identifier of the slot interface in the declaration; the wording values; the language key at the root of the specification, shared with the writers; the values of other languages, read from the specification or from a producer file named by `{package, path}`; slots whose value is a table keyed by identifier, by D14 | Before any write, the run stops on `See {refs}.` for a slot that declares `references`, on a value without a required placeholder, and on `{references.__class__}`, `{0}` and `{references!r}`. The run also stops on a misspelled slot, on a declaration without an identifier, and on a `{package, path}` that names no file. A value `*x*` prints its asterisks. When a template @2 reads `wording`, the run fails on its version. A producer file supplies the French values of the glossary fixture. Under the language `fr`, a slot without a French value prints its default with a warning that names the slot, and a run that prints the default without that warning fails the gate. A table slot returns the entry of a listed identifier and no value for an unlisted one, and a table entry that is not a string stops the run. |
 | S4 Metaplasmos adds `join_list`, `collapse_ranges` and their two slots | S3 | the filters of the reader | filters under @3 | a non-integer ordinal raises `RecordError`; a run of two stays uncollapsed under `minimum=3`; `range_separator: "-"` prints `1-4` |
 | S5 Metaplasmos documents the wording and publishes a revision | S3, S4 | the guide of Metaplasmos | a revision | the examples of the guide run as tests |
 | S6 Metaplasmos adds templates for the lead-in and the quotes of the Markdown writer, with the current text as defaults | S3 | the Markdown writer | writer keys | the existing Markdown outputs stay unchanged |
-| S7 Obelos declares @3 and its slots with English defaults, keeps `reference_form`, and raises its pin | S5 and the [open questions](#open-questions) | the two Obelos templates; the test `test_each_template_declares_the_contract`, whose expected contracts move from @2 and @1 to @3; the Metaplasmos pin of Obelos | the slot interface of the Obelos templates, versioned by the identifier of its declaration | The default output stays byte-identical to the output before the step. A French specification changes every word slot, and a misspelled slot is rejected. A value of the slot `evidence` leaves the lead word of the reference list unchanged, and a value of the slot `references_sentence` leaves the evidence unchanged. |
+| S7 Obelos declares @3 and its slots with English defaults, keeps `reference_form`, and raises its pin | S5 | the two Obelos templates; the test `test_each_template_declares_the_contract`, whose expected contracts move from @2 and @1 to @3; the Metaplasmos pin of Obelos | the slot interface of the Obelos templates, versioned by the identifier of its declaration | The default output stays byte-identical to the output before the step. A French specification changes every word slot, and a misspelled slot is rejected. A value of the slot `evidence` leaves the lead word of the reference list unchanged, and a value of the slot `references_sentence` leaves the evidence unchanged. A French table of passage types prints "Théorème 2", and an unlisted identifier prints in words. Every bold label ends with its period inside the bold. |
 | S8 Obelos documents the slots and their defaults in the CLI reference | S7 | the CLI reference of Obelos | documentation | a test compares the documented defaults with the declared ones |
 | S9 Metaplasmos checks the contract of imported templates | S3 | the reader of records | a check of the reader | an imported file that declares another contract is rejected |
 
