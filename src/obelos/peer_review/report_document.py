@@ -38,6 +38,39 @@ class UnresolvedValue(Exception):
     """A value that a resolved document requires and that the records do not give."""
 
 
+def unnamed_passages(document: Record) -> list[str]:
+    """Return the identifier of each passage of a resolved document without a label or a title.
+
+    A template prints such a passage by its identifier in words. An identifier keeps no capitals
+    and no hyphen of a compound word, so the printed words may differ from those of the passage.
+
+    Parameters
+    ----------
+    document : Record
+        A resolved document, as `report_documents` returns it.
+
+    Returns
+    -------
+    list of str
+        The identifiers, each once, in the order of their first appearance.
+    """
+    found: dict[str, None] = {}
+
+    def visit(node: object) -> None:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key in ("passage", "container") and isinstance(value, dict):
+                    if "source_label" not in value and "title" not in value:
+                        found[value["id"]] = None
+                visit(value)
+        elif isinstance(node, list):
+            for item in node:
+                visit(item)
+
+    visit(document)
+    return list(found)
+
+
 class _Reference(NamedTuple):
     """Printed reference of a comment, with the severity and the rank that give it."""
 

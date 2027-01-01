@@ -27,6 +27,7 @@ from .peer_review.report_document import (
     report_documents,
     shipped_patterns,
     stopping_defects,
+    unnamed_passages,
 )
 from .record_files import read_records, with_shipped
 from .report import defect_line, report
@@ -106,6 +107,12 @@ def cli_report_documents(
         raise typer.Exit(1) from error
     for defect in examination.defects:
         typer.echo(f"Warning: {defect_line(defect, found.places)}")
+    for document in documents:
+        for passage in unnamed_passages(document):
+            typer.echo(
+                f"Warning: the passage {passage} of the document {document["document"]} has neither"
+                " a source label nor a title, so it prints its identifier in words; give it a title."
+            )
     output.mkdir(parents=True, exist_ok=True)
     for document in documents:
         path = output / f"{document["document"]}.yml"

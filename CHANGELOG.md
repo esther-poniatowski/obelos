@@ -23,7 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Shipped criteria sets, the checks of a claim by the type of its supports and the eLife scales of strength of support and significance of findings, which `obelos check` reads beside the records given.
 - Record registry of the shipped sets, so that a record of another repository cites them under `repository: obelos`.
 - Role of the reviewer in an assignment; sections that present the strengths of the work or the questions to the authors; the criterion status `partly-met`; the vocabulary of peer review, which ties each name of the peer-review records to its source.
-- Command `obelos report-documents`, which writes the resolved record of each document of a round, and default templates that convert that record through Metaplasmos. The template parameter `reference_form` prints the references of an overview entry between parentheses, as in `(M1, M2)`, or as the sentence `See M1, M2.` Each label prints its title in bold, with the final period inside the bold, and its location follows in parentheses, as in `**M1. Title.** (Section 3)`.
+- Command `obelos report-documents`, which writes the resolved record of each document of a round, and default templates that convert that record through Metaplasmos. The template parameter `reference_form` prints the references of an overview entry between parentheses, as in `(M1, M2)`, or as the sentence `See M1, M2.` Each label prints its title in bold, with the final period inside the bold, and its location follows in parentheses, as in `**M1. Title.** (Section 3)`. The command warns of each cited passage without a source label or a title, which a template prints by its identifier in words.
 
 ### Changed
 

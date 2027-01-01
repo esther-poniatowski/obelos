@@ -56,7 +56,7 @@ The line numbers refer to `src/obelos/data/report-document/templates/parts.md.j2
 
 The evidence sentence of F17 and F18 needs either two slots or an optional placeholder, since the record may omit the location of a cited work. The final period sits inside the bold in F19 and F27, and outside it in F20, F21 and F30. [Decision](#decisions) D15 settles this difference: every bold label ends with its period inside the bold.
 
-The filter `capitalize` of F10 lowered every letter after the first. Commit 3aee6da has since replaced it, so that an identifier such as `SVD-step` keeps its capitals and prints as "SVD step".
+The filter `capitalize` of F10 lowered every letter after the first. Commit 3aee6da has since replaced it by a capital on the first letter alone. The pattern of an identifier admits only lowercase letters, digits and hyphens. The two filters therefore print every valid identifier alike: the identifier `svd-step` prints as "Svd step". No rule of a template restores the capitals: the title of a passage and the table slot of D14 hold the exact words.
 
 Other text visible to a reader already has an owner outside the template:
 
@@ -307,4 +307,4 @@ Each step that carries out the decisions has one owner. The [implications of the
 ## Defects found during the review
 
 - **Uncaught lookup errors in Metaplasmos:** when Metaplasmos renders a record, it catches `TemplateError`, `TypeError` and `ValueError`, but not `KeyError` or `LookupError`. Therefore, when a template formats an unknown field, the run ends in a traceback. Step W1 of the Metaplasmos decision 0003 corrected it in commit 53fe16f.
-- **Lowered capitals in Obelos:** the filter `capitalize` printed the identifier `SVD-step` as "Svd step". Commit 3aee6da corrected it.
+- **Lowered capitals in Obelos:** the identifier `svd-step` of a passage without a title prints as "Svd step". Commit 3aee6da replaced the filter `capitalize`, but its test used `SVD-step`, which the pattern of an identifier rejects, so the commit changed no valid output. The command `report-documents` now warns of each passage that prints its identifier in words.

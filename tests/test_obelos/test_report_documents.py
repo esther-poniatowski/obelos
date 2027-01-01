@@ -13,6 +13,7 @@ from obelos.peer_review.report_document import (
     dump,
     report_documents,
     shipped_patterns,
+    unnamed_passages,
 )
 from obelos.record_graph import RecordGraph
 from obelos.records import Defect, Record
@@ -294,6 +295,22 @@ def test_critical_finding_carries_the_reason_against_any_change(
     assert abstract["no_change_reason"] == "No revision restores it."
 
 
+def _untitle(situation: dict[str, Record], name: str) -> None:
+    for record in situation.values():
+        for passage in record.get("passages", []):
+            if passage["id"] == name:
+                passage.pop("title", None)
+                passage.pop("source_label", None)
+
+
+def test_passage_without_label_or_title_is_listed(situation: dict[str, Record]) -> None:
+    before = unnamed_passages(_documents(situation)[0])
+    assert "introduction" not in before
+    _untitle(situation, "introduction")
+    after = unnamed_passages(_documents(situation)[0])
+    assert sorted(after) == sorted([*before, "introduction"])
+
+
 def test_undeclared_passage_is_reported(situation: dict[str, Record]) -> None:
     situation["appraisal.pooling.revised"]["findings"][1]["target"] = {"passage": "missing"}
     with pytest.raises(UnresolvedValue, match="declares no passage missing"):
@@ -328,6 +345,15 @@ def test_command_writes_one_file_per_document(situation: dict[str, Record], tmp_
     assert code == 0, output
     written = yaml.safe_load((folder / "assessment.yml").read_text(encoding="utf-8"))
     assert not errors("report-document", written)
+
+
+def test_command_warns_of_a_passage_without_label_or_title(
+    situation: dict[str, Record], tmp_path: Path
+) -> None:
+    _untitle(situation, "introduction")
+    code, output, _ = _run(situation, tmp_path)
+    assert code == 0, output
+    assert "Warning: the passage introduction of the document assessment" in output
 
 
 def test_command_writes_and_warns_on_other_defects(

@@ -4,8 +4,8 @@
 Each text field of the record holds Markdown and is written as it is. The identifiers, the types and
 the labels copied from the source pass through escape_markdown, so they read as literal text. -#}
 
-{#- An identifier prints in words: each hyphen becomes a space, the first letter a capital, and
-every other letter keeps its case, so that SVD-step prints as SVD step. -#}
+{#- An identifier prints in words: each hyphen becomes a space and the first letter a capital, so
+that main-theorem prints as Main theorem. -#}
 {%- macro kind(name) -%}
 {%- set words = name | replace("-", " ") -%}
 {{ (words[:1] | upper ~ words[1:]) | escape_markdown }}
@@ -13,7 +13,8 @@ every other letter keeps its case, so that SVD-step prints as SVD step. -#}
 
 {#- A passage prints its type and the label of the source, such as Equation 4. Without a label of
 the source, it prints the title of the evaluator, such as Choice of the step-size rule, and
-without a title, its identifier in words. -#}
+without a title, its identifier in words. The command report-documents warns of each passage that
+prints its identifier, whose words lack the capitals and the hyphens of compounds. -#}
 {%- macro passage(p) -%}
 {%- if "source_label" in p -%}
 {{ kind(p.type) }} {{ p.source_label | escape_markdown }}

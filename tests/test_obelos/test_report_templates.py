@@ -339,19 +339,25 @@ def test_group_without_change_labels_continues_the_finding(tmp_path: Path) -> No
 
 def test_passage_without_source_label_prints_the_evaluator_label(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
-    del _first_finding(document, "major-issues")["target"]["passage"]["source_label"]
-    assert "(Saturation theorem in Section 3) The" in _convert(document, tmp_path)
+    passage = _first_finding(document, "major-issues")["target"]["passage"]
+    del passage["source_label"]
+    passage["title"] = "Bound on the SVD step"
+    assert "(Bound on the SVD step in Section 3) The" in _convert(document, tmp_path)
 
 
-def test_identifier_in_words_keeps_its_capitals(tmp_path: Path) -> None:
+def test_type_prints_in_words(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    _first_finding(document, "major-issues")["target"]["passage"]["type"] = "main-theorem"
+    assert "(Main theorem 2 in Section 3) The" in _convert(document, tmp_path)
+
+
+def test_passage_without_label_or_title_prints_its_identifier_in_words(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     passage = _first_finding(document, "major-issues")["target"]["passage"]
     del passage["source_label"]
     passage.pop("title", None)
-    passage["id"] = "SVD-step"
-    assert "(SVD step in Section 3) The" in _convert(document, tmp_path)
-    passage["id"] = "saturation-theorem"
-    assert "(Saturation theorem in Section 3) The" in _convert(document, tmp_path)
+    passage["id"] = "svd-step"
+    assert "(Svd step in Section 3) The" in _convert(document, tmp_path)
 
 
 def test_passage_title_keeps_its_hyphens_and_capitals(tmp_path: Path) -> None:
