@@ -89,7 +89,7 @@ data:
     description: Public recordings of the mouse cortex during the decision task.
     uses: [visual-decision-task]
     citation: International Brain Laboratory, Brain-wide Map
-    system: {kind: Mice, number: unstated, preparation: 'Awake, head-fixed'}
+    system: {kind: Mice, number: unstated}
     sample:
       - {part: 43 cortical regions, units: neurons, number: 'about 14,000 after selection'}
     sessions: About 150 sessions. Neurons of separate sessions are not recorded simultaneously, and the number of trials differs between sessions.
@@ -353,7 +353,7 @@ methods:
     output: A region is categorical if its score is significantly above the null distribution.
     baselines: The Gaussian null model, without clusters by construction.
     specifications:
-      - {name: Samples of the null model, value: '5100'}
+      - {name: Samples of the null model, value: '100'}
       - {name: Significance, value: '0.05, with a Bonferroni correction'}
     justification: The silhouette score alone depends on the shape of the distribution, even without clusters.
     passage: clustering-pipeline
@@ -362,7 +362,7 @@ methods:
     purpose: Show that the silhouette score alone does not establish the presence of clusters.
     uses: [silhouette-score]
     specifications:
-      - {name: 'First standard deviation $\sigma_1$', explored: unstated}
+      - {name: 'First standard deviation $\sigma_1$', explored: '$\sigma_1^2$ from 0 to 100, with the examples $\sigma_1^2 = 1$ and $\sigma_1^2 = 100$'}
       - {name: 'Second standard deviation $\sigma_2$', value: '1'}
       - {name: Samples per data set, value: '100'}
       - {name: 'Data sets per value of $\sigma_1$', value: '10'}

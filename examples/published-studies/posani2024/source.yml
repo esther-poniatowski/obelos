@@ -3,7 +3,7 @@ id: source.posani2024
 title: "Rarely categorical, always high-dimensional: how the neural code changes along the cortical hierarchy"
 authors: [Lorenzo Posani, Shuqi Wang, Samuel Muscinelli, Liam Paninski, Stefano Fusi]
 citation_key: posani2024
-version: {label: preprint}
+version: {label: v1, date: 2024-11-17, location: 'https://www.biorxiv.org/content/10.1101/2024.11.15.623878v1'}
 passages:
   - {id: conditions-and-representation-spaces, type: figure, source_label: 1a}
   - {id: coding-architecture-space, type: figure, source_label: 1b}

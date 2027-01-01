@@ -1,6 +1,6 @@
 _schema: obelos:source@1
 id: source.chizat-bach2020
-title: Implicit Bias of Gradient Descent for Wide Two-Layer Neural Networks Trained with Logistic Loss
+title: Implicit Bias of Gradient Descent for Wide Two-Layer Neural Networks Trained with the Logistic Loss
 authors: [Lénaïc Chizat, Francis Bach]
 citation_key: chizat2020
-version: {label: published}
+version: {label: published, location: 'https://proceedings.mlr.press/v125/chizat20a.html'}

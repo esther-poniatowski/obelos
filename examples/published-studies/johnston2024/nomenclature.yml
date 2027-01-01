@@ -68,9 +68,6 @@ symbols:
   - id: order-of-a-representation
     definition: Order of the interactions between latent variables.
     forms: [{symbol: O}]
-  - id: number-of-interaction-terms
-    definition: Number of all the interaction terms of order $O$.
-    forms: [{symbol: K}]
   - id: latent-vector
     definition: Vector of the latent variables of one stimulus.
     forms: [{symbol: x}]

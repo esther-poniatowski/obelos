@@ -9,7 +9,7 @@ These records describe the approach and the vocabulary of three published studie
 | Posani et al. (2024) | Analysis of neural recordings across the mouse cortex | [source](posani2024/source.yml), [approach](posani2024/approach.yml), [nomenclature](posani2024/nomenclature.yml) |
 
 > [!WARNING]
-> The records were transcribed from reading notes, and not compared with the articles. Therefore, the word `unstated` means that the notes give no value.
+> The records were transcribed from reading notes, and compared on 2027-01-01 with the versions that each source record names: the COLT 2020 article of Chizat and Bach, version 2 of the preprint of Johnston and Fusi, and version 1 of the preprint of Posani et al. Later versions of both preprints exist, and the records do not describe them. The word `unstated` means that the named version gives no value.
 
 ## Where to find each case
 

@@ -1,20 +1,21 @@
 _schema: obelos:source@1
 id: source.johnston2024
 title: Modular representations emerge in neural networks trained to perform context-dependent tasks
-authors: [Jeffrey Johnston, Stefano Fusi]
+authors: [W. Jeffrey Johnston, Stefano Fusi]
 citation_key: johnston2024modular
-version: {label: preprint}
+version: {label: v2, date: 2024-10-11, location: 'https://www.biorxiv.org/content/10.1101/2024.09.30.615925v2'}
 passages:
   - {id: contextual-model-and-task, type: figure, source_label: 1f}
   - {id: range-of-input-geometries, type: figure, source_label: 2a}
   - {id: sorting-schematic, type: figure, source_label: 2c}
-  - {id: clustering-schematic, type: figure, source_label: 2d}
+  - {id: clustering-schematic, type: figure, source_label: 2e}
   - {id: fraction-of-contextual-units, type: figure, source_label: 3e}
   - {id: specialization-of-three-geometries, type: figure, source_label: 3g}
   - {id: representational-regimes, type: figure, source_label: 3i}
   - {id: surviving-decompositions, type: figure, source_label: 4c}
   - {id: dimensionality-of-the-required-output, type: figure, source_label: 4e}
   - {id: isolated-input-components, type: figure, source_label: 5b}
+  - {id: difference-between-components, type: figure, source_label: 5c}
   - {id: generalization-schematic, type: figure, source_label: 6b}
   - {id: shattering-schematic, type: figure, source_label: 6e}
   - {id: zero-shot-schematic, type: figure, source_label: 7a}

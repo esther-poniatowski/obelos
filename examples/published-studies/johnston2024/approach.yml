@@ -41,17 +41,21 @@ protocols:
   - id: latent-variables
     description: Sampling of the variables that describe each stimulus. All variables are binary, with the values $-1$ and $1$.
     variables:
-      - {name: Decision variables, levels: '3 by default, also varied'}
-      - {name: Irrelevant variables, levels: '4 by default, also varied'}
-      - {name: Context variables, levels: '2'}
+      - {name: Decision variables}
+      - {name: Irrelevant variables}
+      - {name: Context variables}
     inputs: Decision and irrelevant variables are independent, with a probability of 0.5 for each value. The context variables are one-hot, and each context has the same probability.
+    specifications:
+      - {name: Number of decision variables $D$, value: '3', explored: 'from 2 to 5'}
+      - {name: Number of irrelevant variables $I$, value: '4', explored: '0, 2, 4'}
+      - {name: Number of context variables $C$, value: '2'}
   - id: contextual-classification
     description: Set of binary classifications of shared stimuli, with one random linear boundary per task and per context.
     uses: [latent-variables]
     inputs: The same stimuli appear in every context.
     variables:
       - {name: Context, levels: two}
-      - {name: Tasks per context, levels: from 1 to 10}
+      - {name: Tasks per context, levels: from 1 to 20}
     response: |-
       One sign per task:
       $$t(x) = \begin{cases} \operatorname{sign}(T_1 x) & C_1 = 1 \\ \operatorname{sign}(T_2 x) & C_2 = 1 \end{cases}$$
@@ -108,7 +112,7 @@ fitting:
     uses: [network-training, input-geometry]
     specifications:
       - {name: Input component, explored: 'disentangled, unstructured'}
-      - {name: Irrelevant variables, explored: from 0 to 4}
+      - {name: Irrelevant variables, explored: '0, 2, 4'}
     passage: isolated-input-components
   - id: training-on-the-additional-task
     description: Training of a trained network on one more task.
@@ -232,7 +236,7 @@ methods:
     purpose: Locate the input geometry where the unstructured component provides faster learning.
     uses: [training-on-one-input-component, contextual-fraction]
     output: The sign of the difference gives the faster component. The zero marks the critical level of non-linear mixing.
-    passage: isolated-input-components
+    passage: difference-between-components
   - id: participation-ratio
     description: Dimensionality of a representation, from its covariance matrix $Z$ across all stimuli.
     citation: Litwin-Kumar et al. (2017)

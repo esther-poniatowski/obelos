@@ -36,7 +36,8 @@ tags: [tasks]
 
 - [x] Write the schemas of the approach and of the nomenclature, as the [decision on both records](docs/adr/0005-approach-and-nomenclature.md) describes them, and test them on three [published studies](examples/published-studies/README.md). 🆔 approach-schemas ⛔ evaluation-schemas
 - [ ] Link a method of the approach to its derivation in Logismos. 🆔 derivation-link ⛔ approach-schemas
-- [ ] Compare the records of the published studies with the articles. 🆔 published-study-check ⛔ approach-schemas
+- [x] Compare the records of the published studies with the articles. 🆔 published-study-check ⛔ approach-schemas
+- [ ] Update the records of the published studies to the latest versions of the preprints: version 3 of Johnston and Fusi, and version 5 of Posani et al. 🆔 published-study-update ⛔ published-study-check
 
 ## Argument of the authors
 

@@ -3,7 +3,7 @@ id: approach.chizat-bach2020
 source: {id: source.chizat-bach2020}
 models:
   - id: two-layer-network
-    description: Network with a single hidden layer, whose output averages the contributions of the hidden units. The activation is homogeneous of degree 2.
+    description: Network with a single hidden layer, whose output averages the contributions of the hidden units. The feature function $\phi$ is positively homogeneous of degree 2 in the parameters $w$, and balanced.
     variables:
       - {name: Input vector $x$, role: input}
       - {name: 'Predictor $h_m(w, x)$', role: output}
@@ -11,10 +11,10 @@ models:
       $$h_m(w, x) = \frac{1}{m} \sum_{j=1}^m \phi(w_j, x)$$
 
       For a ReLU network, with $w = (a, b) \in \mathbb{R}^{d+2}$:
-      $$\phi(w, x) = b (a^\top x)_+$$
+      $$\phi(w, x) = b (a^\top (x, 1))_+$$
 
       For an S-ReLU network, with $w = (a, \epsilon) \in \mathbb{R}^{d+1} \times \{-1, 1\}$:
-      $$\phi(w, x) = \epsilon (a^\top x)_+^2$$
+      $$\phi(w, x) = \epsilon (a^\top (x, 1))_+^2$$
     specifications:
       - {name: Activation, explored: 'ReLU, S-ReLU'}
     assumptions:
@@ -36,8 +36,8 @@ protocols:
     purpose: Compare the generalization of the training regimes.
     uses: [binary-classification]
     specifications:
-      - {name: Dimension of the inputs, value: unstated}
-      - {name: Number of training points, value: unstated}
+      - {name: Dimension of the inputs, value: '2 (figures 1 and 3), 15 (figures 2b and 2d)', explored: 'from 5 to 25 (figure 2c)'}
+      - {name: Number of training points, value: '256 (figures 2c and 2d)', explored: 'from 100 to 500 (figure 2b)'}
 fitting:
   - id: training-of-both-layers
     description: Training of all the parameters of the network.

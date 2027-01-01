@@ -7,7 +7,10 @@ terms:
     forms: [{term: implicit bias}]
   - id: function-norm-of-both-layers
     definition: Norm on the full hypothesis space, which measures the complexity of a function represented as a sum of activated neurons.
-    forms: [{term: variation norm}, {term: path-norm}]
+    forms: [{term: variation norm}]
+  - id: path-norm
+    definition: Total variation norm on the space $\tilde{F}_1$, related to the variation norm by $\|f\|_{F_1} = 2 \|f\|_{\tilde{F}_1}$.
+    forms: [{term: path-norm}]
 symbols:
   - id: number-of-hidden-units
     definition: Number of hidden units.
@@ -19,7 +22,7 @@ symbols:
     definition: Contribution of one hidden unit to the output.
     forms: [{symbol: '\phi'}]
   - id: parameter-measure
-    definition: Signed measure on the space of the parameters, at infinite width.
+    definition: Probability measure on the space of the parameters, at infinite width.
     forms: [{symbol: '\mu'}]
   - id: smooth-margin
     definition: Objective maximized by the training.

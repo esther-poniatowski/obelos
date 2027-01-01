@@ -26,13 +26,13 @@ terms:
       - {term: activity space}
   - id: categorical-representation
     definition: Population whose neurons form several clusters of selectivity, with a silhouette score significantly above that of a random population.
-    forms: [{term: categorical representation}, {term: clustered area}]
+    forms: [{term: categorical representation}]
   - id: non-categorical-representation
     definition: Population whose silhouette score is comparable to that of a random population.
     forms: [{term: non-categorical representation}, {term: random mixed selectivity}]
   - id: embedding-dimensionality
-    definition: Number of independent dimensions necessary to embed the points of the experimental conditions linearly in the activity space. The trajectory within one condition is not considered.
-    forms: [{term: embedding dimensionality}, {term: PCA dimensionality}]
+    definition: Number of independent dimensions necessary to embed the points of the experimental conditions linearly in the activity space. The trajectory within one condition is not considered. The PCA dimensionality is one measure of it.
+    forms: [{term: embedding dimensionality}]
   - id: independent-conditions
     definition: Conditions that a linear decoder distinguishes from each other.
     forms: [{term: independent conditions, passage: independent-conditions-schematic}]
