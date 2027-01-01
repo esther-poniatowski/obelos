@@ -4,8 +4,11 @@
 Each text field of the record holds Markdown and is written as it is. The identifiers, the types and
 the labels copied from the source pass through escape_markdown, so they read as literal text. -#}
 
+{#- An identifier prints in words: each hyphen becomes a space, the first letter a capital, and
+every other letter keeps its case, so that SVD-step prints as SVD step. -#}
 {%- macro kind(name) -%}
-{{ name | replace("-", " ") | capitalize | escape_markdown }}
+{%- set words = name | replace("-", " ") -%}
+{{ (words[:1] | upper ~ words[1:]) | escape_markdown }}
 {%- endmacro -%}
 
 {#- A passage prints its type and the label of the source, such as Equation 4. Without a label of

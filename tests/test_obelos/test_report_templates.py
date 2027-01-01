@@ -342,6 +342,17 @@ def test_passage_without_source_label_prints_the_evaluator_label(tmp_path: Path)
     assert "(Saturation theorem in Section 3)." in _convert(document, tmp_path)
 
 
+def test_identifier_in_words_keeps_its_capitals(tmp_path: Path) -> None:
+    document = deepcopy(DOCUMENT)
+    passage = _first_finding(document, "major-issues")["target"]["passage"]
+    del passage["source_label"]
+    passage.pop("title", None)
+    passage["id"] = "SVD-step"
+    assert "(SVD step in Section 3)." in _convert(document, tmp_path)
+    passage["id"] = "saturation-theorem"
+    assert "(Saturation theorem in Section 3)." in _convert(document, tmp_path)
+
+
 def test_passage_title_keeps_its_hyphens_and_capitals(tmp_path: Path) -> None:
     document = deepcopy(DOCUMENT)
     passage = _first_finding(document, "major-issues")["target"]["passage"]
