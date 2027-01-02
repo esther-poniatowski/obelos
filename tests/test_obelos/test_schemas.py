@@ -1,7 +1,7 @@
 """Tests of the record schemas: the example of the record model, and one planted defect per rule."""
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from copy import deepcopy
 from urllib.parse import urljoin
 from typing import Any
@@ -26,27 +26,27 @@ def documented_records() -> dict[str, Record]:
     source, criteria_set, mandate, appraisal = (yaml.safe_load(block) for block in blocks)
     return {
         "source": {
-            "_schema": "obelos:source@2",
+            "_schema": "obelos:source@3",
             "id": "source.invented-work.submitted",
             "title": "An invented work",
             "version": {"label": "submitted manuscript", "date": "2026-12-19"},
             **source,
         },
         "criteria-set": {
-            "_schema": "obelos:criteria-set@1",
+            "_schema": "obelos:criteria-set@2",
             "id": "criteria.theoretical-work",
             "title": "Criteria for theoretical works",
             **criteria_set,
         },
         "mandate": {
-            "_schema": "obelos:mandate@1",
+            "_schema": "obelos:mandate@2",
             "id": "mandate.invented-decision",
             "decision": "Whether to use the result in a project.",
             "scope": "The derivation and the simulations.",
             **mandate,
         },
         "appraisal": {
-            "_schema": "obelos:appraisal@4",
+            "_schema": "obelos:appraisal@5",
             "id": "appraisal.invented-work",
             "source": {"id": "source.invented-work.submitted"},
             "mandate": {"id": "mandate.invented-decision"},
@@ -58,7 +58,7 @@ def documented_records() -> dict[str, Record]:
 
 RECORDS = documented_records()
 PART: Record = {
-    "_schema": "obelos:appraisal@4",
+    "_schema": "obelos:appraisal@5",
     "id": "appraisal.invented-work.supplement",
     "part_of": {"id": "appraisal.invented-work"},
     "findings": RECORDS["appraisal"]["findings"],
@@ -476,18 +476,6 @@ def _latest_majors() -> dict[str, str]:
     return latest
 
 
-# Latest majors published before Obelos entries named their type without a major (ADR 0009).
-PINNED_BEFORE_THE_RULE = {
-    "obelos:approach@3",
-    "obelos:assignment@1",
-    "obelos:mandate@1",
-    "obelos:nomenclature@2",
-    "obelos:source@2",
-    "obelos:synopsis@2",
-    "obelos:venue@1",
-}
-
-
 def _admitted_lists(schema: Record) -> list[list[str]]:
     """Return every list of admitted contracts that a schema reaches, through its references."""
     by_id = {document["$id"]: document for document in DOCUMENTS.values()}
@@ -528,8 +516,67 @@ def test_the_latest_major_admits_the_latest_major_of_each_cited_type(citing: str
             assert schemas.admits(tuple(admitted), latest[family]), (citing, admitted)
 
 
-@pytest.mark.parametrize("citing", sorted(set(_latest_majors().values()) - PINNED_BEFORE_THE_RULE))
+@pytest.mark.parametrize("citing", sorted(_latest_majors().values()))
 def test_the_latest_major_names_each_type_of_obelos_without_a_major(citing: str) -> None:
     """A major published after ADR 0009 names each cited type of Obelos without a major."""
     for admitted in _admitted_lists(schemas.contracts()[citing]):
         assert not [entry for entry in admitted if entry.startswith("obelos:") and "@" in entry]
+
+
+#: Proper nouns that keep their capital at the start of a title or a description.
+PROPER_NOUNS = {"Obelos", "Logismos", "Metaplasmos", "Anagraphe", "Ekphrasis", "Markdown", "LaTeX"}
+#: Keywords whose strings are data of a record, not the wording of the schema.
+DATA_KEYWORDS = {"examples", "default", "const", "enum"}
+
+
+def _latest_documents() -> list[str]:
+    """Return the name of the latest major of each schema file, the shared definitions included."""
+    latest: dict[str, tuple[int, str]] = {}
+    for name in DOCUMENTS:
+        family, _, major = name.partition(".v")
+        rank = int(major or 1)
+        if family not in latest or rank > latest[family][0]:
+            latest[family] = (rank, name)
+    return sorted(name for _, name in latest.values())
+
+
+def _annotations(node: Any, path: str = "") -> Iterator[tuple[str, str]]:
+    """Yield the place and the text of each title and description, outside the data keywords."""
+    if isinstance(node, list):
+        for index, item in enumerate(node):
+            yield from _annotations(item, f"{path}/{index}")
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            if key in DATA_KEYWORDS:
+                continue
+            if key in ("title", "description") and isinstance(value, str):
+                yield f"{path}/{key}", value
+            else:
+                yield from _annotations(value, f"{path}/{key}")
+
+
+def _wording_defects(text: str) -> list[str]:
+    """Return the defects of a label or a gloss: capital initial, final period, two sentences."""
+    defects = []
+    for part in text.split("; "):
+        word = part.split(" ", 1)[0]
+        if word[:1].isupper() and not (
+            word in PROPER_NOUNS or (len(word) > 1 and word.isupper()) or word.startswith("`")
+        ):
+            defects.append("capital")
+    if text.endswith("."):
+        defects.append("period")
+    if re.search(r"[a-z)]\. [A-Z]", text):
+        defects.append("two sentences")
+    return defects
+
+
+@pytest.mark.parametrize("name", _latest_documents())
+def test_the_latest_major_writes_titles_as_labels_and_descriptions_as_glosses(name: str) -> None:
+    """Each title and description opens in lowercase, ends without a period, holds one sentence."""
+    found = [
+        (place, text, defects)
+        for place, text in _annotations(DOCUMENTS[name])
+        if (defects := _wording_defects(text))
+    ]
+    assert not found, found[:5]

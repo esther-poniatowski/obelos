@@ -78,7 +78,7 @@ def cli_report_documents(
     """Write the resolved record of each document that an answer of a round uploads.
 
     Each record holds the findings that the sections select, with their severity and their printed
-    reference, under the contract obelos:report-document@2. A template typesets the document from
+    reference, under the contract obelos:report-document@3. A template typesets the document from
     the record alone. The command writes the records despite a violated rule, lists the violations
     in each record and displays them. A point both shown and omitted, or a point hidden from the
     authors, stops the command before any file is written. Exit with status 1 when the command

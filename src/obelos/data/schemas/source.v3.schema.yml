@@ -1,0 +1,102 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/source.v3.schema.yml
+title: source
+description: identifies one version of an evaluated work; each version is a separate record
+type: object
+x-identifier: id
+additionalProperties: false
+required: [_schema, id, title, version]
+properties:
+  _schema:
+    const: obelos:source@3
+  id:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+    title: identifier
+    description: the identifier of the record, unique within its repository
+    x-kind: label
+    examples: [source.sparse-coding-capacity.submitted]
+  title: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line', title: title, description: the title of the work}
+  authors:
+    title: authors
+    description: the authors of the work; absent when their names are hidden
+    type: array
+    minItems: 1
+    items: {type: string, pattern: \S}
+  citation_key:
+    title: citation key
+    description: the key of the work in the bibliography, when the bibliography holds it
+    type: string
+    minLength: 1
+    x-kind: label
+  version:
+    title: version
+    description: the exact version evaluated
+    type: object
+    additionalProperties: false
+    required: [label]
+    properties:
+      label:
+        title: label
+        description: the name of the version
+        type: string
+        pattern: \S
+        examples: [submitted manuscript, first revision, v2, published]
+      date:
+        title: date
+        description: the date of the version
+        type: string
+        format: date
+      location:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+        title: location
+        description: the persistent link or the file that holds this version
+  previous:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: previous version
+    description: the source that records the preceding version of the work
+    x-target-contract: ['obelos:source']
+  passages:
+    title: passages
+    description: the elements of the source cited by the records that evaluate it, each declared once
+    type: array
+    x-rules:
+    - {check: unique-by, key: id}
+    items:
+      title: passage
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, type]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: identifier
+          description: a descriptive name of the element, which states its content
+          examples: [choice-of-learning-rate]
+        title:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+          title: title
+          description: the content of the element in words, which a report prints when the source gives the element no label; the identifier stays fixed when the title changes
+          examples: [Choice of the learning rate]
+        type:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: type
+          description: the kind of element
+          examples: [section, paragraph, equation, figure, table, theorem]
+        source_label:
+          title: source label
+          description: the label that the source gives to the element, copied exactly
+          type: string
+          pattern: \S
+          examples: ['12', '3.2', S4]
+        container:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: container
+          description: the passage that encloses the element, when the source label does not locate it
+          x-units: [passages]
+        quotation:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: quotation
+          description: the exact words of the source

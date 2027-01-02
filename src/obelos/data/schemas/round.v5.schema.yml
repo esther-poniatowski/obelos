@@ -1,0 +1,548 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/round.v5.schema.yml
+title: round
+description: records one round of a review, from the materials and the requests of the venue to the changes requested and the answers sent
+type: object
+x-identifier: id
+additionalProperties: false
+required: [_schema, id, assignment, appraisal]
+properties:
+  _schema:
+    const: obelos:round@5
+  id:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+    title: identifier
+    description: the identifier of the record, unique within its repository
+    x-kind: label
+    examples: [round.sparse-coding-capacity.first]
+  assignment:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: assignment
+    description: the submission under review
+    x-target-contract: ['obelos:assignment']
+  appraisal:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: appraisal
+    description: the main file of the evaluation made for this round
+    x-target-contract: ['obelos:appraisal']
+  deadline:
+    title: deadline
+    description: the date on which the venue expects the report
+    type: string
+    format: date
+  materials:
+    title: materials
+    description: the documents supplied by the venue beside the work, such as the reply of the authors
+    type: array
+    minItems: 1
+    items:
+      title: document
+      type: object
+      additionalProperties: false
+      required: [type, location]
+      properties:
+        type:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: type
+          description: 'the kind of document, in the terms of the peer-review metadata of Crossref and JATS4R where they apply: author-comment for a reply of the authors, editor-report for a decision letter, reviewer-report for an earlier report'
+        location:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+          title: location
+          description: the link or the file that holds the document
+  correspondence:
+    title: correspondence
+    description: the messages exchanged with the venue outside the report form, such as the acceptance of the invitation or a request for a later deadline
+    type: array
+    minItems: 1
+    items:
+      title: message
+      type: object
+      additionalProperties: false
+      required: [location]
+      properties:
+        location:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+          title: location
+          description: the link or the file that holds the message or its thread
+        subject:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+          title: subject
+          description: the matter that the message settles, in one line
+  requests:
+    title: requests
+    description: the points that the venue asks this reviewer to examine
+    type: array
+    minItems: 1
+    x-rules:
+    - {check: unique-by, key: id}
+    items:
+      title: request
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, request]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: identifier
+          description: a descriptive name of the request
+        request:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: request
+          description: the text of the request
+  changes:
+    title: changes
+    description: the changes asked of the authors; several changes that cite one finding are all necessary, and alternatives belong to one change
+    type: array
+    minItems: 1
+    x-rules:
+    - {check: unique-by, key: id}
+    items:
+      title: change
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id]
+      allOf:
+      - oneOf:
+        - required: [change]
+        - required: [repeats]
+      oneOf:
+      - title: required change
+        required: [findings, role]
+        properties: {target: false, benefit: false}
+      - title: optional addition
+        required: [target, benefit]
+        properties: {findings: false, role: false}
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: identifier
+          description: a descriptive name of the change
+        title:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+          title: title
+          description: the subject of the change in words, which a report prints in bold before the change
+        change:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: change
+          description: the change asked of the authors
+        repeats:
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+          required: [id, unit]
+          title: repeats
+          description: the change of an earlier round that this change asks again, whose text a report prints; the record is the earlier round, and the unit is its change
+          x-target-contract: ['obelos:round']
+        findings:
+          title: findings
+          description: the findings that the change removes
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: {$ref: '#/$defs/unit_of_an_appraisal'}
+        role:
+          title: role
+          description: the weight of the change in the advice of the evaluator; the role fixes the severity of the findings cited
+          oneOf:
+          - {const: blocking, description: change on which the favorable advice of the evaluator depends; the defect is then major}
+          - {const: non-blocking, description: change requested without bearing on the advice; the defect is then minor}
+        target: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/appraisal.v5.schema.yml#/$defs/target'}
+        benefit:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: benefit
+          description: the improvement that an optional addition would bring
+        references:
+          title: references
+          description: the works that the change asks the authors to cite or to discuss; an optional addition with references suggests literature
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+            title: reference
+            description: the full citation of the work, or its citation key
+  critical_flaws:
+    title: critical flaws
+    description: the findings whose defect no revision within the approach of the work corrects; these defects are critical
+    type: array
+    minItems: 1
+    items:
+      title: critical flaw
+      type: object
+      additionalProperties: false
+      required: [finding, argument]
+      properties:
+        finding: {$ref: '#/$defs/unit_of_an_appraisal', title: finding}
+        argument:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: argument
+          description: the reason for which no change within the approach removes the defect
+  omitted:
+    title: omitted points
+    description: the open findings, questions and concerns that the report does not mention
+    type: array
+    minItems: 1
+    items:
+      title: omitted point
+      type: object
+      additionalProperties: false
+      required: [point, reason]
+      properties:
+        point: {$ref: '#/$defs/unit_of_an_appraisal', title: point}
+        reason:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: reason
+          description: the reason for the omission
+  documents:
+    title: documents
+    description: the documents of the report that answers upload as files, each with its sections in the order of the document
+    type: array
+    minItems: 1
+    x-rules:
+    - {check: unique-by, key: id}
+    items:
+      title: document
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, title, sections]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: identifier
+          description: a descriptive name of the document
+        title:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+          title: title
+          description: the title printed on the document
+        reference_patterns:
+          title: reference patterns
+          description: the pattern of the printed reference of each comment, by severity, in which {n} stands for the rank of the comment among the comments of that severity in the document; a severity absent here keeps the pattern that Obelos ships in data/report-document/reference-patterns.yml
+          type: object
+          additionalProperties: false
+          minProperties: 1
+          properties:
+            critical: {$ref: '#/$defs/reference_pattern'}
+            major: {$ref: '#/$defs/reference_pattern'}
+            minor: {$ref: '#/$defs/reference_pattern'}
+            none: {$ref: '#/$defs/reference_pattern'}
+        sections:
+          title: sections
+          description: the sections of the document, in their order; each section selects its content and groups it on its own
+          type: array
+          minItems: 1
+          x-rules:
+          - {check: unique-by, key: id}
+          items: {$ref: '#/$defs/section'}
+  answers:
+    title: answers
+    description: the answers to the fields of the report form of the venue
+    type: array
+    minItems: 1
+    x-rules:
+    - {check: unique-by, key: field}
+    items:
+      title: answer
+      type: object
+      additionalProperties: false
+      required: [field]
+      anyOf:
+      - required: [option]
+      - required: [text]
+      - required: [comments]
+      - required: [files]
+      if:
+        required: [option]
+      then:
+        properties: {text: false, comments: false, files: false}
+      properties:
+        field:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: field
+          description: the identifier of a field of the report form
+        option:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+          title: option
+          description: the option selected, copied exactly from the form
+        text:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: text
+          description: the text that answers the field, or that precedes the comments
+        files:
+          title: files
+          description: the files uploaded in the field, for a field that receives files
+          type: array
+          minItems: 1
+          items:
+            title: file
+            type: object
+            additionalProperties: false
+            required: [location]
+            properties:
+              location:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+                title: location
+                description: the file uploaded, or the link to it
+              document:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+                title: document
+                description: the document of this round that the file holds
+                x-units: [documents]
+        comments:
+          title: comments
+          description: the comments, ordered by the rank that the evaluator gives to them
+          type: array
+          minItems: 1
+          x-rules:
+          - {check: unique-by, key: id}
+          items:
+            title: comment
+            type: object
+            x-identifier: id
+            additionalProperties: false
+            required: [id]
+            anyOf:
+            - required: [text]
+            - title: one question
+              required: [questions]
+              properties:
+                questions: {maxItems: 1}
+                findings: false
+                changes: false
+            - title: one change
+              required: [changes]
+              properties:
+                changes: {maxItems: 1}
+                findings: false
+                questions: false
+            properties:
+              id:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+                title: identifier
+                description: a descriptive name of the comment
+              text:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+                title: text
+                description: the wording sent; absent when the comment asks one question or requests one change, whose text is the wording sent
+              findings:
+                title: findings
+                description: the findings that the comment states
+                type: array
+                minItems: 1
+                uniqueItems: true
+                items: {$ref: '#/$defs/unit_of_an_appraisal'}
+              questions:
+                title: questions
+                description: the questions that the comment asks
+                type: array
+                minItems: 1
+                uniqueItems: true
+                items: {$ref: '#/$defs/unit_of_an_appraisal'}
+              changes:
+                title: changes
+                description: the changes of this round that the comment requests
+                type: array
+                minItems: 1
+                uniqueItems: true
+                x-units: [changes]
+                items: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier'}
+              requests:
+                title: requests
+                description: the requests of the venue that the comment answers
+                type: array
+                minItems: 1
+                uniqueItems: true
+                x-units: [requests]
+                items: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier'}
+  completion:
+    title: completion
+    description: the completion of the review, when the venue receives the report; absent while the round is in preparation
+    type: object
+    additionalProperties: false
+    required: [date]
+    properties:
+      date:
+        title: date
+        description: the date on which the venue received the report
+        type: string
+        format: date
+      receipt:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+        title: receipt
+        description: the link or the file of the confirmation
+$defs:
+  reference_pattern:
+    title: reference pattern
+    description: the printed reference of a comment, in which {n} stands for its rank, such as M{n}
+    type: string
+    pattern: \{n\}
+  section:
+    title: section
+    description: a section of a document of the report, with the content that it selects and the grouping of that content
+    type: object
+    x-identifier: id
+    additionalProperties: false
+    required: [id, content]
+    allOf:
+    - if:
+        properties:
+          content: {const: findings}
+      then:
+        not:
+          required: [severities, findings]
+      else:
+        properties:
+          severities: false
+          findings: false
+          grouping: false
+          themes: false
+          numbering: false
+    - if:
+        required: [numbering]
+        properties:
+          numbering: {const: groups}
+      then:
+        required: [grouping]
+    - if:
+        required: [grouping]
+        properties:
+          grouping: {const: themes}
+      then:
+        required: [themes]
+      else:
+        properties: {themes: false}
+    - if:
+        properties:
+          content: {const: argument}
+      then:
+        required: [argument]
+      else:
+        properties: {argument: false}
+    - if:
+        properties:
+          content: {const: text}
+      then:
+        required: [text]
+    - if:
+        properties:
+          content:
+            enum: [findings, strengths, questions]
+      else:
+        properties: {locations: false}
+    properties:
+      id:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+        title: identifier
+        description: a descriptive name of the section
+      title:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+        title: title
+        description: the heading of the section; absent for a section without heading
+      content:
+        title: content
+        description: the content that the section presents
+        oneOf:
+        - {const: text, description: the text of this section alone}
+        - {const: overview, description: 'the overview of the appraisal, one entry per main claim or for the whole work'}
+        - {const: strengths, description: 'the findings met of the appraisal, which state the strengths of the work'}
+        - {const: questions, description: the open questions of the appraisal addressed to the authors}
+        - {const: findings, description: 'findings of the appraisal, each with the changes that cite it'}
+        - {const: additions, description: the optional additions without references}
+        - {const: literature, description: the changes that cite references}
+        - {const: argument, description: 'the argument of a Logismos record, under the labels that the other sections cite'}
+      text:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+        title: text
+        description: a text written for the section, printed before its content
+      severities:
+        title: severities
+        description: the severities of the open findings selected; absent, with no list of findings, when the section selects every open finding that the round does not omit; a finding that satisfies its criterion, such as a strength, is selected by name only
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          oneOf:
+          - {const: critical, description: findings listed under critical_flaws}
+          - {const: major, description: findings cited by a change with the role blocking}
+          - {const: minor, description: findings cited only by changes with the role non-blocking}
+          - {const: none, description: 'open findings that no change and no argument concern, at a venue that requests no changes'}
+      findings:
+        title: findings
+        description: the findings selected, in their order, in place of a selection by severity
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: {$ref: '#/$defs/unit_of_an_appraisal'}
+      locations:
+        title: locations
+        description: whether the label of each finding or question of the section prints the location of its target; absent, the locations print
+        oneOf:
+        - {const: printed, description: 'label with the location in parentheses after the title, such as (Theorem 2 in Section 3)'}
+        - {const: omitted, description: label with the title alone}
+      grouping:
+        title: grouping
+        description: the grouping of the findings that the section selects; absent, the findings follow the order of the appraisal
+        oneOf:
+        - {const: themes, description: findings in the order of the themes named under themes}
+        - const: concern
+          description: findings grouped by the claim that they affect, and the findings that affect no claim by the kind of part that their target names, such as a term or a symbol
+      numbering:
+        title: numbering
+        description: the comments that receive the printed references of the section; absent, each open finding is one comment
+        oneOf:
+        - const: groups
+          description: one comment per group of findings with a heading, with the reference pattern of the highest severity among its open findings; its findings print without a reference
+        - {const: findings, description: 'one comment per open finding, with its own reference'}
+      themes:
+        title: themes
+        description: the groups of findings, in their order, each with its title
+        type: array
+        minItems: 1
+        x-rules:
+        - {check: unique-by, key: id}
+        items:
+          title: theme
+          type: object
+          x-identifier: id
+          additionalProperties: false
+          required: [id, title, findings]
+          properties:
+            id:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+              title: identifier
+              description: a descriptive name of the theme
+            title: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line', title: title, description: the heading of the theme}
+            text:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+              title: text
+              description: a text written for the theme, printed after its heading and before its findings
+            change_labels:
+              title: change labels
+              description: whether each change of a finding of the theme prints after its label; absent, the labels print
+              oneOf:
+              - {const: printed, description: 'each change in its own paragraph after its label, such as Requested change'}
+              - {const: omitted, description: 'each change in the text of its finding without a label, as when the text of the theme states the request'}
+            findings:
+              title: findings
+              description: the findings of the theme, in their order
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items: {$ref: '#/$defs/unit_of_an_appraisal'}
+      argument:
+        $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+        required: [id]
+        properties: {unit: false}
+        title: argument
+        description: the Logismos record whose argument the section presents
+        x-target-contract: ['logismos:argument', 'logismos:argument-graph']
+  unit_of_an_appraisal:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    title: appraisal unit
+    description: the appraisal as the record, and the finding, the question or the concern as the unit
+    x-target-contract: ['obelos:appraisal']

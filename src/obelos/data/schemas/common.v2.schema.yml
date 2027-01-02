@@ -1,0 +1,23 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml
+title: shared definitions
+description: the definitions used by several records of Obelos
+$defs:
+  identifier:
+    title: identifier
+    description: a descriptive name in lowercase words joined by hyphens, such as undefined-error-bars
+    type: string
+    pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+    x-kind: label
+  line:
+    title: line
+    description: one line of Markdown
+    type: string
+    pattern: \S
+    x-kind: markdown-line
+  paragraphs:
+    title: text
+    description: one or several paragraphs of Markdown
+    type: string
+    pattern: \S
+    x-kind: markdown

@@ -11,25 +11,36 @@ exports:
   - obelos:appraisal@2
   - obelos:appraisal@3
   - obelos:appraisal@4
+  - obelos:appraisal@5
   - obelos:approach@1
   - obelos:approach@2
   - obelos:approach@3
+  - obelos:approach@4
   - obelos:assignment@1
+  - obelos:assignment@2
   - obelos:criteria-set@1
+  - obelos:criteria-set@2
   - obelos:mandate@1
+  - obelos:mandate@2
   - obelos:nomenclature@1
   - obelos:nomenclature@2
+  - obelos:nomenclature@3
   - obelos:report-document@1
   - obelos:report-document@2
+  - obelos:report-document@3
   - obelos:round@1
   - obelos:round@2
   - obelos:round@3
   - obelos:round@4
+  - obelos:round@5
   - obelos:source@1
   - obelos:source@2
+  - obelos:source@3
   - obelos:synopsis@1
   - obelos:synopsis@2
+  - obelos:synopsis@3
   - obelos:venue@1
+  - obelos:venue@2
 
 dependencies:
   # Anagraphe defines the record identifier and the logical target, and declares the keywords

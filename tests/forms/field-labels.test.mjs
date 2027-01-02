@@ -215,7 +215,7 @@ test("example forms preserve labels and guidance", (t) => {
   t.diagnostic(`${examples.length} example records`);
 });
 
-for (const contract of ["obelos:appraisal@3", "obelos:appraisal@4"]) {
+for (const contract of ["obelos:appraisal@3", "obelos:appraisal@4", "obelos:appraisal@5"]) {
   test(`${contract}: local titles protect appraisal fields from the shared target label`, () => {
   const trial = structuredClone(omitted);
   const properties = trial.get(registry.schemas[contract]).properties;
@@ -231,7 +231,9 @@ for (const contract of ["obelos:appraisal@3", "obelos:appraisal@4"]) {
 });
 }
 
-for (const contract of ["obelos:round@3", "obelos:round@4"]) {
+// From round@5, the schemas write their titles as lowercase labels.
+const lineLabels = { "obelos:round@3": "Line", "obelos:round@4": "Line", "obelos:round@5": "line" };
+for (const [contract, lineLabel] of Object.entries(lineLabels)) {
   test(`${contract}: the title of a change overrides the shared line label`, () => {
   const trial = structuredClone(omitted);
   const field = trial.get(registry.schemas[contract]).properties.changes.items.properties.title;
@@ -244,11 +246,17 @@ for (const contract of ["obelos:round@3", "obelos:round@4"]) {
     .items()
     .properties()
     .find(({ key }) => key === "title");
-  assert.equal(title.schema.title, "Line");
+  assert.equal(title.schema.title, lineLabel);
 });
 }
 
-for (const contract of ["obelos:round@2", "obelos:round@3", "obelos:round@4"]) {
+const patternLabels = {
+  "obelos:round@2": "Reference pattern",
+  "obelos:round@3": "Reference pattern",
+  "obelos:round@4": "Reference pattern",
+  "obelos:round@5": "reference pattern",
+};
+for (const [contract, patternLabel] of Object.entries(patternLabels)) {
   test(`${contract} distinguishes the four reference patterns when the shared title is omitted`, () => {
     const record = parseAllDocuments(read("tests/records/journal.yml"))
       .map((document) => document.toJSON())
@@ -265,7 +273,7 @@ for (const contract of ["obelos:round@2", "obelos:round@3", "obelos:round@4"]) {
       issues.map(({ path }) => path),
       severities.slice(1).map((key) => `documents[*].reference_patterns.${key}`),
     );
-    for (const { message } of issues) assert.match(message, /Reference pattern.*critical/);
+    for (const { message } of issues) assert.match(message, /reference pattern.*critical/i);
 
     const trial = structuredClone(published);
     delete trial.get(registry.schemas[contract]).$defs.reference_pattern.title;
@@ -275,7 +283,7 @@ for (const contract of ["obelos:round@2", "obelos:round@3", "obelos:round@4"]) {
     const revised = formFields(after, text);
     for (const key of severities) {
       const path = `documents[0].reference_patterns.${key}`;
-      assert.equal(original.get(path)[0], "Reference pattern");
+      assert.equal(original.get(path)[0], patternLabel);
       assert.equal(revised.get(path)[0], key);
       assert.equal(revised.get(path)[1], original.get(path)[1]);
     }

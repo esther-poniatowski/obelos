@@ -3,7 +3,7 @@
 A resolved document holds every value that Obelos derives for one document of a round: the
 findings that each section selects, in their order and their groups, the severity and the printed
 reference of each open finding, and the labels of each passage. A template typesets the document
-from this record alone, under the contract `obelos:report-document@2`.
+from this record alone, under the contract `obelos:report-document@3`.
 
 The printed reference of a comment follows the pattern of its severity, in which `{n}` stands for
 the rank of the comment among the comments of that severity in the document. A comment is an open
@@ -26,7 +26,7 @@ from ..shared_rules import mandate_criteria
 from .selection import questions_to_the_authors, readers, selected, uploaded
 from .severity import SEVERITIES, severities
 
-CONTRACT = "obelos:report-document@2"
+CONTRACT = "obelos:report-document@3"
 PATTERNS = "data/report-document/reference-patterns.yml"
 
 # The defects that stop the command: a document would show a point that the round omits, or would

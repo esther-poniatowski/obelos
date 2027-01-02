@@ -1357,6 +1357,7 @@ def test_repeat_of_an_earlier_round_is_accepted() -> None:
         ("obelos:appraisal@3", "obelos:round@3", False),
         ("obelos:appraisal@4", "obelos:round@3", False),
         ("obelos:appraisal@4", "obelos:round@4", True),
+        ("obelos:appraisal@5", "obelos:round@5", True),
     ],
 )
 def test_a_component_with_a_list_of_passages_is_cited_from_the_majors_4(

@@ -18,7 +18,7 @@ pytest.importorskip("metaplasmos.conversion.records")
 from metaplasmos import convert_file  # noqa: E402
 from metaplasmos.conversion.records import RecordError  # noqa: E402
 
-CONTRACT = "obelos:report-document@2"
+CONTRACT = "obelos:report-document@3"
 TEMPLATES = "data/report-document/templates"
 DEFAULT = {"package": "obelos", "path": f"{TEMPLATES}/report-document.md.j2"}
 FIXTURE = Path(__file__).parents[1] / "report-documents" / "invented-assessment.yml"
@@ -61,9 +61,12 @@ def test_each_template_declares_the_contract() -> None:
         assert text.startswith(declaration), template.name
 
 
-def test_a_record_of_major_1_prints_as_a_record_of_major_2(tmp_path: Path) -> None:
-    """The default template converts a record written before the major 2 under its own key."""
-    earlier = {**DOCUMENT, "_schema": "obelos:report-document@1"}
+@pytest.mark.parametrize("major", [1, 2])
+def test_a_record_of_an_earlier_major_prints_as_a_record_of_the_latest_major(
+    tmp_path: Path, major: int
+) -> None:
+    """The default template converts a record written before the latest major under its own key."""
+    earlier = {**DOCUMENT, "_schema": f"obelos:report-document@{major}"}
     parameters = {"reference_form": "sentence"}
     assert _convert(earlier, tmp_path, parameters=parameters) == _convert(
         DOCUMENT, tmp_path, parameters=parameters

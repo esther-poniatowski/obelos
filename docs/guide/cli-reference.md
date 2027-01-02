@@ -37,7 +37,7 @@ Write one resolved record per document of the report of a round. Each document c
 obelos report-documents ROUND PATHS... --output FOLDER
 ```
 
-The round must be named by its identifier in the argument `ROUND`. The paths are read as by the command `obelos check`. One file is written for each document uploaded by an answer of the round, and named after the identifier of the document. Each file holds a record of the contract `obelos:report-document@2`. That record holds the findings selected by each section with their severity, the printed reference of each comment, and the labels of each passage cited. Each comment presents one open finding, or one group of findings in a section whose field `numbering` holds `groups`. In each text, the citation of a finding is replaced by the reference of the comment that presents this finding, and the citation of a work by the bibliographic citation recorded for that work. The pattern of a printed reference can be overridden in a document of the round, under the key `reference_patterns`.
+The round must be named by its identifier in the argument `ROUND`. The paths are read as by the command `obelos check`. One file is written for each document uploaded by an answer of the round, and named after the identifier of the document. Each file holds a record of the contract `obelos:report-document@3`. That record holds the findings selected by each section with their severity, the printed reference of each comment, and the labels of each passage cited. Each comment presents one open finding, or one group of findings in a section whose field `numbering` holds `groups`. In each text, the citation of a finding is replaced by the reference of the comment that presents this finding, and the citation of a work by the bibliographic citation recorded for that work. The pattern of a printed reference can be overridden in a document of the round, under the key `reference_patterns`.
 
 The files are written despite a violated rule on the relations between the records, the last stage of the check. Each violation is displayed as a warning and listed in each file. A warning is also displayed for each cited passage that has neither a source label nor a title. Such a passage is printed by a template as its identifier in words, without the capitals and the hyphens of compounds. To fix the exact words printed for the passage, give it a title. A defect found in an earlier stage stops the command before any file is written. The command is also stopped by the violation of one of two rules:
 
@@ -62,14 +62,14 @@ A resolved record can be typeset in LaTeX or in Markdown through a template by t
 read:
   records:
     templates:
-      obelos:report-document@2:
+      obelos:report-document@3:
         package: obelos
         path: data/report-document/templates/report-document.md.j2
 chapters:
   - file: documents/assessment.yml
 ```
 
-A template is selected by Metaplasmos from the exact contract of the record. A record written by an earlier version of Obelos holds the contract `obelos:report-document@1`. For such a record, the same template entry must be given under that contract in the specification file, together with any parameter set. To replace the default template with another one, give the path of this other template in the specification file, in place of the package entry.
+A template is selected by Metaplasmos from the exact contract of the record. Earlier versions of Obelos wrote their records under the contract `obelos:report-document@1` or `obelos:report-document@2`. For such a record, the specification file must give the same template entry under its contract, together with any parameter set. To replace the default template with another one, give the path of this other template in the specification file, in place of the package entry.
 
 The form of the references after the statement of an overview entry is set by the parameter `reference_form` of the default template. With the value `parenthesized`, the default, the references are printed between parentheses before the final period of the statement: `the claim does not follow (M1, M2).` With the value `sentence`, they are printed in a sentence after the unchanged statement: `the claim does not follow. See M1, M2.` A value other than the default must be set in the specification file, under the contract of the record:
 
@@ -77,7 +77,7 @@ The form of the references after the statement of an overview entry is set by th
 read:
   records:
     parameters:
-      obelos:report-document@2: {reference_form: sentence}
+      obelos:report-document@3: {reference_form: sentence}
 ```
 
 The template contract declared by the default template is `metaplasmos:record-template@2`. A Metaplasmos revision that reads this contract is installed with the optional dependencies `templates`. With an older revision, the conversion stops with an error on the contract.

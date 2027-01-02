@@ -1,0 +1,692 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/obelos/schemas/appraisal.v5.schema.yml
+title: appraisal
+description: records the evaluation of one source by one evaluator under one mandate; a long appraisal has a main file and part files, and each part file names its main file
+type: object
+x-identifier: id
+additionalProperties: false
+required: [_schema, id]
+if:
+  required: [part_of]
+then:
+  properties:
+    source: false
+    mandate: false
+    evaluator: false
+    coverage: false
+    previous: false
+    criterion_results: false
+    overview: false
+    outcome: false
+else:
+  required: [source, mandate, evaluator]
+properties:
+  _schema:
+    const: obelos:appraisal@5
+  id:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+    title: identifier
+    description: the identifier of the record, unique within its repository
+    x-kind: label
+    examples: [appraisal.sparse-coding-capacity]
+  part_of:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: part of
+    description: the main file of the appraisal, for a part file only; a part file holds concerns, questions, findings and the follow-up that its findings justify
+    x-target-contract: ['obelos:appraisal']
+  source:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: source
+    description: the version of the work under evaluation
+    x-target-contract: ['obelos:source']
+  mandate:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: mandate
+    description: the decision, the scope and the criteria of the evaluation
+    x-target-contract: ['obelos:mandate']
+  evaluator:
+    title: evaluator
+    description: the person responsible for the judgments of this record
+    type: string
+    pattern: \S
+  previous:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    properties: {unit: false}
+    title: previous appraisal
+    description: the appraisal of an earlier version, or of the same version before a reply; the present record then holds new findings only
+    x-target-contract: ['obelos:appraisal']
+  coverage:
+    title: coverage
+    description: the extent of the examination, for the whole work and for each part that differs
+    type: array
+    minItems: 1
+    items:
+      title: covered part
+      type: object
+      additionalProperties: false
+      required: [target, extent]
+      properties:
+        target: {$ref: '#/$defs/target'}
+        extent:
+          title: extent
+          description: the part of the target that the evaluator examined
+          oneOf:
+          - {const: examined, description: whole target examined by the evaluator}
+          - {const: partly-examined, description: 'part of the target examined, as stated in the note'}
+          - {const: not-examined, description: target left unexamined by the evaluator}
+        note:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: note
+          description: the checks applied or skipped, and the reason for an incomplete examination
+  follow_up:
+    title: follow-up
+    description: the status of each earlier finding that is not met, of each earlier question and concern still open, and of comments by other evaluators; the entry of a finding also settles the questions that the finding cites
+    type: array
+    minItems: 1
+    items:
+      title: earlier point
+      type: object
+      additionalProperties: false
+      required: [status]
+      oneOf:
+      - required: [point]
+      - required: [comment]
+      properties:
+        point:
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+          required: [id, unit]
+          title: point
+          description: the finding, the question or the concern left open; the record is its appraisal, and the unit is the point itself
+          x-target-contract: ['obelos:appraisal']
+        comment:
+          title: external comment
+          description: the comment of another evaluator, with its document and its exact words
+          type: object
+          additionalProperties: false
+          required: [document, quotation]
+          properties:
+            document:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+              title: document
+              description: the document that holds the comment
+            source_label:
+              title: source label
+              description: the label that the document gives to the comment, copied exactly
+              type: string
+              pattern: \S
+            quotation:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+              title: quotation
+              description: the exact words of the comment
+        status:
+          title: status
+          description: the state of the point in the present version
+          oneOf:
+          - {const: addressed, description: 'point addressed by the revision or the reply: defect removed, or question or concern settled'}
+          - {const: partly-addressed, description: 'point addressed in part by the revision, with a new finding that states the part that remains'}
+          - {const: not-addressed, description: point left whole by the revision and the reply}
+          - {const: withdrawn, description: point found mistaken}
+        passage:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: passage
+          description: the passage of the present source that holds the point, when the point remains open and its earlier passage is numbered otherwise
+        findings: {$ref: '#/$defs/finding_list', description: the findings of this file that justify the status}
+        evidence: {$ref: '#/$defs/evidence_list', description: 'the facts on which the reason rests, such as the reply of the authors'}
+        reason:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: reason
+          description: the justification when no finding of this file gives it
+      anyOf:
+      - required: [findings]
+      - required: [reason]
+      allOf:
+      - if:
+          required: [status]
+          properties:
+            status: {const: partly-addressed}
+        then:
+          required: [findings]
+      - if:
+          required: [comment, status]
+          properties:
+            status: {const: not-addressed}
+        then:
+          required: [findings]
+      - if:
+          required: [findings]
+        then:
+          properties: {reason: false}
+  concerns:
+    title: concerns
+    description: the doubts recorded before their check
+    type: array
+    x-rules:
+    - {check: unique-by, key: id}
+    items:
+      title: concern
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, target, doubt, status]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: identifier
+          description: a descriptive name of the concern
+        target: {$ref: '#/$defs/target'}
+        doubt:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: doubt
+          description: the possible problem, not yet established
+        status:
+          title: status
+          description: the result of the check
+          oneOf:
+          - {const: open, description: check still to be done}
+          - {const: confirmed, description: 'problem established by the check, recorded in findings'}
+          - {const: dismissed, description: 'doubt removed by the check, for a stated reason'}
+        findings: {$ref: '#/$defs/finding_list', description: the findings that record the confirmed problem}
+        reason:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: reason
+          description: the reason that removed the doubt
+      allOf:
+      - if:
+          required: [status]
+          properties:
+            status: {const: confirmed}
+        then:
+          required: [findings]
+        else:
+          properties: {findings: false}
+      - if:
+          required: [status]
+          properties:
+            status: {const: dismissed}
+        then:
+          required: [reason]
+        else:
+          properties: {reason: false}
+  questions:
+    title: questions
+    description: the information that the evaluator lacks, without supposing a defect
+    type: array
+    x-rules:
+    - {check: unique-by, key: id}
+    items:
+      title: question
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, title, target, question, addressee, status]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: identifier
+          description: a descriptive name of the question
+        title:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+          title: title
+          description: the subject of the question in words, which a report prints as the label of the question
+        target: {$ref: '#/$defs/target'}
+        question:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: question
+          description: the text of the question
+        addressee:
+          title: addressee
+          description: the person expected to answer
+          oneOf:
+          - {const: evaluator, description: 'question answered by the evaluator through reading, calculation or literature search'}
+          - {const: authors, description: question answered by the authors of the work}
+        status:
+          title: status
+          description: whether the question has an answer
+          oneOf:
+          - {const: open, description: question without an answer yet}
+          - {const: answered, description: answer recorded with its evidence}
+        answer:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: answer
+          description: the answer to the question
+        evidence: {$ref: '#/$defs/evidence_list', description: the evidence on which the answer rests}
+        findings: {$ref: '#/$defs/finding_list', description: the findings that follow from the answer}
+      if:
+        required: [status]
+        properties:
+          status: {const: answered}
+      then:
+        required: [answer, evidence]
+      else:
+        properties: {answer: false, evidence: false, findings: false}
+  findings:
+    title: findings
+    description: the checked judgments, each on one target under one criterion
+    type: array
+    x-rules:
+    - {check: unique-by, key: id}
+    items:
+      title: finding
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, title, target, criterion, criterion_status, reasons]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: identifier
+          description: a descriptive name of the finding
+        title:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+          title: title
+          description: the subject of the finding in words, which a report prints as the label of the finding; the identifier stays fixed when the title changes
+        target: {$ref: '#/$defs/finding_target'}
+        rejected:
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+          required: [id, unit]
+          title: rejected
+          x-kind: target-reference
+          x-target-contract: ['logismos:claims@1', 'logismos:argument-graph@3']
+          description: the premise or reasoning rejected in the support report; absent for an objection to the exposition alone
+        criterion: {$ref: '#/$defs/criterion'}
+        criterion_status:
+          title: criterion status
+          description: whether the target satisfies the criterion; the status holds for this target alone
+          oneOf:
+          - {const: met, description: criterion satisfied by the target}
+          - {const: not-met, description: criterion not satisfied by the target}
+          - {const: undecided, description: 'target examined, with evidence that does not settle the criterion'}
+        reasons:
+          title: reasons
+          description: the justification of the status
+          type: array
+          minItems: 1
+          items: {$ref: '#/$defs/reason'}
+        weighing:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: weighing
+          description: the ground of the status against the opposite reasons, when the reasons hold both stances
+        consequence:
+          title: consequence
+          description: the effect of the finding; absent for the status met
+          type: object
+          additionalProperties: false
+          required: [affected]
+          properties:
+            statement:
+              $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+              title: statement
+              description: the effect on the claims and on the decision; a report prints the consequence only when the statement is recorded
+            affected:
+              title: affected elements
+              description: the claims that lose at least one support, and the contributions that lose their novelty or their value; each target is a part of the synopsis, a claim of the argument, or the passage that states the claim; empty when the finding affects none
+              type: array
+              uniqueItems: true
+              items: {$ref: '#/$defs/target'}
+        questions:
+          title: questions
+          description: the questions whose answers would settle the criterion, for the status undecided alone
+          type: array
+          minItems: 1
+          uniqueItems: true
+          x-units: [questions]
+          items: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier'}
+      allOf:
+      - if:
+          required: [criterion_status]
+          properties:
+            criterion_status:
+              enum: [not-met, undecided]
+        then:
+          required: [consequence]
+      - if:
+          required: [criterion_status]
+          properties:
+            criterion_status:
+              enum: [met, not-met]
+        then:
+          properties: {questions: false}
+      - if:
+          required: [criterion_status]
+          properties:
+            criterion_status: {const: not-met}
+        else:
+          properties: {rejected: false}
+      - if:
+          required: [criterion_status]
+          properties:
+            criterion_status: {const: met}
+        then:
+          properties:
+            consequence: false
+            reasons: {$ref: '#/$defs/holds_reason_for'}
+      - if:
+          required: [criterion_status]
+          properties:
+            criterion_status: {const: not-met}
+        then:
+          properties:
+            reasons: {$ref: '#/$defs/holds_reason_against'}
+      - if:
+          required: [reasons]
+          properties:
+            reasons:
+              allOf:
+              - {$ref: '#/$defs/holds_reason_for'}
+              - {$ref: '#/$defs/holds_reason_against'}
+        then:
+          required: [weighing]
+        else:
+          properties: {weighing: false}
+  criterion_results:
+    title: criterion results
+    description: the result of each criterion of the mandate for the whole work
+    type: array
+    x-rules:
+    - {check: unique-by, key: criterion}
+    items:
+      title: result
+      type: object
+      additionalProperties: false
+      required: [criterion]
+      anyOf:
+      - required: [criterion_status]
+      - required: [grade]
+      properties:
+        criterion: {$ref: '#/$defs/criterion'}
+        criterion_status:
+          title: criterion status
+          description: whether the work satisfies the criterion
+          oneOf:
+          - {const: met, description: criterion satisfied by the work}
+          - {const: not-met, description: criterion not satisfied by the work}
+          - {const: partly-met, description: 'criterion satisfied by some targets and not by others, and so by the work in part'}
+          - {const: undecided, description: 'work examined, with evidence that does not settle the criterion'}
+          - {const: not-assessed, description: criterion not yet examined by the evaluator}
+          - {const: not-applicable, description: criterion without bearing on this work}
+        grade:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: grade
+          description: the grade of the work on the scale of the criterion, when the criterion has one
+        findings: {$ref: '#/$defs/finding_list', description: the findings of this file on which the result rests}
+        linked_findings:
+          title: linked findings
+          description: the findings of part files and of earlier appraisals on which the result rests; the record is the appraisal, and the unit is the finding
+          type: array
+          minItems: 1
+          items:
+            $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+            required: [id, unit]
+            x-target-contract: ['obelos:appraisal']
+        reason:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: reason
+          description: the justification of the result; required when the result names no finding, or when a finding contradicts the result
+      allOf:
+      - if:
+          not:
+            anyOf:
+            - required: [findings]
+            - required: [linked_findings]
+        then:
+          required: [reason]
+      - if:
+          required: [criterion_status]
+          properties:
+            criterion_status:
+              enum: [not-assessed, not-applicable]
+        then:
+          properties: {grade: false, findings: false, linked_findings: false}
+  overview:
+    title: overview
+    description: the judgment of the evaluator on each main claim of the work, or on the whole work, with the findings on which it rests; main file only
+    type: array
+    minItems: 1
+    x-rules:
+    - {check: unique-by, key: id}
+    items:
+      title: overview entry
+      type: object
+      x-identifier: id
+      additionalProperties: false
+      required: [id, target, statement]
+      properties:
+        id:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+          title: identifier
+          description: a descriptive name of the entry
+        title:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+          title: title
+          description: the subject of the entry in words, which a report prints as the label of the entry; absent, a report labels the entry by its target
+        target:
+          $ref: '#/$defs/target'
+          description: the main claim or the contribution judged, as a part of the synopsis, or the whole work, such as its exposition
+        statement:
+          $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+          title: statement
+          description: the parts of the target that hold and the parts that fail, in the words of the evaluator
+        findings:
+          $ref: '#/$defs/finding_list'
+          description: the key findings of this file for the target; absent, a report cites the open findings that affect the target
+        linked_findings:
+          title: linked findings
+          description: the key findings of part files and of earlier appraisals for the target; the record is the appraisal, and the unit is the finding
+          type: array
+          minItems: 1
+          items:
+            $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+            required: [id, unit]
+            x-target-contract: ['obelos:appraisal']
+  outcome:
+    title: outcome
+    description: the conclusion of the evaluator for the decision of the mandate
+    type: object
+    additionalProperties: false
+    required: [conclusion, reason]
+    properties:
+      conclusion:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+        title: conclusion
+        description: the answer of the evaluator to the decision
+      reason:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+        title: reason
+        description: the steps from the criterion results and their weights to the conclusion
+$defs:
+  finding_target:
+    title: target
+    description: the passage, unit, claims or whole work that one judgment concerns
+    oneOf:
+    - {$ref: '#/$defs/part'}
+    - title: claims
+      type: object
+      additionalProperties: false
+      required: [claims]
+      properties:
+        passage: {$ref: '#/$defs/part/properties/passage'}
+        claims:
+          title: claims
+          description: the claims that the finding examines
+          type: array
+          x-kind: records
+          minItems: 1
+          uniqueItems: true
+          items:
+            title: claim
+            type: object
+            additionalProperties: false
+            required: [claim]
+            properties:
+              claim:
+                $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+                required: [id, unit]
+                title: claim
+                x-kind: target-reference
+                x-target-contract: ['logismos:claims@1']
+                description: a claim of the argument of this round
+    - {$ref: '#/$defs/whole_work'}
+  target:
+    title: target
+    description: the passage concerned, the unit of the argument concerned, or both; the whole work is the target when neither applies
+    oneOf:
+    - {$ref: '#/$defs/part'}
+    - {$ref: '#/$defs/whole_work'}
+  part:
+    title: part
+    type: object
+    additionalProperties: false
+    anyOf:
+    - required: [passage]
+    - required: [element]
+    properties:
+      passage:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+        title: passage
+        description: the identifier of a passage declared by the source; absent when no passage holds the point, such as a control missing for one claim
+      element:
+        $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+        required: [id, unit]
+        title: element
+        x-kind: target-reference
+        description: the claim or other unit under examination; for a claim, follow the reasoning that concludes it in the argument graph
+        x-target-contract: ['logismos:claims@1', 'logismos:argument', 'logismos:argument-graph', 'logismos:derivation', 'logismos:derivation-detail', 'obelos:synopsis', 'obelos:approach', 'obelos:nomenclature']
+      premise:
+        $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+        required: [id, unit]
+        title: premise
+        x-kind: target-reference
+        description: the premise whose use in the reasoning is at issue; only for an element that is a graph reasoning
+        x-target-contract: ['logismos:claims@1', 'logismos:argument', 'logismos:argument-graph', 'logismos:derivation', 'logismos:derivation-detail', 'logismos:evidence']
+    dependentRequired:
+      premise: [element]
+  whole_work:
+    title: whole work
+    type: object
+    additionalProperties: false
+    required: [whole_work]
+    properties:
+      whole_work: {title: whole work, description: 'confirms that the point concerns the whole work, and no single passage or unit of the argument', const: true}
+  criterion:
+    $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+    title: criterion
+    description: the identifier of a criterion selected by the mandate
+  finding_list:
+    title: findings
+    type: array
+    minItems: 1
+    uniqueItems: true
+    x-units: [findings]
+    items: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier'}
+  evidence_list:
+    title: evidence
+    description: the facts on which the statement rests
+    type: array
+    minItems: 1
+    items:
+      oneOf:
+      - title: passage
+        type: object
+        additionalProperties: false
+        required: [passage]
+        properties:
+          passage:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+            title: passage
+            description: the identifier of a passage declared by the source
+      - title: other work
+        type: object
+        additionalProperties: false
+        required: [work]
+        properties:
+          work:
+            title: work
+            description: another work that gives the evidence
+            type: object
+            additionalProperties: false
+            required: [citation]
+            properties:
+              id:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
+                title: identifier
+                description: a name of the work, unique in the appraisal, by which a text cites it inline as [](#work:name)
+              citation:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+                title: citation
+                description: the citation key or the persistent link of the work
+              location:
+                $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+                title: location
+                description: the place of the evidence in the other work, such as a theorem or a figure
+      - title: own check
+        type: object
+        additionalProperties: false
+        required: [check]
+        properties:
+          check:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+            title: check
+            description: the calculation, the simulation or the comparison made by the evaluator, with its result
+      - title: author reply
+        type: object
+        additionalProperties: false
+        required: [reply]
+        properties:
+          reply:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+            title: reply
+            description: the statement of the authors, quoted or summarized
+          document:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+            title: document
+            description: the document that holds the reply, such as the response letter of a round
+          location:
+            $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+            title: location
+            description: the place of the statement in that document, such as the answer to a numbered comment
+  reason:
+    title: reason
+    type: object
+    additionalProperties: false
+    required: [stance, statement, evidence]
+    properties:
+      stance:
+        title: stance
+        description: the direction of the reason
+        oneOf:
+        - {const: for, description: reason indicating that the target satisfies the criterion}
+        - {const: against, description: reason indicating that the target does not satisfy the criterion}
+      statement:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
+        title: statement
+        description: the reason in one sentence
+      evidence: {$ref: '#/$defs/evidence_list'}
+      reasoning:
+        $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
+        title: reasoning
+        description: the detailed explanation from the evidence to the statement, with its equations
+      argument:
+        $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+        required: [id]
+        title: argument
+        description: the Logismos record that develops the reasoning, when its steps must be checked or cited one by one
+        x-target-contract: ['logismos:argument', 'logismos:argument-graph', 'logismos:derivation', 'logismos:derivation-detail']
+  holds_reason_for:
+    contains:
+      type: object
+      required: [stance]
+      properties:
+        stance: {const: for}
+  holds_reason_against:
+    contains:
+      type: object
+      required: [stance]
+      properties:
+        stance: {const: against}
