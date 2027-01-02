@@ -13,11 +13,14 @@ tags: [tasks]
 - [x] Provide a command that validates the records of a folder. It applies the schemas and the [rules between records](src/obelos/shared_rules.py). It also displays the severity of each finding beside the outcome and the option selected. 🆔 evaluation-checker ⛔ evaluation-schemas
 - [x] Provide a command that creates the files of a new evaluation, since a minimal review takes seven files. 🆔 evaluation-scaffold ⛔ evaluation-schemas
 - [ ] Let `obelos scaffold` add the next round of a review: a source and an appraisal that each name their earlier record under `previous`, and a round, in the folder of the round. 🆔 scaffold-round ⛔ evaluation-scaffold
+- [ ] Restore the earlier files when `obelos scaffold` fails during the final replacement. The function `write` of the [scaffold module](src/obelos/scaffold.py) replaces the files one by one, so a failure can leave some of them replaced, although the guide states that none is written. Remove also the temporary file whose own writing fails. 🆔 scaffold-partial-write ⛔ evaluation-scaffold
+- [ ] Complete the truncated sentence "Several" in the opening comment of the [venue scaffold](src/obelos/data/scaffolds/venue.yml). 🆔 scaffold-venue-comment ⛔ evaluation-scaffold
 - [x] Settle the [open points of the trial](docs/audits/peer-review-schemas/trial.md#open-points) and the two remaining proposals of the [third review](docs/audits/peer-review-schemas/third-review.md): the name of the field `weakened`, and a comment without its own text. 🆔 open-record-points
 
 ## Peer review
 
 - [x] Write the schemas of the venue, the assignment and the round, as the [decision on the peer-review records](docs/adr/0003-peer-review-records.md) describes them. 🆔 peer-review-schemas ⛔ evaluation-schemas
+- [ ] Count a field of the report form whose reader is `public` as read by the authors in the [rules of a round](src/obelos/peer_review/rules.py). The function `_shown` looks for the reader `authors` alone, so the rule `hidden` reports each point shown in such a field, although the schema of the venue defines `public` as every reader. 🆔 public-reader ⛔ peer-review-schemas
 - [x] Test an evaluation over several rounds: the findings of the first round keep their targets, and each one receives a status in the next round. 🆔 peer-review-rounds ⛔ peer-review-schemas
 - [x] Test the forms that Ekphrasis generates from the new schemas. 🆔 peer-review-forms ⛔ peer-review-schemas
 
@@ -32,6 +35,7 @@ tags: [tasks]
 - [ ] Document the wording slots of the default templates and their English defaults in the [CLI reference](docs/guide/cli-reference.md), as the [decision on the wording of the report templates](docs/adr/0008-wording-of-the-report-templates.md#implications) describes it, and test that the documented defaults match the declared ones. 🆔 template-wording-docs ⛔ template-wording
 - [ ] Correct the message of `obelos report-documents` when the rule `contradiction` stops it for a finding with both a change and an argument against any change, or for an omitted finding with a change or an argument. The [message](src/obelos/cli.py) states "a document would show an omitted point or hide a point", and the help of the command names the same two cases alone. Decide first whether these contradictions must stop the command. Test each contradiction. 🆔 report-stop-message ⛔ report-command
 - [ ] Report a round without any uploaded document in `obelos report-documents`. The command now creates an empty output folder and ends with status 0, without any message, as for `round.pooling.first` of the [invented review](tests/records/journal.yml). 🆔 report-without-document ⛔ report-command
+- [ ] Handle an output folder or a file that cannot be written in `obelos report-documents`. The command now ends with a Python traceback and status 1, whereas `obelos scaffold` prints a message and ends with status 3. 🆔 report-write-error ⛔ report-command
 - [x] Revise the implication "Writing the documents" of the [decision on report documents](docs/adr/0006-report-documents-and-overview.md). It states that Metaplasmos reads no structured record, but Metaplasmos now reads a YAML record through a template. 🆔 report-converter-note
 
 ## Approach and nomenclature
