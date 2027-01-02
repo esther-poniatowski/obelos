@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Schemas of the source, the synopsis, the approach, the nomenclature, the criteria set, the mandate and the appraisal.
 - Schemas of the peer-review records: the venue, the assignment and the round.
 - Command `obelos check`, which validates the records and displays the severity of each open finding.
-- Command `obelos scaffold`, which writes the linked records of a new peer review, or of a new venue and its criteria set, each at the latest major of its type.
+- Command `obelos scaffold`, which writes the linked records of a new peer review, with the synopsis and the nomenclature of its first round, or of a new venue and its criteria set, each at the latest major of its type.
 - Example of a complete evaluation, the review of an invented manuscript.
 - Approach and nomenclature of three published studies.
 - Schema `obelos:approach@3`: a component can cite a list of distinct passages in place of one passage. An appraisal of major 3 cannot cite a part of such a record.

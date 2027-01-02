@@ -6,8 +6,9 @@ its identifier and its links to the other records of the set. A string of an ent
 value of the command between braces, such as `{name}`. The record receives the latest major of its
 type among the schemas that Obelos ships, so a new major reaches every scaffold without an edit.
 
-A scaffolded record omits each required field that it cannot fill, so these fields are listed by
-the command `check` as the work that remains. Every other defect of a built record stops the
+A scaffolded record omits each required field that it cannot fill, and each choice among required
+fields, such as the question, the contributions or the main claims of a synopsis. The command
+`check` lists them as the work that remains. Every other defect of a built record stops the
 scaffold.
 """
 
@@ -56,6 +57,7 @@ class ScaffoldFile(NamedTuple):
     path: Path
     record: Record
     missing: list[str]
+    """Each required field to fill, or each choice among them, such as `terms or symbols`."""
 
 
 @cache
@@ -113,10 +115,12 @@ def _filled(value: Any, values: dict[str, str]) -> Any:
 
 
 def _missing(contract: str, record: Record) -> list[str]:
-    """Return the required fields absent from a record, and stop at any other defect."""
+    """Return the required fields and choices absent from a record, and stop at any other defect."""
     missing = []
     for rule, text in errors(contract, record):
-        found = re.fullmatch(r"\$: '([^']+)' is a required property", text)
+        found = re.fullmatch(r"\$: '([^']+)' is a required property", text) or re.fullmatch(
+            r"\$: the fields must include (.+)", text
+        )
         if rule == "schema" and found:
             missing.append(found.group(1))
         else:
@@ -138,7 +142,8 @@ def scaffold(kind: str, values: dict[str, str]) -> list[ScaffoldFile]:
     Returns
     -------
     list of ScaffoldFile
-        Each record in the order of the declaration, with the required fields that it omits.
+        Each record in the order of the declaration, with the required fields and the choices
+        among required fields that it omits.
 
     Raises
     ------

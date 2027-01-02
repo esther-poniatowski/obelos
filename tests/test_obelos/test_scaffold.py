@@ -37,6 +37,8 @@ def test_review_writes_the_layout_of_a_review_folder() -> None:
         "pooling-study/assignment.yml",
         "pooling-study/mandate.yml",
         "pooling-study/round-01/source.yml",
+        "pooling-study/round-01/synopsis.yml",
+        "pooling-study/round-01/nomenclature.yml",
         "pooling-study/round-01/appraisal.yml",
         "pooling-study/round-01/round.yml",
     ]
@@ -46,7 +48,7 @@ def test_each_link_names_a_record_of_the_set_with_an_admitted_contract() -> None
     built = _built()
     types = {item.record["id"]: item.record["_schema"] for item in built}
     found = [(item.record["id"], link) for item in built for link in links(item.record)]
-    assert len(found) == 6
+    assert len(found) == 8
     for _, link in found:
         target = types[link.address["id"]]
         assert admits(link.contracts, target)
@@ -57,6 +59,13 @@ def test_a_record_omits_only_required_fields() -> None:
     assert missing["mandate.pooling-study"] == ["decision", "scope", "criteria"]
     assert missing["assignment.pooling-study"] == ["competing_interests"]
     assert missing["round.pooling-study.first"] == []
+
+
+def test_a_record_lists_an_unmet_choice_among_required_fields_as_one_field_to_fill() -> None:
+    missing = {item.record["id"]: item.missing for item in scaffold("review", REVIEW)}
+    choice = "question or contributions or main_claims or dropped"
+    assert missing["synopsis.pooling-study.first"] == [choice]
+    assert missing["nomenclature.pooling-study.first"] == ["terms or symbols or dropped"]
 
 
 def test_a_declared_field_unknown_to_the_schema_stops_the_scaffold(
@@ -98,6 +107,7 @@ def test_command_writes_the_files_and_lists_the_fields_to_fill(tmp_path: Path) -
     round_ = yaml.safe_load((tmp_path / "pooling-study/round-01/round.yml").read_text())
     assert round_["appraisal"] == {"id": "appraisal.pooling-study.first"}
     assert "  To fill: decision, scope, criteria" in result.stdout
+    assert "  To fill: terms or symbols or dropped" in result.stdout
 
 
 def test_command_refuses_existing_files_without_force(tmp_path: Path) -> None:

@@ -15,6 +15,16 @@
   type: obelos:source
   record:
     id: 'source.{name}.first'
+- path: '{name}/round-01/synopsis.yml'
+  type: obelos:synopsis
+  record:
+    id: 'synopsis.{name}.first'
+    source: {id: 'source.{name}.first'}
+- path: '{name}/round-01/nomenclature.yml'
+  type: obelos:nomenclature
+  record:
+    id: 'nomenclature.{name}.first'
+    source: {id: 'source.{name}.first'}
 - path: '{name}/round-01/appraisal.yml'
   type: obelos:appraisal
   record:

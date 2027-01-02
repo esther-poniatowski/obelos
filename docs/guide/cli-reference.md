@@ -93,17 +93,19 @@ obelos scaffold venue NAME [--output-dir FOLDER] [--force]
 obelos scaffold review NAME --venue VENUE [--output-dir FOLDER] [--force]
 ```
 
-A name must hold lowercase letters and digits, joined by single hyphens, such as `invented-journal`. The kind `venue` consists of two files: the venue record `NAME.yml`, of identifier `venue.NAME`, and its criteria set `NAME.criteria.yml`, of identifier `criteria.NAME`. Both files are shared by the reviews for the venue. The kind `review` consists of five records in the folder `NAME`:
+A name must hold lowercase letters and digits, joined by single hyphens, such as `invented-journal`. The kind `venue` consists of two files: the venue record `NAME.yml`, of identifier `venue.NAME`, and its criteria set `NAME.criteria.yml`, of identifier `criteria.NAME`. Both files are shared by the reviews for the venue. The kind `review` consists of seven records in the folder `NAME`:
 
 | File | Identifier | Links |
 | --- | --- | --- |
 | `assignment.yml` | `assignment.NAME` | the venue named by `--venue` |
 | `mandate.yml` | `mandate.NAME` | none |
 | `round-01/source.yml` | `source.NAME.first` | none |
+| `round-01/synopsis.yml` | `synopsis.NAME.first` | the source |
+| `round-01/nomenclature.yml` | `nomenclature.NAME.first` | the source |
 | `round-01/appraisal.yml` | `appraisal.NAME.first` | the source and the mandate |
 | `round-01/round.yml` | `round.NAME.first` | the assignment and the appraisal |
 
-The required fields left out of a record are printed after the path of its file. Until they are filled by the reviewer, they are reported as defects by the command `obelos check`. An existing file of the scaffold is replaced only with the option `--force`. Without this option, no file is written when one of the files exists. A failure to write one file also leaves every file of the scaffold unwritten.
+The required fields left out of a record are printed after the path of its file. A choice among required fields is printed as one entry, such as `terms or symbols or dropped` for the nomenclature. Until the reviewer fills them, the command `obelos check` reports these fields and choices as defects. An existing file of the scaffold is replaced only with the option `--force`. Without this option, no file is written when one of the files exists. A failure to write one file also leaves every file of the scaffold unwritten.
 
 | Option | Description |
 | ------ | ----------- |
