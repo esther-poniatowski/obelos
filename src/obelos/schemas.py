@@ -23,6 +23,15 @@ from .records import Record, contract_of
 MESSAGE_LENGTH = 200
 
 
+class Omissions(NamedTuple):
+    """Content that a record omits at its top, apart from its other defects."""
+
+    fields: list[str]
+    """Each required field absent, or each choice among them, such as `terms or symbols`."""
+    defects: list[tuple[str, str]]
+    """Each other defect, as `errors` returns it."""
+
+
 class Link(NamedTuple):
     """Address written in a record, with the contracts that its target can have."""
 
@@ -93,15 +102,29 @@ def _unique_by(_validator: Any, rules: Any, items: Any, _schema: Any) -> Iterato
             yield ValidationError(f"two items have the {rule["key"]} {value}")
 
 
+def _choice(branches: Any) -> str | None:
+    """Return the alternatives of required fields that a list of branches states, or None.
+
+    Examples
+    --------
+    >>> _choice([{"required": ["terms"]}, {"required": ["symbols", "dropped"]}])
+    'terms or symbols and dropped'
+    >>> _choice([{"const": "met"}]) is None
+    True
+    """
+    if not all(isinstance(branch, dict) and set(branch) == {"required"} for branch in branches):
+        return None
+    return " or ".join(" and ".join(branch["required"]) for branch in branches)
+
+
 def _branch_message(error: ValidationError) -> str | None:
     """Return a description of a value that satisfies no alternative of its schema."""
     branches: Any = error.validator_value
     if all("const" in branch for branch in branches):
         names = ", ".join(str(branch["const"]) for branch in branches)
         return f"{error.instance!r} is not one of: {names}"
-    if all(set(branch) == {"required"} for branch in branches):
-        names = " or ".join(" and ".join(branch["required"]) for branch in branches)
-        return f"the fields must include {names}"
+    if (choice := _choice(branches)) is not None:
+        return f"the fields must include {choice}"
     best = best_match([error])
     if best is None or best is error:
         return None
@@ -142,6 +165,51 @@ def errors(contract: str, record: Record) -> list[tuple[str, str]]:
         The rule violated, `schema` or `unique`, and the place of the defect with its description.
     """
     return [_defect(error) for error in _reported(contract, record)]
+
+
+def omissions(contract: str, record: Record) -> Omissions:
+    """Return the required fields and the choices that a record omits at its top, and its defects.
+
+    A field is omitted when a requirement at the top of the record names it and the record lacks
+    it. A choice is omitted when the record satisfies none of the alternatives that each require
+    fields. Every other error of the schema is a defect.
+
+    Parameters
+    ----------
+    contract : str
+        Contract of the record.
+    record : Record
+        Content of the record.
+
+    Returns
+    -------
+    Omissions
+        The omitted fields and choices in the order of the schema, and the other defects.
+    """
+    fields: list[str] = []
+    defects: list[tuple[str, str]] = []
+    for error in _reported(contract, record):
+        names = _omitted(error)
+        if names is None:
+            defects.append(_defect(error))
+        fields.extend(name for name in names or [] if name not in fields)
+    return Omissions(fields, defects)
+
+
+def _omitted(error: ValidationError) -> list[str] | None:
+    """Return the fields or the choice that an error at the top of a record omits, or None."""
+    if error.absolute_path or not isinstance(error.instance, dict):
+        return None
+    value: Any = error.validator_value
+    if error.validator == "required":
+        return [name for name in value if name not in error.instance]
+    if error.validator in ("anyOf", "oneOf") and (choice := _choice(value)) is not None:
+        satisfied = any(
+            all(name in error.instance for name in branch["required"]) for branch in value
+        )
+        if not satisfied:
+            return [choice]
+    return None
 
 
 def _reported(contract: str, record: Record) -> list[ValidationError]:

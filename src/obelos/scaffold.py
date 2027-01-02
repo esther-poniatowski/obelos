@@ -24,7 +24,7 @@ import yaml
 from anagraphe_read import addressing_schema
 
 from .records import Record
-from .schemas import contracts, documents, errors
+from .schemas import contracts, documents, omissions
 
 
 class ScaffoldError(ValueError):
@@ -116,16 +116,11 @@ def _filled(value: Any, values: dict[str, str]) -> Any:
 
 def _missing(contract: str, record: Record) -> list[str]:
     """Return the required fields and choices absent from a record, and stop at any other defect."""
-    missing = []
-    for rule, text in errors(contract, record):
-        found = re.fullmatch(r"\$: '([^']+)' is a required property", text) or re.fullmatch(
-            r"\$: the fields must include (.+)", text
-        )
-        if rule == "schema" and found:
-            missing.append(found.group(1))
-        else:
-            raise DeclarationError(f"the record {record["id"]} would be invalid: {text}")
-    return missing
+    found = omissions(contract, record)
+    if found.defects:
+        _, text = found.defects[0]
+        raise DeclarationError(f"the record {record["id"]} would be invalid: {text}")
+    return found.fields
 
 
 def scaffold(kind: str, values: dict[str, str]) -> list[ScaffoldFile]:

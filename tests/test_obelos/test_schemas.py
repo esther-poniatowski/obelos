@@ -12,6 +12,7 @@ from jsonschema import Draft202012Validator
 
 from obelos import schemas
 from obelos.records import Record
+from obelos.scaffold import scaffold
 
 from .schema_validation import DOCUMENTS, ROOT, errors
 
@@ -599,3 +600,51 @@ def test_a_value_of_the_wrong_type_among_alternatives_reports_only_its_type(
     place = f"$.{field}[0]"
     found = [text for _, text in schemas.errors(contract, record) if text.startswith(place)]
     assert found == [f"{place}: 123 is not of type 'object'"]
+
+
+def test_omissions_list_required_fields_and_choices_at_the_top_in_schema_order() -> None:
+    """A record without content lists each absent field and the choice among content fields."""
+    mandate = schemas.omissions("obelos:mandate@2", {"_schema": "obelos:mandate@2", "id": "m.x"})
+    assert mandate == schemas.Omissions(["decision", "scope", "criteria"], [])
+    synopsis = {"_schema": "obelos:synopsis@3", "id": "s.x", "source": {"id": "source.x"}}
+    choice = "question or contributions or main_claims or dropped"
+    assert schemas.omissions("obelos:synopsis@3", synopsis) == schemas.Omissions([choice], [])
+
+
+def test_a_required_field_below_the_top_is_a_defect_and_no_omission() -> None:
+    """Only the top of a record can be left for the reviewer to fill."""
+    record = {"_schema": "obelos:synopsis@3", "id": "s.x", "source": {}, "question": {}}
+    found = schemas.omissions("obelos:synopsis@3", record)
+    assert found.fields == []
+    assert found.defects
+
+
+def test_a_record_that_satisfies_two_exclusive_choices_is_a_defect(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A choice is omitted only when no alternative is satisfied."""
+    schema = {"type": "object", "oneOf": [{"required": ["a"]}, {"required": ["b"]}]}
+    monkeypatch.setattr(schemas, "_validator", lambda _contract: Draft202012Validator(schema))
+    assert schemas.omissions("any", {}) == schemas.Omissions(["a or b"], [])
+    both = schemas.omissions("any", {"a": 1, "b": 2})
+    assert both.fields == [] and len(both.defects) == 1
+
+
+def test_alternatives_that_constrain_values_at_the_top_are_a_defect(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Only alternatives that each require fields state a choice to fill."""
+    schema = {"type": "object", "anyOf": [{"required": ["a"]}, {"properties": {"b": {"const": 1}}}]}
+    monkeypatch.setattr(schemas, "_validator", lambda _contract: Draft202012Validator(schema))
+    found = schemas.omissions("any", {"b": 2})
+    assert found.fields == [] and len(found.defects) == 1
+
+
+def test_omissions_do_not_depend_on_the_wording_of_messages(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A reworded message leaves the omitted fields of every scaffolded record unchanged."""
+    values = {"name": "pooling-study", "venue": "venue.invented-journal"}
+    before = [item.missing for item in scaffold("review", values)]
+    monkeypatch.setattr(schemas, "_message", lambda _error: "reworded")
+    assert [item.missing for item in scaffold("review", values)] == before
