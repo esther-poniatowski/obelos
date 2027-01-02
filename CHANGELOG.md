@@ -35,3 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - The roles of a change are `blocking` and `non-blocking`, in place of `condition` and `correction`.
 - The critical findings of a round are listed under `critical_flaws`, in place of `without_remedy`, and their severity is `critical`, in place of `decisive`.
 - The names of the peer-review records follow the terms of the sources of peer review: the reader `editors`, the levels `knowledgeable` and `passing-knowledge`, the `threshold` of a criterion, the `completion` of a round, the follow-up statuses `addressed`, `partly-addressed` and `not-addressed`, the `criterion_results` of an appraisal, and the material types of Crossref and JATS4R.
+
+### Fixed
+
+- A value of the wrong type among alternatives, such as a number in place of a change of a round, receives only the message of its type. Before, `obelos check` also reported the fields that the alternatives require, and a fragment of the schema for a value that satisfies several alternatives.

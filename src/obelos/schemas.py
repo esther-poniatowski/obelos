@@ -141,13 +141,29 @@ def errors(contract: str, record: Record) -> list[tuple[str, str]]:
     list of tuple of str
         The rule violated, `schema` or `unique`, and the place of the defect with its description.
     """
+    return [_defect(error) for error in _reported(contract, record)]
+
+
+def _reported(contract: str, record: Record) -> list[ValidationError]:
+    """Return the errors of a record, without those that follow from a value of the wrong type.
+
+    A value of the wrong type, such as a number in place of a mapping, satisfies each alternative
+    that constrains only the fields of a mapping. The errors of these alternatives would name
+    fields that the value cannot hold, so only the error of the type is kept at that place.
+    """
+    found = list(_validator(contract).iter_errors(record))
+    mistyped = {error.json_path for error in found if error.validator == "type"}
     return [
-        (
-            "unique" if error.validator == "x-rules" else "schema",
-            f"{error.json_path}: {_message(error)}",
-        )
-        for error in _validator(contract).iter_errors(record)
+        error
+        for error in found
+        if not (error.validator in ("oneOf", "anyOf") and error.json_path in mistyped)
     ]
+
+
+def _defect(error: ValidationError) -> tuple[str, str]:
+    """Return the rule violated by an error, and the place of the error with its description."""
+    rule = "unique" if error.validator == "x-rules" else "schema"
+    return rule, f"{error.json_path}: {_message(error)}"
 
 
 def links(record: Record) -> list[Link]:

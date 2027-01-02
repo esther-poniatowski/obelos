@@ -580,3 +580,22 @@ def test_the_latest_major_writes_titles_as_labels_and_descriptions_as_glosses(na
         if (defects := _wording_defects(text))
     ]
     assert not found, found[:5]
+
+
+MISTYPED = [
+    ("obelos:appraisal@4", "follow_up"),
+    ("obelos:appraisal@5", "follow_up"),
+    ("obelos:round@4", "changes"),
+    ("obelos:round@5", "changes"),
+]
+
+
+@pytest.mark.parametrize(("contract", "field"), MISTYPED)
+def test_a_value_of_the_wrong_type_among_alternatives_reports_only_its_type(
+    contract: str, field: str
+) -> None:
+    """A number in place of a mapping satisfies every alternative, which adds no message."""
+    record = {"_schema": contract, "id": "record.invented", field: [123]}
+    place = f"$.{field}[0]"
+    found = [text for _, text in schemas.errors(contract, record) if text.startswith(place)]
+    assert found == [f"{place}: 123 is not of type 'object'"]
