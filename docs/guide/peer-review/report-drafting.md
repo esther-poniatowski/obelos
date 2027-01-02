@@ -1,6 +1,6 @@
 # Report Drafting
 
-The round holds one *answer* for each field of the report form of the venue that no grade fills: a text, the option of a menu, or the files of a field that receives files. A text answer holds one continuous text or several comments, as defined in the [index](index.md). One comment can cite several changes and findings, and one finding can support several comments. A comment is substantive when it presents a substantive defect, as defined in the [judgment rules](judgment-rules.md).
+The round holds one *answer* for each field of the report form of the venue that no grade fills: a text, the option of a menu, or the files of a field that receives files. A text answer holds one continuous text, several comments, or a text followed by comments, as defined in the [index](index.md). One comment can cite several changes and findings, and one finding can support several comments. A comment is substantive when it presents a substantive defect, as defined in the [judgment rules](judgment-rules.md).
 
 ## Answers
 
@@ -49,11 +49,12 @@ The agreement between the comments, the findings and the form is verified by the
 - at a venue that requests no changes, a round with changes or with critical flaws;
 - a finding with both a change and an entry under `critical_flaws`, or a point both presented and omitted;
 - a comment that cites a change or a request absent from its round;
-- an open point, a question to the authors, a change or a request presented by no comment and by no document, and absent from `omitted`;
+- an open finding, an open question or an open concern presented by no comment and by no document, and absent from `omitted`;
+- a change presented by no comment and by no document, or a request cited by no comment;
 - a criticism or a question that reaches the editors but not the authors;
-- a document uploaded by no answer, or a file that holds no document of the round.
+- a document uploaded by no answer, or a file that names a document absent from the round.
 
-Three cases to read again are also listed: a minor finding that affects a claim, a major finding that affects none, and a passage affected alone that is cited by no part of the synopsis. Two checks must still be made by the reviewer:
+Once no defect remains, four cases to read again are listed: a minor finding that affects a claim, a major finding that affects none, a finding that affects only claims dropped by the version under review, and a passage affected alone that is cited by no part of the synopsis. Two checks must still be made by the reviewer:
 
 1. Check that the option selected for the recommendation names the outcome of the round.
 2. **Revision round:** check that each judgment that departs from the earlier report states the reason for the change ([consistency with the first review](https://www.cs.princeton.edu/~jrex/teaching/spring2005/fft/reviewing.html)).

@@ -42,7 +42,7 @@ Each defect must receive the first severity whose condition holds. The place of 
 | major | The favorable advice of the reviewer depends on the change, because a main claim loses a support or a required criterion of the mandate fails. | cited by a change with the role `blocking` |
 | minor | No other condition holds. | cited only by changes with the role `non-blocking` |
 
-A suggestion outside the scope of the study or of the criteria of the venue makes no change, and must stay out of the report ([out-of-scope requests](https://explore.plos.org/reviewer-resources/how-to-write-a-peer-review)). At a venue that requests no changes, such as a funding agency, an open defect cites no change, and its severity is `none`.
+A suggestion outside the scope of the study or of the criteria of the venue makes no change, and must stay out of the report ([out-of-scope requests](https://explore.plos.org/reviewer-resources/how-to-write-a-peer-review)). At a venue that requests no changes, such as a funding agency, an open defect is cited by no change, and its severity is `none`.
 
 ## Recommendation
 

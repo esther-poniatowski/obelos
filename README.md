@@ -34,8 +34,8 @@ Reading notes and review reports usually state a judgment without the passage, t
 
 ### Advantages
 
-- **Traceable judgments:** each finding names a passage, a criterion and its evidence.
-- **Explicit coverage:** each evaluation states the parts checked and the parts left unchecked.
+- **Traceable judgments:** each finding names its target, such as a passage, its criterion and its evidence.
+- **Explicit coverage:** each evaluation can state the parts checked and the parts left unchecked.
 - **One model for two uses:** peer review and literature assessment share their findings and their criteria.
 - **Optional depth:** an evaluation can cite passages alone, or the argument of the authors recorded in Logismos.
 
@@ -46,6 +46,7 @@ Reading notes and review reports usually state a judgment without the passage, t
 - [X] **Diagnostics:** display the version of the package and the platform.
 - [X] **Evaluation records:** describe the source, the synopsis, the approach, the nomenclature, the criteria, the mandate and the appraisal with its findings.
 - [X] **Peer review:** describe the venue, the assignment, the rounds, the requested changes and the answers sent.
+- [X] **New records:** write the linked records of a new peer review or of a new venue, and list the required fields that remain to fill.
 - [X] **Validation:** report the defects of the records of an evaluation, and the severity of each finding.
 - [X] **Report documents:** write one resolved record per document of the report of a round, for a template to typeset.
 - [ ] **Literature assessment:** record searches, screening decisions and comparisons across studies.
@@ -102,6 +103,8 @@ For academic use, citations in various formats can be generated with the GitHub 
 - **[jsonschema](https://python-jsonschema.readthedocs.io/)** and **[referencing](https://referencing.readthedocs.io/)** -- Validation of the records.
 - **[PyYAML](https://pyyaml.org/)** -- Reading of the records.
 - **[Anagraphe](https://github.com/esther-poniatowski/anagraphe)** -- Definitions of the addresses between records.
+- **[Metaplasmos](https://github.com/esther-poniatowski/metaplasmos)** (optional) -- Conversion of the report documents through the default template.
+- **[Logismos](https://github.com/esther-poniatowski/logismos)** (optional, installed by the file `environment.yml` alone) -- Support report for a premise or a step rejected in a finding.
 
 ---
 

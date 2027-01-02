@@ -31,7 +31,13 @@ Every record of the evaluation must be given to the command `obelos check`, by t
 obelos check peer-reviews/first-submission venues
 ```
 
-For the two rounds of the invented manuscript, each appraisal is displayed with its outcome, the options selected in the form of the venue, and the open findings by severity:
+The two rounds of the invented manuscript are recorded in a [test file of the repository](../../tests/records/journal.yml), which must be read with the folder of the example:
+
+```sh
+obelos check examples/pooling-of-correlated-noise tests/records/journal.yml
+```
+
+Each appraisal is displayed with its outcome, the options selected in the form of the venue, and the open findings by severity:
 
 ```text
 appraisal.pooling-of-correlated-noise
@@ -60,7 +66,7 @@ Points to read again:
 No defects found.
 ```
 
-The severity follows from the entries of the evaluator in the round, as defined in the [decision on the peer-review records](../adr/0003-peer-review-records.md). The value `none` marks an open finding without any change requested. For an appraisal without a round, the criterion status of each open finding is displayed instead. A point to read again violates no rule: here, the finding affects the contribution, although its change is non-blocking.
+The severity follows from the entries of the evaluator in the round, as defined in the [decision on the peer-review records](../adr/0003-peer-review-records.md). The value `none` marks an open finding for which the round holds neither a requested change nor an argument against any change. For an appraisal without a round, the criterion status of each open finding is displayed instead. A point to read again violates no rule: here, the finding affects the contribution, although its change is non-blocking.
 
 ## Correct a defect
 
@@ -83,7 +89,7 @@ A round in preparation has defects until each open finding is shown or omitted, 
 When a field of the venue cannot hold the report, such as a field that displays no mathematics, the report must be written as a document of the round. That document must be uploaded by an answer of the round. The resolved record of each document is written by the command `obelos report-documents`, and can then be converted by Metaplasmos into LaTeX or Markdown through a template. For the second round of the invented manuscript, the resolved record of the document `assessment` is written into the folder `documents` by the following command:
 
 ```sh
-obelos report-documents round.pooling.second peer-reviews/first-submission venues --output documents
+obelos report-documents round.pooling.second examples/pooling-of-correlated-noise tests/records/journal.yml --output documents
 ```
 
 The constraint on the output folder and the defects that stop the command are stated in the [CLI reference](cli-reference.md#report-documents). The specification file required to convert a document with the default template of Obelos is given in the same section. With this template, each open finding is printed in the comment form of the [report drafting](peer-review/report-drafting.md) guide.
