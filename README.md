@@ -23,10 +23,10 @@ Records the evaluation of scholarly works, from located findings to a decision.
 
 Obelos serves researchers who evaluate the work of other authors. The two main uses are the peer review of a submission and the assessment of published studies. Both evaluations follow the same course: the researcher reads a work under stated criteria, records findings on precise passages, and reaches a decision.
 
-The tool is named after the *obelos*, the sign by which the Homeric scholars of Alexandria marked a doubtful passage. The records of Obelos also hold favorable findings.
+The tool is named after the *obelos*, the sign by which the Homeric scholars of Alexandria marked a doubtful passage. Favorable findings can also be recorded in Obelos.
 
 > [!NOTE]
-> The repository holds the [record model](docs/internals/record-model.md) and the [record schemas](src/obelos/data/schemas/) of an evaluation and of a peer review. The command `obelos check` validates these records.
+> The records of an evaluation and of a peer review are defined by the [record model](docs/internals/record-model.md) and by the [record schemas](src/obelos/data/schemas/). These records can be validated with the command `obelos check`.
 
 ### Motivation
 
@@ -50,19 +50,19 @@ Reading notes and review reports usually state a judgment without the passage, t
 - [X] **Report documents:** write one resolved record per document of the report of a round, for a template to typeset.
 - [ ] **Literature assessment:** record searches, screening decisions and comparisons across studies.
 
-The [task list](TODO.md) states the order and the acceptance criteria of the planned features.
+The order and the acceptance criteria of the planned features are stated in the [task list](TODO.md).
 
 ---
 
 ## Quick Start
 
-After the [installation](docs/guide/installation.md), the command below validates the [review of an invented manuscript](examples/pooling-of-correlated-noise/README.md) and displays its outcome and its open findings:
+After the [installation](docs/guide/installation.md), the [review of an invented manuscript](examples/pooling-of-correlated-noise/README.md) can be validated with the following command, which also displays its outcome and its open findings:
 
 ```sh
 obelos check examples/pooling-of-correlated-noise
 ```
 
-The [usage guide](docs/guide/usage.md) explains the report.
+The displayed report is explained in the [usage guide](docs/guide/usage.md).
 
 ---
 
@@ -84,7 +84,7 @@ The [usage guide](docs/guide/usage.md) explains the report.
 
 ## Contributing
 
-The [contribution guide](CONTRIBUTING.md) describes the development setup and the commit format.
+The development setup and the commit format are described in the [contribution guide](CONTRIBUTING.md).
 
 ---
 
@@ -94,7 +94,7 @@ The [contribution guide](CONTRIBUTING.md) describes the development setup and th
 
 **Author**: @esther-poniatowski
 
-For academic use, the GitHub "Cite this repository" feature generates citations in various formats. The [citation metadata](CITATION.cff) file is also available.
+For academic use, citations in various formats can be generated with the GitHub "Cite this repository" feature. The [citation metadata](CITATION.cff) file is also available.
 
 ### Third-Party Dependencies
 
