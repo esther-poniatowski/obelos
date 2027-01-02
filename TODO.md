@@ -14,7 +14,7 @@ tags: [tasks]
 - [x] Provide a command that creates the files of a new evaluation, since a minimal review takes seven files. 🆔 evaluation-scaffold ⛔ evaluation-schemas
 - [ ] Let `obelos scaffold` add the next round of a review: a source and an appraisal that each name their earlier record under `previous`, and a round, in the folder of the round. 🆔 scaffold-round ⛔ evaluation-scaffold
 - [ ] Restore the earlier files when `obelos scaffold` fails during the final replacement. The function `write` of the [scaffold module](src/obelos/scaffold.py) replaces the files one by one, so a failure can leave some of them replaced, although the guide states that none is written. Remove also the temporary file whose own writing fails. 🆔 scaffold-partial-write ⛔ evaluation-scaffold
-- [ ] Complete the truncated sentence "Several" in the opening comment of the [venue scaffold](src/obelos/data/scaffolds/venue.yml). 🆔 scaffold-venue-comment ⛔ evaluation-scaffold
+- [x] Remove the opening comment of the [venue scaffold](src/obelos/data/scaffolds/venue.yml), whose sentence "Several" was truncated, since the docstring of the scaffold module and the CLI reference state its facts. 🆔 scaffold-venue-comment ⛔ evaluation-scaffold
 - [x] Settle the [open points of the trial](docs/audits/peer-review-schemas/trial.md#open-points) and the two remaining proposals of the [third review](docs/audits/peer-review-schemas/third-review.md): the name of the field `weakened`, and a comment without its own text. 🆔 open-record-points
 
 ## Peer review

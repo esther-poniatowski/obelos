@@ -1,7 +1,3 @@
-# Files of a new peer review, in the layout of a review folder: the assignment and the mandate
-# serve every round, and the folder round-01 holds the records of the first round. Each string
-# can name a value of the command between braces: {name} for the review, {venue} for the record
-# of the venue. The command gives each record the latest major of its type.
 - path: '{name}/assignment.yml'
   type: obelos:assignment
   record:
