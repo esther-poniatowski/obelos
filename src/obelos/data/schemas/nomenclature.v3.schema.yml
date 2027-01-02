@@ -27,7 +27,6 @@ properties:
     description: the version of the work described
     x-target-contract: ['obelos:source']
   terms:
-    title: terms
     description: the terms that the work defines or uses in a particular sense, with one entry per meaning
     type: array
     minItems: 1
@@ -49,7 +48,6 @@ properties:
           title: definition
           description: the meaning, as the authors state it or use it
         forms:
-          title: forms
           description: the forms that the authors use for this meaning, such as an abbreviation or a second notation
           type: array
           minItems: 1
@@ -73,7 +71,6 @@ properties:
                 description: the identifier of a passage declared by the source
         correspondence: {$ref: '#/$defs/correspondence'}
   symbols:
-    title: symbols
     description: the symbols of the work, with one entry per meaning
     type: array
     minItems: 1
@@ -95,7 +92,6 @@ properties:
           title: definition
           description: the meaning, as the authors state it or use it
         forms:
-          title: forms
           description: the forms that the authors use for this meaning, such as an abbreviation or a second notation
           type: array
           minItems: 1
@@ -106,7 +102,6 @@ properties:
             required: [symbol]
             properties:
               symbol:
-                title: symbol
                 description: the symbol, as the authors write it
                 type: string
                 pattern: \S
@@ -136,7 +131,6 @@ $defs:
     required: [relation, expression]
     properties:
       relation:
-        title: relation
         description: the meaning of the evaluator, compared with the meaning of the authors
         oneOf:
         - {const: same, description: identical meanings}

@@ -36,7 +36,6 @@ properties:
     description: the role of the reviewer in this assignment, in the terms of the venue, such as a primary or a secondary reviewer at a funding agency, or an area chair at a conference
     examples: [reviewer, primary-reviewer, secondary-reviewer, area-chair, editor]
   expertise:
-    title: expertise
     description: the competence of the reviewer in each area of the work
     type: array
     minItems: 1
@@ -51,14 +50,12 @@ properties:
           title: area
           description: the topic or the method concerned
         level:
-          title: level
           description: the knowledge of the reviewer in this area
           oneOf:
           - {const: expert, description: reviewer who publishes in this area}
           - {const: knowledgeable, description: reviewer who uses the results or the methods of this area}
           - {const: passing-knowledge, description: reviewer who follows an exposition of this area}
   competing_interests:
-    title: competing interests
     description: the interests of the reviewer; an empty list states that the reviewer has none
     type: array
     items:

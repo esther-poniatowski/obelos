@@ -17,7 +17,6 @@ properties:
     examples: [criteria.theoretical-work]
   title: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line', title: title, description: the name of the set}
   criteria:
-    title: criteria
     description: the criteria of the set
     type: array
     minItems: 1
@@ -41,20 +40,17 @@ properties:
           description: one sentence that is true of a work that satisfies the criterion
           examples: [No earlier publication states the main result.]
         object:
-          title: object
           description: the unit to which the condition applies
           type: object
           additionalProperties: false
           required: [unit]
           properties:
             unit:
-              title: unit
               description: the whole work, or each claim of the work
               oneOf:
               - {const: work, description: condition on the whole work}
               - {const: claim, description: condition on each claim}
             support_types:
-              title: support types
               description: the types of support that a claim must have for the criterion to apply; absent when the criterion applies to every claim
               type: array
               minItems: 1
@@ -70,7 +66,6 @@ properties:
           then:
             properties: {support_types: false}
         cites_prior_work:
-          title: cites prior work
           description: requires each finding that the target does not satisfy the criterion to cite another work among its reasons against the target; a criterion of novelty sets it, because only an earlier work shows that a result is not new
           type: boolean
         test:
@@ -82,7 +77,6 @@ properties:
           title: origin
           description: the link to the guideline or the venue page that states the criterion, or the word evaluator when the evaluator wrote it, or the word obelos when Obelos ships the criterion from refereeing practice without a cited guideline
         scale:
-          title: scale
           description: the grades of a criterion that admits degrees, from the lowest to the highest
           type: array
           minItems: 2
@@ -97,11 +91,7 @@ properties:
             - required: [source_label]
             properties:
               grade: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier', title: grade, description: the name of the grade}
-              source_label:
-                title: source label
-                description: the label that the origin of the criterion gives to the grade, copied exactly
-                type: string
-                pattern: \S
+              source_label: {description: 'the label that the origin of the criterion gives to the grade, copied exactly', type: string, pattern: \S}
               definition:
                 $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
                 title: definition

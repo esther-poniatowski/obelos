@@ -28,7 +28,6 @@ properties:
     description: the version of the work described
     x-target-contract: ['obelos:source']
   question:
-    title: question
     description: the question that the work addresses
     type: object
     additionalProperties: false
@@ -43,7 +42,6 @@ properties:
         title: passage
         description: the identifier of a passage declared by the source
   contributions:
-    title: contributions
     description: the contributions that the authors claim
     type: array
     minItems: 1
@@ -69,7 +67,6 @@ properties:
           title: passage
           description: the identifier of a passage declared by the source
         prior_work:
-          title: prior work
           description: the closest earlier works cited by the authors
           type: array
           minItems: 1
@@ -88,7 +85,6 @@ properties:
                 title: difference
                 description: the difference that the authors state between both works
   main_claims:
-    title: main claims
     description: the claims that the authors present as their main results; the list states no judgment of the evaluator
     type: array
     minItems: 1

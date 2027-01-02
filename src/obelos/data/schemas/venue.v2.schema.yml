@@ -24,7 +24,6 @@ properties:
     title: organization
     description: the publisher, the society or the agency responsible for the venue
   pages:
-    title: pages
     description: the links to the pages that state the terms
     type: array
     minItems: 1
@@ -46,7 +45,6 @@ properties:
     description: the criteria set that holds the criteria of the venue
     x-target-contract: ['obelos:criteria-set']
   identity_transparency:
-    title: identity transparency
     description: the identities that the review reveals, in the terms of the peer-review standard ANSI/NISO Z39.106-2023; at a double- or triple-anonymized venue, the source of a round names no author
     oneOf:
     - {const: all-identities-visible, description: identities of the authors and of the reviewers known to each other}
@@ -56,7 +54,6 @@ properties:
       description: identities of the authors hidden from the reviewers and the handling editor, and identities of the reviewers hidden from the authors
     - {const: unstated, description: identities revealed by the review left unstated by the venue}
   practices:
-    title: practices
     description: the acts of the reviewer that the venue permits, forbids or restricts; each of the four acts share-the-work, keep-copies, use-external-tools and involve-another-reviewer needs an entry; other acts, such as reveal-own-identity, are optional
     type: array
     x-rules:
@@ -89,7 +86,6 @@ properties:
           title: act
           description: the act of the reviewer, named by a verb and its object
         permission:
-          title: permission
           description: whether the venue allows the act
           oneOf:
           - {const: permitted, description: act allowed by the venue}
@@ -101,13 +97,11 @@ properties:
           title: conditions
           description: the conditions under which the venue allows the act
         actions:
-          title: actions
           description: the actions that the venue requires of the reviewer for this act
           type: array
           minItems: 1
           items: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line'}
         sources:
-          title: sources
           description: the pages of the venue that state the rule
           type: array
           minItems: 1
@@ -121,20 +115,17 @@ properties:
       else:
         properties: {conditions: false}
   competing_interests:
-    title: competing interests
     description: the duties of a reviewer who has a competing interest
     type: object
     additionalProperties: false
     required: [actions]
     properties:
       actions:
-        title: actions
         description: the actions that the venue requires of the reviewer
         type: array
         minItems: 1
         items: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line'}
       sources:
-        title: sources
         description: the pages of the venue that state the rule
         type: array
         minItems: 1
@@ -147,27 +138,23 @@ properties:
     required: [actions]
     properties:
       actions:
-        title: actions
         description: the actions that the venue requires of the reviewer, such as a confidential report to the editor
         type: array
         minItems: 1
         items: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line'}
       sources:
-        title: sources
         description: the pages of the venue that state the rule
         type: array
         minItems: 1
         items: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line'}
   earlier_reviews:
-    title: earlier reviews
     description: the instruction of the venue on the earlier reviews of the work
     oneOf:
     - {const: assess, description: response to the earlier reviews assessed by the reviewer}
     - {const: ignore, description: earlier reviews left out of account by the reviewer}
     - {const: unstated, description: no instruction from the venue}
-  requests_changes: {title: requests changes, description: whether the venue asks the reviewer for changes to the work, type: boolean}
+  requests_changes: {description: whether the venue asks the reviewer for changes to the work, type: boolean}
   report_form:
-    title: report form
     description: the fields that the reviewer completes, in the order of the venue
     type: array
     minItems: 1
@@ -190,9 +177,8 @@ properties:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
           title: label
           description: the name that the venue gives to the field, copied exactly
-        mandatory: {title: mandatory, description: whether the venue refuses a report without an answer, type: boolean}
+        mandatory: {description: whether the venue refuses a report without an answer, type: boolean}
         options:
-          title: options
           description: the answers among which the reviewer selects one, copied exactly
           type: array
           minItems: 1
@@ -201,13 +187,12 @@ properties:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
           title: criterion
           description: the criterion whose grade fills the field; the round then holds no answer for it
-        files: {title: files, description: 'whether the field receives uploaded files, such as a report typeset as a PDF', type: boolean}
+        files: {description: 'whether the field receives uploaded files, such as a report typeset as a PDF', type: boolean}
         constraints:
           $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
           title: constraints
           description: the limits that the venue sets on the answer, such as a number of characters, the formats of the files, or a text field that does not display mathematics
         readers:
-          title: readers
           description: the persons who read the answer
           type: array
           minItems: 1

@@ -17,35 +17,27 @@ properties:
     examples: [source.sparse-coding-capacity.submitted]
   title: {$ref: 'https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line', title: title, description: the title of the work}
   authors:
-    title: authors
     description: the authors of the work; absent when their names are hidden
     type: array
     minItems: 1
     items: {type: string, pattern: \S}
   citation_key:
-    title: citation key
     description: the key of the work in the bibliography, when the bibliography holds it
     type: string
     minLength: 1
     x-kind: label
   version:
-    title: version
     description: the exact version evaluated
     type: object
     additionalProperties: false
     required: [label]
     properties:
       label:
-        title: label
         description: the name of the version
         type: string
         pattern: \S
         examples: [submitted manuscript, first revision, v2, published]
-      date:
-        title: date
-        description: the date of the version
-        type: string
-        format: date
+      date: {description: the date of the version, type: string, format: date}
       location:
         $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
         title: location
@@ -58,7 +50,6 @@ properties:
     description: the source that records the preceding version of the work
     x-target-contract: ['obelos:source']
   passages:
-    title: passages
     description: the elements of the source cited by the records that evaluate it, each declared once
     type: array
     x-rules:
@@ -86,7 +77,6 @@ properties:
           description: the kind of element
           examples: [section, paragraph, equation, figure, table, theorem]
         source_label:
-          title: source label
           description: the label that the source gives to the element, copied exactly
           type: string
           pattern: \S

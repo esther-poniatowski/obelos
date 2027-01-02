@@ -24,7 +24,6 @@ properties:
     title: scope
     description: the parts and the aspects of the work to evaluate, and those left out by agreement
   criteria:
-    title: criteria
     description: the criteria selected for the decision; two criteria with the same identifier cannot be selected together, even from different sets, because the appraisal cites each one by its identifier alone
     type: array
     minItems: 1
@@ -43,7 +42,6 @@ properties:
           description: the criterion selected; the record is the criteria set, and the unit is the criterion
           x-target-contract: ['obelos:criteria-set']
         weight:
-          title: weight
           description: the role of the criterion in the decision
           oneOf:
           - {const: required, description: criterion whose failure suffices for a negative outcome}

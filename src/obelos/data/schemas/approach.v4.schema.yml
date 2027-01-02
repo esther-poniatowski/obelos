@@ -30,7 +30,6 @@ properties:
     description: the version of the work described
     x-target-contract: ['obelos:source']
   models:
-    title: models
     description: the objects constructed to stand for a system, to compute a result or to predict data
     type: array
     minItems: 1
@@ -49,7 +48,6 @@ properties:
         uses: {$ref: '#/$defs/uses'}
         citation: {$ref: '#/$defs/citation'}
         variables:
-          title: variables
           description: the quantities that the model relates
           type: array
           minItems: 1
@@ -64,7 +62,6 @@ properties:
                 title: name
                 description: the quantity, or several quantities with the same role
               role:
-                title: role
                 description: the place of the quantity in the model
                 oneOf:
                 - {const: input, description: quantity received by the model}
@@ -79,7 +76,6 @@ properties:
         justification: {$ref: '#/$defs/justification'}
         passage: {$ref: '#/$defs/passage'}
   protocols:
-    title: protocols
     description: the conditions imposed on a model or on an observed system, such as a task, a treatment or a training set
     type: array
     minItems: 1
@@ -102,7 +98,6 @@ properties:
           title: inputs
           description: the presented inputs, and the way of generating or choosing them
         variables:
-          title: variables
           description: the factors whose levels define the conditions
           type: array
           minItems: 1
@@ -143,7 +138,6 @@ properties:
         justification: {$ref: '#/$defs/justification'}
         passage: {$ref: '#/$defs/passage'}
   fitting:
-    title: fitting
     description: the procedures that adjust the parameters of a model, such as the training of a network or the estimation of a regression
     type: array
     minItems: 1
@@ -182,7 +176,6 @@ properties:
         justification: {$ref: '#/$defs/justification'}
         passage: {$ref: '#/$defs/passage'}
   data:
-    title: data
     description: the observations collected by the authors or reused from another work
     type: array
     minItems: 1
@@ -217,7 +210,6 @@ properties:
               title: preparation
               description: the state in which the observation takes place
         sample:
-          title: sample
           description: the parts observed, with the number of units in each
           type: array
           minItems: 1
@@ -237,7 +229,6 @@ properties:
           title: sessions
           description: the parts into which the observations divide, and the units observed together
         measurements:
-          title: measurements
           description: the quantities measured
           type: array
           minItems: 1
@@ -253,7 +244,6 @@ properties:
                 title: technique
                 description: the instrument or the procedure that measures it
         selection:
-          title: selection
           description: the criteria that a unit or an observation satisfies to be kept; a criterion that serves one method alone is a step of this method
           type: array
           minItems: 1
@@ -276,7 +266,6 @@ properties:
         justification: {$ref: '#/$defs/justification'}
         passage: {$ref: '#/$defs/passage'}
   methods:
-    title: methods
     description: the operations that produce a result from the other components, such as a processing, an analysis, a test or a derivation
     type: array
     minItems: 1
@@ -299,7 +288,6 @@ properties:
           title: equations
           description: the relations that define the component, in display mathematics
         steps:
-          title: steps
           description: the operations in their order
           type: array
           minItems: 1

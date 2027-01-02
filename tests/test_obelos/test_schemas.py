@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 import yaml
+from anagraphe_read import ADDRESSING_ID, addressing_schema
 from jsonschema import Draft202012Validator
 
 from obelos import schemas
@@ -648,3 +649,63 @@ def test_omissions_do_not_depend_on_the_wording_of_messages(
     before = [item.missing for item in scaffold("review", values)]
     monkeypatch.setattr(schemas, "_message", lambda _error: "reworded")
     assert [item.missing for item in scaffold("review", values)] == before
+
+
+BY_ID = {document["$id"]: document for document in DOCUMENTS.values()}
+BY_ID[ADDRESSING_ID] = addressing_schema()
+
+
+def _target(ref: str, base: str) -> tuple[str, str]:
+    """Return the schema identifier and the pointer that a reference names."""
+    where, _, pointer = ref.partition("#")
+    return where or base, pointer
+
+
+def _nodes(node: Any, pointer: str = "") -> Iterator[tuple[str, Any]]:
+    """Yield each mapping of a schema with its pointer."""
+    if isinstance(node, dict):
+        yield pointer, node
+        for key, value in node.items():
+            yield from _nodes(value, f"{pointer}/{key}")
+    elif isinstance(node, list):
+        for rank, value in enumerate(node):
+            yield from _nodes(value, f"{pointer}/{rank}")
+
+
+def _reaches_titled_definition(node: Any, base: str) -> bool:
+    """Return whether the references from a node reach a definition with a title."""
+    while isinstance(node, dict) and "$ref" in node:
+        base, pointer = _target(node["$ref"], base)
+        node = BY_ID[base]
+        for part in filter(None, pointer.split("/")):
+            node = node[part]
+        if "title" in node:
+            return True
+    return False
+
+
+def _referenced_for_a_label() -> set[tuple[str, str]]:
+    """Return each field that another field without a title references for its definition."""
+    return {
+        _target(node["$ref"], document["$id"])
+        for document in DOCUMENTS.values()
+        for _, node in _nodes(document)
+        if "#/properties/" in node.get("$ref", "") and "title" not in node
+    }
+
+
+@pytest.mark.parametrize("name", _latest_documents())
+def test_the_latest_major_gives_a_title_only_where_the_key_label_differs(name: str) -> None:
+    """A title equal to the label built from its key is kept only in the two cases of the rule."""
+    document = DOCUMENTS[name]
+    referenced = _referenced_for_a_label()
+    repeated = [
+        f"{pointer}/properties/{key}"
+        for pointer, node in _nodes(document)
+        for key, field in (node.get("properties") or {}).items()
+        if isinstance(field, dict)
+        and field.get("title") == re.sub(r"[_-]+", " ", key).strip()
+        and not _reaches_titled_definition(field, document["$id"])
+        and (document["$id"], f"{pointer}/properties/{key}") not in referenced
+    ]
+    assert repeated == []

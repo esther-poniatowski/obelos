@@ -50,11 +50,7 @@ properties:
     title: mandate
     description: the decision, the scope and the criteria of the evaluation
     x-target-contract: ['obelos:mandate']
-  evaluator:
-    title: evaluator
-    description: the person responsible for the judgments of this record
-    type: string
-    pattern: \S
+  evaluator: {description: the person responsible for the judgments of this record, type: string, pattern: \S}
   previous:
     $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
     required: [id]
@@ -63,7 +59,6 @@ properties:
     description: the appraisal of an earlier version, or of the same version before a reply; the present record then holds new findings only
     x-target-contract: ['obelos:appraisal']
   coverage:
-    title: coverage
     description: the extent of the examination, for the whole work and for each part that differs
     type: array
     minItems: 1
@@ -75,7 +70,6 @@ properties:
       properties:
         target: {$ref: '#/$defs/target'}
         extent:
-          title: extent
           description: the part of the target that the evaluator examined
           oneOf:
           - {const: examined, description: whole target examined by the evaluator}
@@ -116,17 +110,12 @@ properties:
               $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/line
               title: document
               description: the document that holds the comment
-            source_label:
-              title: source label
-              description: the label that the document gives to the comment, copied exactly
-              type: string
-              pattern: \S
+            source_label: {description: 'the label that the document gives to the comment, copied exactly', type: string, pattern: \S}
             quotation:
               $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/paragraphs
               title: quotation
               description: the exact words of the comment
         status:
-          title: status
           description: the state of the point in the present version
           oneOf:
           - {const: addressed, description: 'point addressed by the revision or the reply: defect removed, or question or concern settled'}
@@ -164,7 +153,6 @@ properties:
         then:
           properties: {reason: false}
   concerns:
-    title: concerns
     description: the doubts recorded before their check
     type: array
     x-rules:
@@ -186,7 +174,6 @@ properties:
           title: doubt
           description: the possible problem, not yet established
         status:
-          title: status
           description: the result of the check
           oneOf:
           - {const: open, description: check still to be done}
@@ -215,7 +202,6 @@ properties:
         else:
           properties: {reason: false}
   questions:
-    title: questions
     description: the information that the evaluator lacks, without supposing a defect
     type: array
     x-rules:
@@ -241,13 +227,11 @@ properties:
           title: question
           description: the text of the question
         addressee:
-          title: addressee
           description: the person expected to answer
           oneOf:
           - {const: evaluator, description: 'question answered by the evaluator through reading, calculation or literature search'}
           - {const: authors, description: question answered by the authors of the work}
         status:
-          title: status
           description: whether the question has an answer
           oneOf:
           - {const: open, description: question without an answer yet}
@@ -267,7 +251,6 @@ properties:
       else:
         properties: {answer: false, evidence: false, findings: false}
   findings:
-    title: findings
     description: the checked judgments, each on one target under one criterion
     type: array
     x-rules:
@@ -297,14 +280,12 @@ properties:
           description: the premise or reasoning rejected in the support report; absent for an objection to the exposition alone
         criterion: {$ref: '#/$defs/criterion'}
         criterion_status:
-          title: criterion status
           description: whether the target satisfies the criterion; the status holds for this target alone
           oneOf:
           - {const: met, description: criterion satisfied by the target}
           - {const: not-met, description: criterion not satisfied by the target}
           - {const: undecided, description: 'target examined, with evidence that does not settle the criterion'}
         reasons:
-          title: reasons
           description: the justification of the status
           type: array
           minItems: 1
@@ -314,7 +295,6 @@ properties:
           title: weighing
           description: the ground of the status against the opposite reasons, when the reasons hold both stances
         consequence:
-          title: consequence
           description: the effect of the finding; absent for the status met
           type: object
           additionalProperties: false
@@ -331,7 +311,6 @@ properties:
               uniqueItems: true
               items: {$ref: '#/$defs/target'}
         questions:
-          title: questions
           description: the questions whose answers would settle the criterion, for the status undecided alone
           type: array
           minItems: 1
@@ -386,7 +365,6 @@ properties:
         else:
           properties: {weighing: false}
   criterion_results:
-    title: criterion results
     description: the result of each criterion of the mandate for the whole work
     type: array
     x-rules:
@@ -402,7 +380,6 @@ properties:
       properties:
         criterion: {$ref: '#/$defs/criterion'}
         criterion_status:
-          title: criterion status
           description: whether the work satisfies the criterion
           oneOf:
           - {const: met, description: criterion satisfied by the work}
@@ -417,7 +394,6 @@ properties:
           description: the grade of the work on the scale of the criterion, when the criterion has one
         findings: {$ref: '#/$defs/finding_list', description: the findings of this file on which the result rests}
         linked_findings:
-          title: linked findings
           description: the findings of part files and of earlier appraisals on which the result rests; the record is the appraisal, and the unit is the finding
           type: array
           minItems: 1
@@ -445,7 +421,6 @@ properties:
         then:
           properties: {grade: false, findings: false, linked_findings: false}
   overview:
-    title: overview
     description: the judgment of the evaluator on each main claim of the work, or on the whole work, with the findings on which it rests; main file only
     type: array
     minItems: 1
@@ -477,7 +452,6 @@ properties:
           $ref: '#/$defs/finding_list'
           description: the key findings of this file for the target; absent, a report cites the open findings that affect the target
         linked_findings:
-          title: linked findings
           description: the key findings of part files and of earlier appraisals for the target; the record is the appraisal, and the unit is the finding
           type: array
           minItems: 1
@@ -486,7 +460,6 @@ properties:
             required: [id, unit]
             x-target-contract: ['obelos:appraisal']
   outcome:
-    title: outcome
     description: the conclusion of the evaluator for the decision of the mandate
     type: object
     additionalProperties: false
@@ -513,7 +486,6 @@ $defs:
       properties:
         passage: {$ref: '#/$defs/part/properties/passage'}
         claims:
-          title: claims
           description: the claims that the finding examines
           type: array
           x-kind: records
@@ -573,7 +545,7 @@ $defs:
     additionalProperties: false
     required: [whole_work]
     properties:
-      whole_work: {title: whole work, description: 'confirms that the point concerns the whole work, and no single passage or unit of the argument', const: true}
+      whole_work: {description: 'confirms that the point concerns the whole work, and no single passage or unit of the argument', const: true}
   criterion:
     $ref: https://github.com/esther-poniatowski/obelos/schemas/common.v2.schema.yml#/$defs/identifier
     title: criterion
@@ -607,7 +579,6 @@ $defs:
         required: [work]
         properties:
           work:
-            title: work
             description: another work that gives the evidence
             type: object
             additionalProperties: false
@@ -658,7 +629,6 @@ $defs:
     required: [stance, statement, evidence]
     properties:
       stance:
-        title: stance
         description: the direction of the reason
         oneOf:
         - {const: for, description: reason indicating that the target satisfies the criterion}
